@@ -18,7 +18,12 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF.js để render toàn bộ trang PDF thành canvas liền mạch -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
         window.MathJax = {
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
@@ -105,10 +110,8 @@
                 </div>
             </div>
 
-            <!-- Danh sách mục hiện có -->
             <div id="about-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-            <!-- Form chỉnh sửa mục About -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <h3 id="about-form-title" class="font-slab text-base font-bold text-hyde-accent">Thêm / Chỉnh sửa mục About</h3>
 
@@ -117,7 +120,6 @@
                     <input id="ab-title" type="text" placeholder="Tiêu đề mục *" oninput="renderAboutPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
                 </div>
 
-                <!-- Chọn Icon, Font tiêu đề, Loại khung, Màu khung -->
                 <div class="grid md:grid-cols-4 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Icon trước tiêu đề</label>
@@ -170,7 +172,6 @@
 
                 <input id="ab-tags" type="text" placeholder="Các thẻ nổi bật (VD: Algebraic Number Theory, Lattices, Arithmetic Dynamics)" oninput="renderAboutPreview()" class="w-full px-3 py-2 text-sm border rounded-lg">
 
-                <!-- Thanh công cụ định dạng cho About -->
                 <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <button type="button" onclick="wrapTarget('ab-content','**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded hover:bg-hyde-accent hover:text-white">B</button>
                     <button type="button" onclick="wrapTarget('ab-content','*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded hover:bg-hyde-accent hover:text-white">I</button>
@@ -210,7 +211,6 @@
             </div>
 
             <div class="grid lg:grid-cols-2 gap-6">
-                <!-- Danh sách hiện có -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 id="pub-list-heading" class="font-slab text-base font-bold text-slate-800">Danh sách hiện có</h3>
@@ -219,7 +219,6 @@
                     <div id="pub-items-list" class="space-y-3"></div>
                 </div>
 
-                <!-- Form nhập theo đúng chuẩn từng mục -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <h3 id="pub-form-heading" class="font-slab text-base font-bold text-hyde-accent mb-4">Thêm / Sửa mục</h3>
                     <div id="pub-dynamic-form" class="space-y-3"></div>
@@ -247,7 +246,7 @@
             <div id="prob-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 id="prob-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn Open Problem (LaTeX + Table + Rich Text)</h3>
+                <h3 id="prob-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn Open Problem (LaTeX + PDF Pages + TOC + Table)</h3>
                 <div class="grid md:grid-cols-4 gap-3">
                     <input id="pr-title" type="text" placeholder="Tiêu đề bài toán *" oninput="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
                     <select id="pr-status" onchange="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg">
@@ -261,6 +260,7 @@
                 </div>
                 <input id="pr-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách (tuỳ chọn)" class="w-full px-3 py-2 text-sm border rounded-lg">
 
+                <!-- Thanh công cụ định dạng cho Problems (Đã thêm nút Chèn Mục & Chèn PDF) -->
                 <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <button type="button" onclick="wrapTarget(lastProbTa,'**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
@@ -268,19 +268,20 @@
                     <button type="button" onclick="wrapTarget(lastProbTa,'[color=#dc2626]','[/color]','đỏ')" class="px-2 py-1 text-red-600 font-bold bg-white border rounded">A</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'[color=#2563eb]','[/color]','xanh')" class="px-2 py-1 text-blue-600 font-bold bg-white border rounded">A</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'$','$','x')" class="px-2 py-1 font-mono bg-white border rounded">$...$</button>
-                    <button type="button" onclick="wrapTarget(lastProbTa,'\\begin{align*}\n','\n\\end{align*}','')" class="px-2 py-1 font-mono bg-white border rounded">align*</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'\n## ','\n','Tiêu đề mục (TOC)')" class="px-2.5 py-1 bg-white border rounded font-bold text-slate-700"><i class="fas fa-heading mr-1"></i>Mục TOC</button>
                     <button type="button" onclick="insertLinkPrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
                     <button type="button" onclick="insertImagePrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Hình</button>
+                    <button type="button" onclick="insertPdfPagesPrompt(lastProbTa)" class="px-2.5 py-1 bg-rose-600 text-white font-bold rounded hover:bg-rose-700"><i class="fas fa-file-pdf mr-1"></i>Chèn PDF (All Pages)</button>
                     <button type="button" onclick="openTableModal('problems', lastProbTa)" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
                 </div>
 
                 <div class="grid lg:grid-cols-2 gap-5">
                     <div class="space-y-3">
-                        <textarea id="pr-statement" rows="8" placeholder="Problem Statement & Context (hỗ trợ \begin{conjecture}, \href, [[TABLE_1]])..." onfocus="lastProbTa='pr-statement'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                        <textarea id="pr-statement" rows="8" placeholder="Problem Statement & Context (hỗ trợ ## Mục lục, [[PDF_PAGES: file.pdf]], [[TABLE_1]])..." onfocus="lastProbTa='pr-statement'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
                         <textarea id="pr-remarks" rows="5" placeholder="Known Results & Remarks (tuỳ chọn)..." onfocus="lastProbTa='pr-remarks'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
                     </div>
-                    <div id="pr-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[420px] text-sm"></div>
+                    <div id="pr-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[480px] text-sm"></div>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
@@ -307,33 +308,34 @@
             <div id="blog-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 id="blog-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn bài My Blog</h3>
+                <h3 id="blog-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn bài My Blog (Hỗ trợ Chèn toàn bộ trang PDF &amp; Treo TOC)</h3>
                 <div class="grid md:grid-cols-4 gap-3">
                     <input id="bl-title" type="text" placeholder="Tiêu đề bài viết *" oninput="renderBlogPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
                     <input id="bl-date" type="text" placeholder="Ngày (VD: December 2026)" class="px-3 py-2 text-sm border rounded-lg">
                     <input id="bl-year" type="text" placeholder="Năm (VD: 2026)" value="2026" class="px-3 py-2 text-sm border rounded-lg">
                 </div>
-                <div class="grid md:grid-cols-3 gap-3">
-                    <input id="bl-tags" type="text" placeholder="Tags (VD: Conference, UNSW Sydney)" class="px-3 py-2 text-sm border rounded-lg">
-                    <input id="bl-embed" type="text" placeholder="Link Google Drive PDF (/preview) - tuỳ chọn" class="px-3 py-2 text-sm border rounded-lg">
-                    <input id="bl-pdf" type="text" placeholder="File PDF local (VD: contest-solution.pdf) - tuỳ chọn" class="px-3 py-2 text-sm border rounded-lg">
+                <div class="grid md:grid-cols-2 gap-3">
+                    <input id="bl-tags" type="text" placeholder="Tags (VD: Conference, UNSW Sydney, Solutions)" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="bl-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách Blog..." class="px-3 py-2 text-sm border rounded-lg">
                 </div>
-                <input id="bl-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách Blog..." class="w-full px-3 py-2 text-sm border rounded-lg">
 
+                <!-- Thanh công cụ định dạng cho Blog (Đã thêm nút Chèn Mục TOC & Chèn PDF) -->
                 <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <button type="button" onclick="wrapTarget('bl-content','**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
                     <button type="button" onclick="wrapTarget('bl-content','*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
                     <button type="button" onclick="wrapTarget('bl-content','~~','~~','gạch')" class="px-2.5 py-1 line-through bg-white border rounded">S</button>
-                    <button type="button" onclick="wrapTarget('bl-content','$','$','x')" class="px-2 py-1 font-mono bg-white border rounded">$...$</button>
+                    <button type="button" onclick="wrapTarget('bl-content','$','$','x')" class="px-2.5 py-1 font-mono bg-white border rounded">$...$</button>
+                    <button type="button" onclick="wrapTarget('bl-content','\n## ','\n','Tiêu đề mục (TOC)')" class="px-2.5 py-1 bg-white border rounded font-bold text-slate-700"><i class="fas fa-heading mr-1"></i>Mục TOC</button>
                     <button type="button" onclick="insertLinkPrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
                     <button type="button" onclick="insertImagePrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Chèn Hình</button>
+                    <button type="button" onclick="insertPdfPagesPrompt('bl-content')" class="px-2.5 py-1 bg-rose-600 text-white font-bold rounded hover:bg-rose-700"><i class="fas fa-file-pdf mr-1"></i>Chèn PDF (All Pages)</button>
                     <button type="button" onclick="openTableModal('blog', 'bl-content')" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
                     <button type="button" onclick="wrapTarget('bl-content','\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
                 </div>
 
                 <div class="grid lg:grid-cols-2 gap-5">
-                    <textarea id="bl-content" rows="9" placeholder="Nội dung bài viết Blog..." oninput="renderBlogPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
-                    <div id="bl-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[340px] text-sm"></div>
+                    <textarea id="bl-content" rows="10" placeholder="Nội dung bài viết Blog (Dùng ## Tiêu đề để tạo mục lục TOC, bấm 'Chèn PDF' để hiển thị toàn bộ các trang PDF thành hình liền mạch)..." oninput="renderBlogPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                    <div id="bl-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[480px] text-sm"></div>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
@@ -345,7 +347,7 @@
         </div>
     </main>
 
-    <!-- MODAL TABLE BUILDER DÙNG CHUNG CHO ABOUT, PROBLEMS, BLOG -->
+    <!-- MODAL TABLE BUILDER -->
     <div id="table-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -387,9 +389,62 @@
         function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
         function typeset(el) { if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(() => {}); }
 
+        /* --- RENDER TẤT CẢ TRANG PDF THÀNH HÌNH ẢNH CANVAS LIỀN MẠCH --- */
+        async function hydratePdfContainers(rootEl) {
+            const containers = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
+            for (const box of containers) {
+                if (box.dataset.loaded === '1') continue;
+                box.dataset.loaded = '1';
+                const pdfUrl = box.dataset.pdfUrl;
+                const label = box.dataset.pdfLabel || pdfUrl;
+                if (!window.pdfjsLib) {
+                    box.innerHTML = `<div class="p-3 text-xs text-red-600 border border-red-200 rounded-lg">Không tải được thư viện PDF.js để hiển thị ${escapeHtml(pdfUrl)}.</div>`;
+                    continue;
+                }
+                try {
+                    box.innerHTML = `<div class="text-xs text-slate-400 italic py-2"><i class="fas fa-spinner fa-spin mr-1.5"></i>Đang tải toàn bộ các trang của ${escapeHtml(pdfUrl)}...</div>`;
+                    const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+                    box.innerHTML = '';
+                    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                        const page = await pdf.getPage(pageNum);
+                        const viewport = page.getViewport({ scale: 1.6 });
+                        const pageWrap = document.createElement('div');
+                        pageWrap.id = `pdf-${pdfUrl.replace(/[^a-zA-Z0-9]/g, '-')}-p${pageNum}`;
+                        pageWrap.dataset.tocTitle = `${label} — Page ${pageNum}`;
+                        pageWrap.dataset.tocLevel = '3';
+                        pageWrap.className = 'pdf-rendered-page my-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden';
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        canvas.className = 'w-full h-auto block';
+                        pageWrap.appendChild(canvas);
+                        box.appendChild(pageWrap);
+
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    }
+                } catch (err) {
+                    box.innerHTML = `<div class="p-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg">Chưa tìm thấy file <code>${escapeHtml(pdfUrl)}</code> tại thư mục hiện tại (hãy upload file này lên GitHub repo để hiển thị đầy đủ các trang).</div>`;
+                }
+            }
+        }
+
         function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
             let s = escapeHtml(text);
+            // Heading hỗ trợ Table of Contents
+            s = s.replace(/^###\s+(.+)$/gm, '<h5 class="toc-heading font-slab text-sm font-bold text-slate-800 mt-4 mb-1.5" data-toc-level="3">$1</h5>');
+            s = s.replace(/^##\s+(.+)$/gm, '<h4 class="toc-heading font-slab text-base font-bold text-hyde-sidebar mt-5 mb-2 border-b border-slate-200 pb-1" data-toc-level="2">$1</h4>');
+            s = s.replace(/^#\s+(.+)$/gm, '<h3 class="toc-heading font-slab text-lg font-bold text-hyde-sidebar mt-6 mb-2" data-toc-level="1">$1</h3>');
+
+            // Chèn toàn bộ các trang PDF thành stream ảnh (không hiện khung viewer PDF)
+            s = s.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
+                const cleanUrl = url.trim();
+                const cleanLabel = (label || cleanUrl).trim();
+                return `<div class="pdf-pages-stream my-4 space-y-4" data-pdf-url="${cleanUrl}" data-pdf-label="${cleanLabel}"></div>`;
+            });
+
+            // Chèn bảng
             s = s.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const t = (tables || {})[code];
                 if (!t) return `<code>[[${code}]]</code>`;
@@ -424,6 +479,13 @@
             if (!src) return;
             const cap = prompt('Nhập chú thích ảnh (tuỳ chọn):', '') || '';
             wrapTarget(id, `\n![${cap}](${src})\n`, '', '');
+        }
+        function insertPdfPagesPrompt(id) {
+            const src = prompt('Nhập tên file PDF trong repo hoặc URL (VD: contest-solution.pdf):');
+            if (!src) return;
+            const label = prompt('Nhập nhãn hiển thị trong Table of Contents (VD: Full Solution):', src.replace(/\.pdf$/i, '')) || src;
+            wrapTarget(id, `\n[[PDF_PAGES: ${src.trim()} | ${label.trim()}]]\n`, '', '');
+            showToast(`Đã chèn toàn bộ trang của ${src.trim()} vào nội dung!`);
         }
 
         /* --- TABLE MODAL --- */
@@ -640,8 +702,13 @@
         }
         function renderProbPreview() {
             const el = document.getElementById('pr-preview');
-            el.innerHTML = `<h4 class="font-slab text-lg font-bold mb-2">${escapeHtml(document.getElementById('pr-title').value || '(Tiêu đề)')}</h4><div>${quickRender(document.getElementById('pr-statement').value, TABLES.problems)}</div>`;
+            const stmt = document.getElementById('pr-statement').value;
+            const rem = document.getElementById('pr-remarks').value;
+            el.innerHTML = `<h4 class="font-slab text-lg font-bold mb-2">${escapeHtml(document.getElementById('pr-title').value || '(Tiêu đề)')}</h4>` +
+                `<div>${quickRender(stmt, TABLES.problems)}</div>` +
+                (rem ? `<hr class="my-3"><div class="text-xs font-bold uppercase text-slate-500 mb-1">Remarks</div><div>${quickRender(rem, TABLES.problems)}</div>` : '');
             typeset(el);
+            hydratePdfContainers(el);
         }
         function saveProblem(isDraft) {
             const title = document.getElementById('pr-title').value.trim();
@@ -678,7 +745,7 @@
         }
         function newBlogPost() {
             editIdx.blog = -1; TABLES.blog = {};
-            ['bl-title', 'bl-date', 'bl-tags', 'bl-embed', 'bl-pdf', 'bl-summary', 'bl-content'].forEach(id => document.getElementById(id).value = '');
+            ['bl-title', 'bl-date', 'bl-tags', 'bl-summary', 'bl-content'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('bl-year').value = '2026';
             renderBlogPreview();
         }
@@ -689,16 +756,20 @@
             document.getElementById('bl-date').value = b.date || '';
             document.getElementById('bl-year').value = b.year || '2026';
             document.getElementById('bl-tags').value = (b.tags || []).join(', ');
-            document.getElementById('bl-embed').value = b.embedUrl || '';
-            document.getElementById('bl-pdf').value = b.pdfFile || '';
             document.getElementById('bl-summary').value = b.summary || '';
-            document.getElementById('bl-content').value = b.content || '';
+            // Nếu bài cũ có pdfFile thì tự động gợi ý chuyển thành [[PDF_PAGES: ...]] nếu chưa có trong content
+            let content = b.content || '';
+            if (b.pdfFile && !content.includes('[[PDF_PAGES:')) {
+                content = content + (content ? '\n\n' : '') + `[[PDF_PAGES: ${b.pdfFile} | Document]]`;
+            }
+            document.getElementById('bl-content').value = content;
             renderBlogPreview();
         }
         function renderBlogPreview() {
             const el = document.getElementById('bl-preview');
             el.innerHTML = `<h4 class="font-slab text-lg font-bold mb-2">${escapeHtml(document.getElementById('bl-title').value || '(Tiêu đề)')}</h4><div>${quickRender(document.getElementById('bl-content').value, TABLES.blog)}</div>`;
             typeset(el);
+            hydratePdfContainers(el);
         }
         function saveBlogPost(isDraft) {
             const title = document.getElementById('bl-title').value.trim();
@@ -712,8 +783,6 @@
                 tags: document.getElementById('bl-tags').value.split(',').map(x => x.trim()).filter(Boolean),
                 summary: document.getElementById('bl-summary').value.trim(),
                 content: document.getElementById('bl-content').value.trim(),
-                embedUrl: document.getElementById('bl-embed').value.trim(),
-                pdfFile: document.getElementById('bl-pdf').value.trim(),
                 images: prev.images || [],
                 tables: JSON.parse(JSON.stringify(TABLES.blog)),
                 isDraft
@@ -769,7 +838,7 @@
             }
         }
 
-        /* --- INIT: TẢI DỮ LIỆU TỪ 4 FILE JSON HIỆN CÓ --- */
+        /* --- INIT --- */
         document.addEventListener('DOMContentLoaded', async () => {
             const v = '?v=' + Date.now();
             const load = async (f, fb) => { try { const r = await fetch(f + v); return r.ok ? await r.json() : fb; } catch { return fb; } };
