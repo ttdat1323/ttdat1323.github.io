@@ -29,22 +29,26 @@
         [
           "Time",
           "Degree & Institution",
-          "Supervisors & Notes"
+          "Supervisors",
+          "Notes"
         ],
         [
           "**Current**",
           "**Ph.D. in Mathematics**\n*UNSW Sydney, Australia*",
-          "**Supervisors:** Prof. Alina Ostafe & Prof. Igor Shparlinski"
+          "Prof. Alina Ostafe & Prof. Igor Shparlinski",
+          "-"
         ],
         [
           "**2019 - June 2022**",
           "**M.Sc. in Algebra and Number Theory**\n*VNUHCM - University of Science*",
-          "**Supervisors:** Dr. Ha Tran, Dr. Le Van Luyen\n**GPA:** 9.16/10.0 • *Well-rounded ideal lattice of cyclic cubic fields*"
+          "Dr. Ha Tran, Dr. Le Van Luyen",
+          "**GPA:** 9.16/10.0\n*Well-rounded ideal lattice of cyclic cubic fields*"
         ],
         [
           "**2015 - June 2019**",
           "**B.S. in Mathematics**\n*Ho Chi Minh City University of Education*",
-          "**Supervisor:** Prof. My Vinh Quang\n**GPA:** 3.34/4.0 • *Spectrum of homomorphism*"
+          "Prof. My Vinh Quang",
+          "**GPA:** 3.34/4.0\n*Spectrum of homomorphism*"
         ]
       ]
     },
