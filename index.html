@@ -460,11 +460,30 @@
             proof:       { label: 'Proof',       italic: false, accent: 'border-slate-300 bg-white dark:bg-slate-900/60' }
         };
 
-        function formatRichMathText(text, tablesMap) {
+function formatRichMathText(text, tablesMap) {
             if (!text) return '';
             const tables = tablesMap || {};
             const specialBlocks = [];
             let working = text;
+
+            // Khối Ẩn/Hiện chứng minh \begin{solution}[Tiêu đề]...\end{solution}
+            working = working.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, optTitle, body) => {
+                const label = optTitle ? formatInlineRichMath(optTitle.replace(/--/g, '–').trim()) : 'Show Proof / Solution';
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`
+                    <details class="my-4 rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/20 overflow-hidden group">
+                        <summary class="cursor-pointer px-4 py-2.5 font-slab font-bold text-sm text-teal-700 dark:text-teal-300 select-none hover:bg-teal-100/60 dark:hover:bg-teal-900/40 transition flex items-center gap-2">
+                            <i class="fas fa-chevron-right text-xs transition-transform group-open:rotate-90"></i>
+                            <span>${label}</span>
+                        </summary>
+                        <div class="px-4 py-3.5 border-t border-teal-200 dark:border-teal-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 leading-relaxed">
+                            ${formatRichMathText(body.trim(), tables)}
+                            <div class="text-right text-slate-500 mt-1">$\\square$</div>
+                        </div>
+                    </details>
+                `);
+                return token;
+            });
 
             const envNames = Object.keys(LATEX_ENV_CONFIG).join('|');
             const envRegex = new RegExp(`\\\\begin\\{(${envNames})\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{\\1\\}`, 'gi');
@@ -545,11 +564,9 @@
                 return `<p class="mb-3 last:mb-0">${lines.map(l => formatInlineRichMath(l)).join('<br>')}</p>`;
             }).join('');
 
-            specialBlocks.forEach((html, i) => finalHtml = finalHtml.replace(`@@SB_${i}@@`, html));
+            specialBlocks.forEach((html, i) => finalHtml = finalHtml.replace(`@@SB_${i}@@`, () => html));
             return finalHtml;
-        }
-
-        function makeMathSafeExcerpt(text, maxChars = 220) {
+        }        function makeMathSafeExcerpt(text, maxChars = 220) {
             if (!text) return '';
             let clean = text
                 .replace(/\[\[PDF_PAGES:[^\]]+\]\]/g, '')
