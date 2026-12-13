@@ -160,7 +160,7 @@
                     <div id="problems-list" class="space-y-5"></div>
                 </div>
 
-                <!-- TRANG CHI TIẾT BÀI TOÁN + MỤC LỤC ĐẦY ĐỦ TIÊU ĐỀ -->
+                <!-- TRANG CHI TIẾT BÀI TOÁN + TREO MỤC LỤC NỘI DUNG (TOC) & ALL PROBLEMS -->
                 <div id="problem-detail-view" class="hidden">
                     <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
                         <button onclick="closeProblemDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
@@ -168,21 +168,29 @@
                         </button>
                     </div>
                     <div class="flex flex-col lg:flex-row gap-8 items-start">
-                        <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 space-y-5">
-                            <div class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
-                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
-                                    <h3 class="font-slab text-sm font-bold uppercase tracking-wider text-hyde-accent flex items-center">
-                                        <i class="fas fa-list-ul mr-2"></i> All Problems
-                                    </h3>
-                                    <span id="problem-toc-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hyde-accent/15 text-hyde-accent">0</span>
-                                </div>
-                                <nav id="problem-detail-toc" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></nav>
-                            </div>
-                        </aside>
                         <div class="flex-1 min-w-0 w-full">
                             <article id="problem-detail-content"></article>
                             <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                         </div>
+                        <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 space-y-5">
+                            <!-- Mục lục treo của chính bài toán (Headings + PDF Pages + Remarks) -->
+                            <div id="problem-page-toc-box" class="hidden p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-slate-200 dark:border-slate-700 flex items-center">
+                                    <i class="fas fa-stream mr-2"></i> Table of Contents
+                                </h3>
+                                <nav id="problem-page-toc" class="space-y-1 max-h-[38vh] overflow-y-auto pr-1 text-xs"></nav>
+                            </div>
+                            <!-- Danh sách chuyển nhanh giữa các bài toán -->
+                            <div class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+                                    <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                                        <i class="fas fa-list-ul mr-2"></i> All Problems
+                                    </h3>
+                                    <span id="problem-toc-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hyde-accent/15 text-hyde-accent">0</span>
+                                </div>
+                                <nav id="problem-detail-toc" class="space-y-1.5 max-h-[36vh] overflow-y-auto pr-1"></nav>
+                            </div>
+                        </aside>
                     </div>
                 </div>
             </div>
@@ -202,13 +210,22 @@
                     <div id="blog-dynamic-list" class="space-y-10"></div>
                 </div>
 
+                <!-- TRANG CHI TIẾT BLOG + TREO TABLE OF CONTENTS -->
                 <div id="blog-detail-view" class="hidden">
-                    <div class="mb-6">
+                    <div class="mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
                         <button onclick="closeBlogDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
                             <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
                         </button>
                     </div>
-                    <article id="blog-detail-content"></article>
+                    <div class="flex flex-col lg:flex-row gap-8 items-start">
+                        <article id="blog-detail-content" class="flex-1 min-w-0 w-full"></article>
+                        <aside id="blog-toc-aside" class="hidden w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                            <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-slate-200 dark:border-slate-700 flex items-center">
+                                <i class="fas fa-list-ul mr-2"></i> Table of Contents
+                            </h3>
+                            <nav id="blog-detail-toc" class="space-y-1 max-h-[65vh] overflow-y-auto pr-1 text-xs"></nav>
+                        </aside>
+                    </div>
                 </div>
             </div>
 
@@ -248,7 +265,69 @@
         }
 
         /* =========================================================
-           PARSER CHUNG: LATEX + RICH TEXT + LINK + ẢNH + BẢNG
+           RENDER TOÀN BỘ TRANG PDF THÀNH HÌNH LIỀN MẠCH + DỰNG TOC TREO
+           ========================================================= */
+        async function hydratePdfStreams(rootEl) {
+            const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
+            for (const box of streams) {
+                if (box.dataset.loaded === '1') continue;
+                box.dataset.loaded = '1';
+                const pdfUrl = box.dataset.pdfUrl;
+                const label = box.dataset.pdfLabel || pdfUrl;
+                box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading pages...</div>`;
+                try {
+                    const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+                    box.innerHTML = '';
+                    for (let n = 1; n <= pdf.numPages; n++) {
+                        const pageWrap = document.createElement('div');
+                        pageWrap.className = 'toc-item my-4 bg-white dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden';
+                        pageWrap.dataset.tocTitle = `${label} — Page ${n}`;
+                        pageWrap.dataset.tocLevel = '3';
+
+                        const canvas = document.createElement('canvas');
+                        canvas.className = 'w-full h-auto block';
+                        pageWrap.appendChild(canvas);
+                        box.appendChild(pageWrap);
+
+                        const page = await pdf.getPage(n);
+                        const vp = page.getViewport({ scale: 1.8 });
+                        canvas.height = vp.height;
+                        canvas.width = vp.width;
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                    }
+                } catch (e) {
+                    box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
+                }
+            }
+        }
+
+        function buildStickyToc(contentEl, tocAsideEl, tocNavEl, prefix = 'toc') {
+            const items = contentEl.querySelectorAll('.toc-item');
+            if (!items.length) {
+                tocAsideEl.classList.add('hidden');
+                tocNavEl.innerHTML = '';
+                return;
+            }
+            tocAsideEl.classList.remove('hidden');
+            tocNavEl.innerHTML = '';
+            items.forEach((node, idx) => {
+                const anchorId = `${prefix}-sec-${idx}`;
+                node.id = anchorId;
+                const label = node.dataset.tocTitle || node.textContent.trim();
+                const level = Number(node.dataset.tocLevel || 2);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = label;
+                btn.title = label;
+                btn.className = `w-full text-left py-1.5 px-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-5 text-[11px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
+                btn.onclick = () => node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                tocNavEl.appendChild(btn);
+            });
+            typesetMath(tocNavEl);
+        }
+
+        /* =========================================================
+           PARSER CHUNG: LATEX + RICH TEXT + HEADING TOC + PDF PAGES
            ========================================================= */
         function formatInlineRichMath(text) {
             if (!text) return '';
@@ -336,6 +415,32 @@
                 return token;
             });
 
+            // Heading (#, ##, ###) tự động gắn vào Table of Contents
+            working = working.replace(/^###\s+(.+)$/gm, (m, title) => {
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<h4 class="toc-item font-slab text-base font-bold text-slate-800 dark:text-slate-100 mt-6 mb-2" data-toc-level="3">${formatInlineRichMath(title.trim())}</h4>`);
+                return token;
+            });
+            working = working.replace(/^##\s+(.+)$/gm, (m, title) => {
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<h3 class="toc-item font-slab text-lg md:text-xl font-bold text-hyde-accent mt-7 mb-3 pb-1.5 border-b border-slate-200 dark:border-slate-700" data-toc-level="2">${formatInlineRichMath(title.trim())}</h3>`);
+                return token;
+            });
+            working = working.replace(/^#\s+(.+)$/gm, (m, title) => {
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<h2 class="toc-item font-slab text-xl md:text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3" data-toc-level="1">${formatInlineRichMath(title.trim())}</h2>`);
+                return token;
+            });
+
+            // Chèn toàn bộ trang PDF thành luồng ảnh canvas liền mạch (không hiện khung file PDF)
+            working = working.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
+                const cleanUrl = escapeHtml(url.trim());
+                const cleanLabel = escapeHtml((label || url).trim());
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="pdf-pages-stream my-5 space-y-5" data-pdf-url="${cleanUrl}" data-pdf-label="${cleanLabel}"></div>`);
+                return token;
+            });
+
             // Hình ảnh ![caption](url)
             working = working.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, cap, url) => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
@@ -384,6 +489,8 @@
         function makeMathSafeExcerpt(text, maxChars = 220) {
             if (!text) return '';
             let clean = text
+                .replace(/\[\[PDF_PAGES:[^\]]+\]\]/g, '')
+                .replace(/^#{1,3}\s+/gm, '')
                 .replace(/\[\[TABLE_\d+\]\]/g, '[Table]')
                 .replace(/!\[[^\]]*\]\([^)]+\)/g, '[Image]')
                 .replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, ' ')
@@ -522,7 +629,7 @@
         }
 
         /* =========================================================
-           3. RENDER PROBLEMS (TỪ problems.json) + DETAIL + TOC
+           3. RENDER PROBLEMS (TỪ problems.json) + PDF PAGES + TOC TREO
            ========================================================= */
         function getStatusBadgeHtml(status) {
             const map = {
@@ -581,7 +688,7 @@
             typesetMath(container);
         }
 
-        function openProblemDetail(id, pushHash = true) {
+        async function openProblemDetail(id, pushHash = true) {
             const all = (DATA_STORE.problems || []).filter(p => !p.isDraft);
             const idx = all.findIndex(x => x.id === id);
             if (idx === -1) { closeProblemDetail(pushHash); return; }
@@ -600,7 +707,8 @@
                     <span class="leading-snug"><span class="text-slate-400 mr-1">${i + 1}.</span>${formatInlineRichMath(item.title)}</span>
                 </button>`).join('');
 
-            document.getElementById('problem-detail-content').innerHTML = `
+            const contentEl = document.getElementById('problem-detail-content');
+            contentEl.innerHTML = `
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
                     ${getStatusBadgeHtml(p.status)}
                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
@@ -609,7 +717,7 @@
                 </div>
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">${formatInlineRichMath(p.title)}</h1>
                 <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-8">${formatRichMathText(p.statement, p.tables)}</div>
-                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm"><h2 class="font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}
+                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm"><h2 class="toc-item font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center" data-toc-level="2" data-toc-title="Known Results & Remarks"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}
             `;
 
             const prev = idx > 0 ? all[idx - 1] : null;
@@ -620,6 +728,10 @@
             `;
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Render toàn bộ trang PDF thành hình liền mạch (nếu có) và dựng TOC treo
+            await hydratePdfStreams(contentEl);
+            buildStickyToc(contentEl, document.getElementById('problem-page-toc-box'), document.getElementById('problem-page-toc'), 'prob-toc');
         }
 
         function closeProblemDetail(pushHash = true) {
@@ -631,7 +743,7 @@
         }
 
         /* =========================================================
-           4. RENDER BLOG (TỪ blog.json) + EMBED PDF + PDF.JS
+           4. RENDER BLOG (TỪ blog.json) + ALL PDF PAGES + TOC TREO
            ========================================================= */
         function renderBlogList() {
             const posts = (DATA_STORE.blog || []).filter(b => !b.isDraft);
@@ -667,7 +779,7 @@
             typesetMath(container);
         }
 
-        function openBlogDetail(id, pushHash = true) {
+        async function openBlogDetail(id, pushHash = true) {
             const p = (DATA_STORE.blog || []).find(x => x.id === id);
             if (!p) { closeBlogDetail(pushHash); return; }
 
@@ -675,6 +787,12 @@
             const detailView = document.getElementById('blog-detail-view');
             detailView.classList.remove('hidden');
             if (pushHash) history.pushState(null, null, '#blog/' + encodeURIComponent(p.id));
+
+            // Tương thích ngược nếu bài cũ còn trường pdfFile: tự động đổi thành luồng ảnh các trang PDF (không hiện khung PDF)
+            let fullContent = p.content || '';
+            if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) {
+                fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
+            }
 
             const imagesHtml = Array.isArray(p.images) && p.images.length ? `
                 <div class="grid sm:grid-cols-2 gap-6 mt-8">
@@ -690,26 +808,22 @@
                     <iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe>
                 </div>` : '';
 
-            const pdfJsHtml = p.pdfFile ? `
-                <div class="mt-6">
-                    <div class="mb-4"><a href="${escapeHtml(p.pdfFile)}" download class="inline-flex items-center px-3.5 py-1.5 bg-hyde-accent text-white text-xs font-bold rounded-lg shadow"><i class="fas fa-download mr-1.5"></i>Download ${escapeHtml(p.pdfFile)}</a></div>
-                    <div id="blog-pdf-loading" class="p-6 text-center text-sm text-slate-500 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading PDF...</div>
-                    <div id="blog-pdf-pages" class="space-y-6"></div>
-                </div>` : '';
-
-            document.getElementById('blog-detail-content').innerHTML = `
+            const contentEl = document.getElementById('blog-detail-content');
+            contentEl.innerHTML = `
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">${formatInlineRichMath(p.title)}</h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
                     <i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}
                 </p>
-                <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(p.content, p.tables)}</div>
+                <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(fullContent, p.tables)}</div>
                 ${imagesHtml}
                 ${embedHtml}
-                ${pdfJsHtml}
             `;
             typesetMath(detailView);
-            if (p.pdfFile) renderPdfInto(p.pdfFile, 'blog-pdf-pages', 'blog-pdf-loading');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Render toàn bộ các trang PDF thành hình liền mạch và tạo TOC treo bên cạnh
+            await hydratePdfStreams(contentEl);
+            buildStickyToc(contentEl, document.getElementById('blog-toc-aside'), document.getElementById('blog-detail-toc'), 'blog-toc');
         }
 
         function closeBlogDetail(pushHash = true) {
@@ -717,30 +831,6 @@
             document.getElementById('blog-list-view').classList.remove('hidden');
             if (pushHash && window.location.hash !== '#blog') history.pushState(null, null, '#blog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        async function renderPdfInto(url, containerId, loadingId) {
-            const container = document.getElementById(containerId);
-            const loading = document.getElementById(loadingId);
-            try {
-                const pdf = await pdfjsLib.getDocument(url).promise;
-                loading.classList.add('hidden');
-                for (let n = 1; n <= pdf.numPages; n++) {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'p-2 sm:p-4 bg-white dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-md';
-                    wrap.innerHTML = `<div class="text-right text-[11px] text-slate-400 mb-2">Page ${n} of ${pdf.numPages}</div>`;
-                    const canvas = document.createElement('canvas');
-                    canvas.className = 'w-full h-auto rounded';
-                    wrap.appendChild(canvas);
-                    container.appendChild(wrap);
-                    const page = await pdf.getPage(n);
-                    const vp = page.getViewport({ scale: 1.8 });
-                    canvas.height = vp.height; canvas.width = vp.width;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                }
-            } catch (e) {
-                loading.innerHTML = `<span class="text-red-500 font-semibold">Không thể tải file ${escapeHtml(url)}.</span>`;
-            }
         }
 
         /* =========================================================
