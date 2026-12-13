@@ -511,42 +511,27 @@
             return null;
         }
 
-    function quickRender(text, tables) {
+   function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
 
-            // 1. Tách và bảo vệ toàn bộ công thức toán TRƯỚC khi escapeHtml
-            const mathTokens = [];
-            const storeMath = (m) => {
-                const k = `@@MT_${mathTokens.length}@@`;
-                mathTokens.push(m);
+            let raw = text;
+            const blockTokens = [];
+            const storeBlock = (html) => {
+                const k = `\n\n@@BLK_${blockTokens.length}@@\n\n`;
+                blockTokens.push(html);
                 return k;
             };
-            let raw = text;
-            raw = raw.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, (m, env) => {
-                // Giữ nguyên các môi trường khung (problem, solution, proof...) để xử lý ở bước sau
-                if (/^(solution|definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)$/i.test(env)) {
-                    return m;
-                }
-                return storeMath(m);
-            });
-            raw = raw.replace(/\$\$[\s\S]*?\$\$/g, storeMath);
-            raw = raw.replace(/\\\[[\s\S]*?\\\]/g, storeMath);
-            raw = raw.replace(/\\\([\s\S]*?\\\)/g, storeMath);
-            raw = raw.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
 
-            let s = escapeHtml(raw);
-
-            // 2. Ẩn chứng minh / lời giải
-            s = s.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
-                const lbl = (title || 'Show Proof / Solution').trim();
-                const restoredBody = body.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
-                return `<details class="my-3 rounded-xl border border-lime-400 bg-lime-100/50 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-lime-800 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-lime-300 bg-white">${quickRender(restoredBody.trim(), tables)}</div></details>`;
+            // 1. Xử lý khối ẩn/hiện \begin{solution} TRƯỚC và khóa lại bằng @@BLK_i@@
+            raw = raw.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
+                const lbl = escapeHtml((title || 'Show Proof / Solution').trim());
+                return storeBlock(`<details class="my-3 rounded-xl border border-lime-400 bg-lime-100/50 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-lime-800 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-lime-300 bg-white">${quickRender(body.trim(), tables)}</div></details>`);
             });
 
-            // 3. Hiển thị khung cho problem, definition, theorem, lemma, remark, proof...
-            s = s.replace(/\\begin\{(definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{\1\}/gi, (m, env, title, body) => {
+            // 2. Xử lý các khối khung (problem, definition, theorem, proof...) và khóa lại bằng @@BLK_i@@
+            raw = raw.replace(/\\begin\{(definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{\1\}/gi, (m, env, title, body) => {
                 const key = env.toLowerCase();
-                const lbl = env.charAt(0).toUpperCase() + env.slice(1) + (title ? ` (${title.trim()})` : '') + '.';
+                const lbl = escapeHtml(env.charAt(0).toUpperCase() + env.slice(1) + (title ? ` (${title.trim()})` : '') + '.');
                 const colors = {
                     definition: 'border-emerald-500 bg-emerald-50/70',
                     exercise: 'border-lime-500 bg-lime-50/70',
@@ -561,9 +546,23 @@
                     proof: 'border-slate-300 bg-white'
                 };
                 const cls = colors[key] || 'border-slate-400 bg-slate-50';
-                const restoredBody = body.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
-                return `<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${quickRender(restoredBody.trim(), tables)}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`;
+                return storeBlock(`<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${quickRender(body.trim(), tables)}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`);
             });
+
+            // 3. Tách và bảo vệ toàn bộ công thức toán (align*, align, $$, $, \[...\])
+            const mathTokens = [];
+            const storeMath = (m) => {
+                const k = `@@MT_${mathTokens.length}@@`;
+                mathTokens.push(m);
+                return k;
+            };
+            raw = raw.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, storeMath);
+            raw = raw.replace(/\$\$[\s\S]*?\$\$/g, storeMath);
+            raw = raw.replace(/\\\[[\s\S]*?\\\]/g, storeMath);
+            raw = raw.replace(/\\\([\s\S]*?\\\)/g, storeMath);
+            raw = raw.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
+
+            let s = escapeHtml(raw);
 
             s = s.replace(/^###\s+(.+)$/gm, '<h5 class="font-slab text-sm font-bold text-slate-800 mt-4 mb-1.5">$1</h5>');
             s = s.replace(/^##\s+(.+)$/gm, '<h4 class="font-slab text-base font-bold text-hyde-accent mt-5 mb-2 border-b border-slate-200 pb-1">$1</h4>');
@@ -591,11 +590,13 @@
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
 
-            // 4. Trả lại công thức toán nguyên vẹn (giữ nguyên dấu <, >, &)
+            // 4. Trả lại công thức toán nguyên vẹn
             s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
 
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
-            return blocks.map(block => {
+            let finalHtml = blocks.map(block => {
+                const bm = block.match(/^@@BLK_(\d+)@@$/);
+                if (bm) return blockTokens[Number(bm[1])];
                 if (block.startsWith('<div') || block.startsWith('<details') || block.startsWith('<h') || block.startsWith('<table') || block.startsWith('<hr') || block.startsWith('<figure')) {
                     return block;
                 }
@@ -607,8 +608,11 @@
                 if (enumHtml) return enumHtml;
                 return `<p class="mb-2.5">${lines.join('<br>')}</p>`;
             }).join('');
-        }
 
+            // 5. Trả lại các khối solution / problem lồng nhau (nếu nằm chung đoạn)
+            blockTokens.forEach((html, i) => finalHtml = finalHtml.replace(`@@BLK_${i}@@`, () => html));
+            return finalHtml;
+        }
         
         function updateLivePreview() {
             const title = document.getElementById('f-title').value.trim();
