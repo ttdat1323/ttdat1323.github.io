@@ -450,10 +450,23 @@
                                 A curated list of open problems, conjectures, known bounds, and research remarks.
                             </p>
                         </div>
-                        <button onclick="openNewProblemComposer()"
-                                class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
-                            <i class="fas fa-plus-circle mr-2"></i> Add Open Problem (LaTeX &amp; Table Tool)
-                        </button>
+
+                        <!-- THANH CÔNG CỤ ADMIN (Ẩn với khách truy cập; bấm Ctrl + Shift + E để bật/tắt) -->
+                        <div id="admin-toolbar" class="hidden flex flex-wrap items-center gap-2">
+                            <button onclick="openNewProblemComposer()"
+                                    class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                                <i class="fas fa-plus-circle mr-2"></i> Add Open Problem
+                            </button>
+                            <button onclick="downloadProblemsDataFile()"
+                                    class="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
+                                <i class="fas fa-cloud-upload-alt mr-1.5"></i> Export Public (problems-data.js)
+                            </button>
+                            <button onclick="toggleAdminMode(false)"
+                                    class="inline-flex items-center px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-red-500 hover:text-white text-xs font-bold rounded-lg transition"
+                                    title="Thoát chế độ Admin để xem như khách truy cập">
+                                <i class="fas fa-lock mr-1.5"></i> Exit Admin
+                            </button>
+                        </div>
                     </div>
 
                     <!-- =================================================== -->
@@ -466,7 +479,7 @@
                                     <i class="fas fa-edit mr-2"></i> Open Problem Composer (LaTeX, Rich Text &amp; Tables)
                                 </h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                                    Soạn bài toán mở, kẻ bảng tự động gán mã <code>[[TABLE_1]]</code>, xem trước trực tiếp rồi bấm <strong>Download problems-data.js</strong> để đẩy lên GitHub.
+                                    Lưu <strong>Private Draft</strong> để chỉnh sửa riêng trên máy bạn. Khi sẵn sàng công khai, chọn <strong>Ready to Public</strong> rồi bấm <strong>Download problems-data.js</strong> để đẩy lên GitHub.
                                 </p>
                             </div>
                             <button onclick="closeProblemComposer()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
@@ -571,6 +584,7 @@
                                 <button type="button" onclick="wrapSelection('\\pmod{', '}', 'p')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\pmod</button>
                                 <button type="button" onclick="wrapSelection('\\begin{align*}\n', '\n\\end{align*}', '')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">align*</button>
                                 <button type="button" onclick="wrapSelection('- ', '', 'List item')" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-list-ul"></i> Bullet</button>
+                                <button type="button" onclick="wrapSelection('\n---\n', '', '')" title="Kẻ đường ngang" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-minus"></i> Line</button>
                             </div>
                         </div>
 
@@ -616,7 +630,7 @@
                             <!-- Lưới ô nhập dữ liệu -->
                             <div id="tb-grid-wrapper" class="overflow-x-auto mb-3 hidden">
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
-                                    Gõ nội dung vào từng ô (hỗ trợ đầy đủ LaTeX <code>$...$</code>, <code>**đậm**</code>, <code>*nghiêng*</code>, <code>~~gạch~~</code>, <code>[color=#...]...[/color]</code>):
+                                    Gõ nội dung vào từng ô (hỗ trợ đầy đủ LaTeX <code>$...$</code>, <code>**đậm**</code>, <code>*nghiêng*</code>, <code>~~gạch~~</code>, <code>[color=#...]...[/color]</code>, <code>\href</code>):
                                 </p>
                                 <table id="tb-grid-table" class="w-full border-collapse text-xs"></table>
                             </div>
@@ -652,7 +666,7 @@
                                 <div>
                                     <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
                                         Problem Statement &amp; Context *
-                                        <span class="font-normal normal-case text-slate-400">(hỗ trợ LaTeX, định dạng, mã bảng [[TABLE_1]])</span>
+                                        <span class="font-normal normal-case text-slate-400">(hỗ trợ LaTeX, \begin{conjecture}, định dạng, ---, mã bảng [[TABLE_1]])</span>
                                     </label>
                                     <textarea id="prob-statement" rows="8"
                                               placeholder="Let $f \in \Z[x]$ be a polynomial of degree $d \ge 2$...&#10;&#10;Chèn bảng bằng mã [[TABLE_1]] ở bất kỳ dòng nào."
@@ -685,15 +699,19 @@
                             </div>
                         </div>
 
-                        <!-- CÁC NÚT LƯU & XUẤT FILE -->
+                        <!-- CÁC NÚT LƯU NHÁP & PUBLIC -->
                         <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3">
-                            <button type="button" onclick="saveDraftProblem()"
+                            <button type="button" onclick="saveProblemLocal(true)"
+                                    class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow transition">
+                                <i class="fas fa-eye-slash mr-1.5"></i> Save Private Draft (Chỉ mình tôi thấy)
+                            </button>
+                            <button type="button" onclick="saveProblemLocal(false)"
                                     class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-check mr-1.5"></i> Save to Page (Local Preview)
+                                <i class="fas fa-globe mr-1.5"></i> Ready to Public
                             </button>
                             <button type="button" onclick="downloadProblemsDataFile()"
                                     class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-download mr-1.5"></i> Download problems-data.js (For GitHub)
+                                <i class="fas fa-download mr-1.5"></i> Download problems-data.js (Chỉ bài Public)
                             </button>
                             <button type="button" onclick="copyCurrentProblemCode()"
                                     class="inline-flex items-center px-3.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
@@ -1048,8 +1066,10 @@
         </div>
     </div>
 
-    <!-- DỮ LIỆU BÀI TOÁN MỞ TÁCH RIÊNG -->
-    <script src="problems-data.js"></script>
+    <!-- DỮ LIỆU BÀI TOÁN MỞ TÁCH RIÊNG (TỰ ĐỘNG CHỐNG CACHE) -->
+    <script>
+        document.write('<script src="problems-data.js?v=' + Date.now() + '"><\/script>');
+    </script>
 
     <!-- PDF.JS & TOÀN BỘ LOGIC -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1147,9 +1167,10 @@
         }
 
         /* =========================================================
-           3. OPEN PROBLEMS + RICH TEXT + LATEX + TABLE BUILDER
+           3. OPEN PROBLEMS + ADMIN MODE + RICH TEXT + LATEX + TABLE
            ========================================================= */
         const STORAGE_KEY = 'dat_tran_open_problems_v2';
+        const ADMIN_STORAGE_KEY = 'dat_tran_admin_mode';
         let activeTagFilter = 'All';
         let lastFocusedTextarea = null;
         let previewDebounceTimer = null;
@@ -1158,6 +1179,39 @@
         let editingProblemId = null;
         let composerTables = {};      // { TABLE_1: { caption, hasHeader, rows: [[...]] } }
         let editingTableCode = null;  // null = tạo bảng mới, 'TABLE_k' = đang sửa bảng k
+
+        function isAdminMode() {
+            const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
+            if (saved !== null) return saved === '1';
+            // Mặc định chỉ tự bật khi mở file trực tiếp trên máy cá nhân; trên GitHub Pages ẩn hoàn toàn với khách
+            return location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        }
+
+        function updateAdminUI() {
+            const toolbar = document.getElementById('admin-toolbar');
+            const composer = document.getElementById('problem-composer');
+            if (isAdminMode()) {
+                toolbar && toolbar.classList.remove('hidden');
+            } else {
+                toolbar && toolbar.classList.add('hidden');
+                composer && composer.classList.add('hidden');
+            }
+            renderProblemsList();
+        }
+
+        function toggleAdminMode(forceState) {
+            const next = typeof forceState === 'boolean' ? forceState : !isAdminMode();
+            localStorage.setItem(ADMIN_STORAGE_KEY, next ? '1' : '0');
+            updateAdminUI();
+        }
+
+        // Phím tắt bí mật Ctrl + Shift + E để bật/tắt chế độ Admin
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
+                e.preventDefault();
+                toggleAdminMode();
+            }
+        });
 
         function getBaseProblems() {
             return Array.isArray(window.PROBLEMS_DATA) ? window.PROBLEMS_DATA : [];
@@ -1176,12 +1230,13 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(drafts));
         }
 
-        // Gộp danh sách: bản Local Draft cùng id sẽ ghi đè bản gốc (tránh trùng lặp khi Edit)
         function getAllProblems() {
+            const base = getBaseProblems();
+            if (!isAdminMode()) {
+                return base.filter(b => !b.isDraft).map(b => ({ ...b, _isLocalDraft: false }));
+            }
             const drafts = getLocalDrafts();
             const draftMap = new Map(drafts.map(d => [d.id, { ...d, _isLocalDraft: true }]));
-            const base = getBaseProblems();
-
             const result = [];
             drafts.forEach(d => result.push({ ...d, _isLocalDraft: true }));
             base.forEach(b => {
@@ -1199,7 +1254,7 @@
                 .replace(/>/g, '&gt;');
         }
 
-        // Định dạng inline (Bold, Italic, Strikethrough, Color) mà vẫn bảo vệ 100% công thức LaTeX
+        // Định dạng inline (Bold, Italic, Strikethrough, Color, \href, ~) mà vẫn bảo vệ 100% công thức LaTeX
         function formatInlineRichMath(text) {
             if (!text) return '';
             let s = escapeHtml(text);
@@ -1299,7 +1354,7 @@
                 </div>`;
         }
 
-        // Chuyển đổi toàn bộ nội dung bài viết (đoạn văn, bullet, khối display math, và mã bảng [[TABLE_k]])
+        // Cấu hình các môi trường định lý LaTeX
         const LATEX_ENV_CONFIG = {
             conjecture:  { label: 'Conjecture',  italic: true,  accent: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/25' },
             theorem:     { label: 'Theorem',     italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
@@ -1319,7 +1374,7 @@
             const specialBlocks = [];
             let working = text;
 
-            // Xử lý các môi trường LaTeX (conjecture, theorem, lemma, question, proof...)
+            // 1. Xử lý các môi trường LaTeX (conjecture, theorem, lemma, question, proof...)
             const envNames = Object.keys(LATEX_ENV_CONFIG).join('|');
             const envRegex = new RegExp(
                 `\\\\begin\\{(${envNames})\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{\\1\\}`,
@@ -1344,26 +1399,27 @@
                 return token;
             });
 
-            // Tách mã bảng [[TABLE_k]]
+            // 2. Tách mã bảng [[TABLE_k]]
             working = working.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(renderTableHtml(code, tables[code]));
                 return token;
             });
 
-          // Bảo vệ khối display math nhiều dòng không bị cắt đoạn
-            working = working.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{[a-zA-Z*]+\}[\s\S]*?\\end\{[a-zA-Z*]+\})/g, (m) => {
+            // 3. Bảo vệ khối display math nhiều dòng (hỗ trợ cả môi trường lồng nhau như cases bên trong align*)
+            working = working.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\2\})/g, (m) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`<div class="overflow-x-auto my-2.5">${escapeHtml(m)}</div>`);
                 return token;
             });
 
-            // Kẻ đường ngang khi gõ --- hoặc \hrule trên một dòng riêng
+            // 4. Kẻ đường ngang khi gõ --- hoặc \hrule trên một dòng riêng
             working = working.replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, () => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push('<hr class="my-5 border-t border-slate-300 dark:border-slate-600">');
                 return token;
             });
+
             const blocks = working.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
 
             const renderedBlocks = blocks.map(block => {
@@ -1578,7 +1634,7 @@
         }
 
         /* =========================================================
-           6. COMPOSER: ĐỌC FORM, LIVE PREVIEW, LƯU & XUẤT FILE
+           6. COMPOSER: ĐỌC FORM, LIVE PREVIEW, LƯU NHÁP & PUBLIC
            ========================================================= */
         function getStatusBadgeHtml(status) {
             const map = {
@@ -1702,18 +1758,34 @@
             setTimeout(() => el.classList.add('hidden'), 6000);
         }
 
-        function saveDraftProblem() {
+        function saveProblemLocal(isDraft) {
             const p = readFormProblem();
             if (!p.title || !p.statement) {
                 showComposerStatus('Vui lòng nhập ít nhất Problem Title và Problem Statement!', true);
                 return;
             }
+            p.isDraft = Boolean(isDraft);
             const drafts = getLocalDrafts().filter(d => d.id !== p.id);
             drafts.unshift(p);
             setLocalDrafts(drafts);
             editingProblemId = p.id;
             renderProblemsList();
-            showComposerStatus('Đã lưu bài toán vào trang (Local Preview). Hãy bấm "Download problems-data.js" và upload lên GitHub để lưu vĩnh viễn!');
+            showComposerStatus(
+                isDraft
+                    ? 'Đã lưu Private Draft (chỉ mình bạn thấy trên trình duyệt này và sẽ KHÔNG bị xuất ra problems-data.js).'
+                    : 'Đã chuyển sang Ready to Public! Bấm "Download problems-data.js" rồi upload lên GitHub để công khai.'
+            );
+        }
+
+        function setProblemDraftState(id, isDraft) {
+            const p = getAllProblems().find(item => item.id === id);
+            if (!p) return;
+            const { _isLocalDraft, ...clean } = p;
+            clean.isDraft = Boolean(isDraft);
+            const drafts = getLocalDrafts().filter(d => d.id !== id);
+            drafts.unshift(clean);
+            setLocalDrafts(drafts);
+            renderProblemsList();
         }
 
         function deleteLocalDraft(id) {
@@ -1735,23 +1807,15 @@
         }
 
         function downloadProblemsDataFile() {
-            const currentForm = readFormProblem();
-            let merged = getAllProblems().map(({ _isLocalDraft, ...rest }) => rest);
-
-            if (currentForm.title && currentForm.statement) {
-                const idx = merged.findIndex(item => item.id === currentForm.id);
-                if (idx >= 0) {
-                    merged[idx] = currentForm;
-                } else {
-                    merged.unshift(currentForm);
-                }
-            }
+            const all = getAllProblems();
+            const publicOnly = all
+                .filter(item => !item.isDraft)
+                .map(({ _isLocalDraft, isDraft, ...rest }) => rest);
+            const skippedCount = all.filter(item => item.isDraft).length;
 
             const fileContent =
-`// Dữ liệu trang Open Problems cho website Dat T. Tran
-// Soạn mới hoặc chỉnh sửa bằng công cụ "Add Open Problem" ngay trên web, sau đó bấm Download problems-data.js để đẩy lên GitHub.
-
-window.PROBLEMS_DATA = ${JSON.stringify(merged, null, 2)};
+`// Dữ liệu trang Open Problems cho website Dat T. Tran (Chỉ chứa các bài đã Public)
+window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
 `;
 
             const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
@@ -1764,7 +1828,12 @@ window.PROBLEMS_DATA = ${JSON.stringify(merged, null, 2)};
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showComposerStatus('Đã tải xuống problems-data.js! Hãy upload đè file này lên GitHub repo của bạn.');
+            const msg = `Đã xuất ${publicOnly.length} bài Public vào problems-data.js (đã tự động ẩn ${skippedCount} bản nháp riêng). Upload file này lên GitHub để công khai!`;
+            if (!document.getElementById('problem-composer').classList.contains('hidden')) {
+                showComposerStatus(msg);
+            } else {
+                alert(msg);
+            }
         }
 
         function clearProblemForm() {
@@ -1830,31 +1899,43 @@ window.PROBLEMS_DATA = ${JSON.stringify(merged, null, 2)};
                 return;
             }
 
+            const adminOn = isAdminMode();
             container.innerHTML = filtered.map((p, idx) => {
                 const safeId = `p-${idx}-${p.id}`;
                 const tagsHtml = (p.tags || []).map(t =>
                     `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded text-xs font-semibold">${escapeHtml(t)}</span>`
                 ).join(' ');
 
+                const draftBadge = p.isDraft
+                    ? `<span class="px-2 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded font-bold"><i class="fas fa-eye-slash mr-1"></i>Private Draft</span>`
+                    : (p._isLocalDraft ? `<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold"><i class="fas fa-clock mr-1"></i>Ready to Public (Chưa đẩy GitHub)</span>` : '');
+
+                const adminButtons = adminOn ? `
+                    <div class="flex items-center gap-3">
+                        <button onclick="editProblemInComposer('${p.id}')" class="text-xs text-slate-500 hover:text-hyde-accent font-semibold transition">
+                            <i class="fas fa-pen mr-1"></i>Edit
+                        </button>
+                        ${p.isDraft
+                            ? `<button onclick="setProblemDraftState('${p.id}', false)" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"><i class="fas fa-globe mr-1"></i>Publish</button>`
+                            : `<button onclick="setProblemDraftState('${p.id}', true)" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-semibold"><i class="fas fa-eye-slash mr-1"></i>Move to Draft</button>`
+                        }
+                        ${p._isLocalDraft ? `
+                            <button onclick="deleteLocalDraft('${p.id}')" class="text-xs text-red-500 hover:underline font-semibold">
+                                <i class="fas fa-trash-alt mr-1"></i>Delete/Revert
+                            </button>` : ''}
+                    </div>` : '';
+
                 return `
-                    <article class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <article class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border ${p.isDraft ? 'border-amber-400/70 dark:border-amber-600/60 border-dashed' : 'border-slate-200 dark:border-slate-700'} shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                 ${getStatusBadgeHtml(p.status || 'Open')}
                                 <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
                                 ${p.source ? `<span class="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
                                 ${tagsHtml}
-                                ${p._isLocalDraft ? `<span class="px-2 py-0.5 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded font-bold">Local Draft</span>` : ''}
+                                ${draftBadge}
                             </div>
-                            <div class="flex items-center gap-3">
-                                <button onclick="editProblemInComposer('${p.id}')" class="text-xs text-slate-500 hover:text-hyde-accent font-semibold transition">
-                                    <i class="fas fa-pen mr-1"></i>Edit
-                                </button>
-                                ${p._isLocalDraft ? `
-                                    <button onclick="deleteLocalDraft('${p.id}')" class="text-xs text-red-500 hover:underline font-semibold">
-                                        <i class="fas fa-trash-alt mr-1"></i>Revert Draft
-                                    </button>` : ''}
-                            </div>
+                            ${adminButtons}
                         </div>
 
                         <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white mb-3">
@@ -1917,7 +1998,7 @@ window.PROBLEMS_DATA = ${JSON.stringify(merged, null, 2)};
                     window.scrollTo({ top: 0, behavior: "smooth" });
                 } else if (normalized === "#problems") {
                     problemsView.classList.remove("hidden");
-                    renderProblemsList();
+                    updateAdminUI();
                     window.scrollTo({ top: 0, behavior: "smooth" });
                 } else if (normalized === "#blog") {
                     blogView.classList.remove("hidden");
