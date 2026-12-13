@@ -12,65 +12,66 @@
     "tables": {}
   },
 {
-    "id": "education-employment",
-    "subtitle": "Academic Background",
-    "title": "Education & Employment",
-    "icon": "fa-user-graduate",
-    "titleFont": "slab",
-    "boxStyle": "left-accent",
-    "boxColor": "teal",
-    "tags": [],
-    "content": "**Education**\n\n[[TABLE_1]]\n\n---\n\n**Employment**\n\n[[TABLE_2]]",
-    "tables": {
-      "TABLE_1": {
-        "caption": "",
-        "hasHeader": true,
-        "rows": [
-          [
-            "Time",
-            "Degree & Institution",
-            "Supervisors & Notes"
-          ],
-          [
-            "**Current**",
-            "**Ph.D. in Mathematics**<br>*UNSW Sydney, Australia*",
-            "**Supervisors:** Prof. Alina Ostafe & Prof. Igor Shparlinski"
-          ],
-          [
-            "**2019 – June 2022**",
-            "**M.Sc. in Algebra and Number Theory**<br>*VNUHCM – University of Science*",
-            "**Supervisors:** Dr. Ha Tran, Dr. Le Van Luyen<br>**GPA:** 9.16/10.0 • *Well-rounded ideal lattice of cyclic cubic fields*"
-          ],
-          [
-            "**2015 – June 2019**",
-            "**B.S. in Mathematics**<br>*Ho Chi Minh City University of Education*",
-            "**Supervisor:** Prof. My Vinh Quang<br>**GPA:** 3.34/4.0 • *Spectrum of homomorphism*"
-          ]
+  "id": "education-employment",
+  "subtitle": "Academic Background",
+  "title": "Education & Employment",
+  "icon": "fa-user-graduate",
+  "titleFont": "slab",
+  "boxStyle": "left-accent",
+  "boxColor": "teal",
+  "tags": [],
+  "content": "**Education**\n\n[[TABLE_1]]\n\n---\n\n**Employment**\n\n[[TABLE_2]]",
+  "tables": {
+    "TABLE_1": {
+      "caption": "",
+      "hasHeader": true,
+      "rows": [
+        [
+          "Time",
+          "Degree & Institution",
+          "Supervisors & Notes"
+        ],
+        [
+          "**Current**",
+          "**Ph.D. in Mathematics**\n*UNSW Sydney, Australia*",
+          "**Supervisors:** Prof. Alina Ostafe & Prof. Igor Shparlinski"
+        ],
+        [
+          "**2019 - June 2022**",
+          "**M.Sc. in Algebra and Number Theory**\n*VNUHCM - University of Science*",
+          "**Supervisors:** Dr. Ha Tran, Dr. Le Van Luyen\n**GPA:** 9.16/10.0 • *Well-rounded ideal lattice of cyclic cubic fields*"
+        ],
+        [
+          "**2015 - June 2019**",
+          "**B.S. in Mathematics**\n*Ho Chi Minh City University of Education*",
+          "**Supervisor:** Prof. My Vinh Quang\n**GPA:** 3.34/4.0 • *Spectrum of homomorphism*"
         ]
-      },
-      "TABLE_2": {
-        "caption": "",
-        "hasHeader": true,
-        "rows": [
-          [
-            "Time",
-            "Role & Institution",
-            "Location & Details"
-          ],
-          [
-            "**2023 – Present**",
-            "**Sessional Instructor**<br>*VNUHCM – University of Science*",
-            "**Location:** Ho Chi Minh City, Vietnam"
-          ],
-          [
-            "**2020 – 2021**",
-            "**Data Analyst**<br>*Vietquant Investment Company*",
-            "**Location:** Vietnam"
-          ]
+      ]
+    },
+    "TABLE_2": {
+      "caption": "",
+      "hasHeader": true,
+      "rows": [
+        [
+          "Time",
+          "Role & Institution",
+          "Location & Details"
+        ],
+        [
+          "**2023 - Present**",
+          "**Sessional Instructor**\n*VNUHCM - University of Science*",
+          "**Location:** Ho Chi Minh City, Vietnam"
+        ],
+        [
+          "**2020 - 2021**",
+          "**Data Analyst**\n*Vietquant Investment Company*",
+          "**Location:** Vietnam"
         ]
-      }
+      ]
     }
-  },
+  }
+}
+,
   {
     "id": "seminars-translation",
     "subtitle": "Academic Activities",
