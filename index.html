@@ -133,7 +133,7 @@
         </aside>
 
         <!-- RIGHT MAIN CONTENT -->
-        <main class="flex-1 md:ml-80 lg:ml-96 px-6 py-12 md:px-16 md:py-16 max-w-5xl">
+        <main class="flex-1 md:ml-80 lg:ml-96 px-6 py-12 md:px-14 md:py-16 max-w-6xl">
 
             <!-- ========================================== -->
             <!-- TAB 1: ABOUT & RESEARCH INTERESTS          -->
@@ -432,322 +432,413 @@
 
 
             <!-- ========================================== -->
-            <!-- TAB 3: OPEN PROBLEMS + EDITOR & TABLE TOOL -->
+            <!-- TAB 3: OPEN PROBLEMS (LIST + DETAIL + TOC) -->
             <!-- ========================================== -->
             <div id="problems-view" class="hidden">
                 <section id="problems" class="mb-20">
-                    <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Research Questions</p>
-                        <a href="#about" class="nav-link text-xs font-semibold text-slate-500 hover:text-hyde-accent transition flex items-center">
-                            <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
-                        </a>
-                    </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
-                        <div>
-                            <h2 class="font-slab text-3xl md:text-4xl font-bold">Open Problems</h2>
-                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                                A curated list of open problems, conjectures, known bounds, and research remarks.
-                            </p>
+                    <!-- 3A. DANH SÁCH RÚT GỌN + CÔNG CỤ ADMIN -->
+                    <div id="problems-list-view">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Research Questions</p>
+                            <a href="#about" class="nav-link text-xs font-semibold text-slate-500 hover:text-hyde-accent transition flex items-center">
+                                <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
+                            </a>
                         </div>
 
-                        <!-- THANH CÔNG CỤ ADMIN (Ẩn với khách truy cập; bấm Ctrl + Shift + E để bật/tắt) -->
-                        <div id="admin-toolbar" class="hidden flex flex-wrap items-center gap-2">
-                            <button onclick="openNewProblemComposer()"
-                                    class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-plus-circle mr-2"></i> Add Open Problem
-                            </button>
-                            <button onclick="downloadProblemsDataFile()"
-                                    class="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-cloud-upload-alt mr-1.5"></i> Export Public (problems-data.js)
-                            </button>
-                            <button onclick="toggleAdminMode(false)"
-                                    class="inline-flex items-center px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-red-500 hover:text-white text-xs font-bold rounded-lg transition"
-                                    title="Thoát chế độ Admin để xem như khách truy cập">
-                                <i class="fas fa-lock mr-1.5"></i> Exit Admin
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- =================================================== -->
-                    <!-- CÔNG CỤ SOẠN BÀI TOÁN MỞ (LATEX + FORMAT + TABLE)   -->
-                    <!-- =================================================== -->
-                    <div id="problem-composer" class="hidden mb-10 p-6 rounded-2xl bg-slate-50 dark:bg-hyde-darkcard border-2 border-hyde-accent/50 shadow-lg">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
                             <div>
-                                <h3 id="composer-heading" class="font-slab text-lg font-bold text-hyde-accent flex items-center">
-                                    <i class="fas fa-edit mr-2"></i> Open Problem Composer (LaTeX, Rich Text &amp; Tables)
-                                </h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">
-                                    Lưu <strong>Private Draft</strong> để chỉnh sửa riêng trên máy bạn. Khi sẵn sàng công khai, chọn <strong>Ready to Public</strong> rồi bấm <strong>Download problems-data.js</strong> để đẩy lên GitHub.
+                                <h2 class="font-slab text-3xl md:text-4xl font-bold">Open Problems</h2>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                    A curated list of open problems, conjectures, known bounds, and research remarks.
                                 </p>
                             </div>
-                            <button onclick="closeProblemComposer()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-                                <i class="fas fa-times text-base"></i>
-                            </button>
+
+                            <!-- THANH CÔNG CỤ ADMIN (Ẩn với khách truy cập; bấm Ctrl + Shift + E để bật/tắt) -->
+                            <div id="admin-toolbar" class="hidden flex flex-wrap items-center gap-2">
+                                <button onclick="openNewProblemComposer()"
+                                        class="inline-flex items-center px-3.5 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                                    <i class="fas fa-plus-circle mr-1.5"></i> Add Problem
+                                </button>
+                                <button onclick="pushProblemsToGitHub()" id="gh-push-btn"
+                                        class="inline-flex items-center px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow transition"
+                                        title="Đẩy thẳng các bài Public lên GitHub bằng Token cá nhân">
+                                    <i class="fab fa-github mr-1.5"></i> Push Public to GitHub
+                                </button>
+                                <button onclick="downloadProblemsDataFile()"
+                                        class="inline-flex items-center px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition"
+                                        title="Tải file problems-data.js để upload thủ công">
+                                    <i class="fas fa-download mr-1.5"></i> Export JS
+                                </button>
+                                <button onclick="toggleGitHubSettings()"
+                                        class="inline-flex items-center px-3 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg transition"
+                                        title="Cài đặt GitHub Token cá nhân (chỉ lưu trong máy bạn)">
+                                    <i class="fas fa-key mr-1.5"></i> GitHub Token
+                                </button>
+                                <button onclick="toggleAdminMode(false)"
+                                        class="inline-flex items-center px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-red-500 hover:text-white text-xs font-bold rounded-lg transition"
+                                        title="Thoát chế độ Admin">
+                                    <i class="fas fa-lock mr-1.5"></i> Exit Admin
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- PHẦN 1: THÔNG TIN CHUNG -->
-                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-                            <div class="lg:col-span-2">
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Problem Title *</label>
-                                <input id="prob-title" type="text" placeholder="e.g., Uniform Bounds for Perfect Powers in Orbits"
-                                       oninput="scheduleLivePreview()"
+                        <!-- CÀI ĐẶT GITHUB TOKEN CÁ NHÂN (CHỈ HIỆN KHI ADMIN BẤM "GitHub Token") -->
+                        <div id="github-settings-panel" class="hidden mb-6 p-5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-slab text-sm font-bold text-indigo-700 dark:text-indigo-300">
+                                    <i class="fab fa-github mr-2"></i>Cài đặt Push 1 chạm lên GitHub (chỉ lưu trên trình duyệt máy bạn)
+                                </h3>
+                                <button onclick="toggleGitHubSettings()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mb-3 leading-relaxed">
+                                Tạo <strong>Fine-grained Personal Access Token</strong> trên GitHub (chỉ cấp quyền <em>Contents: Read and write</em> cho repo web này) rồi dán vào đây. Token không bao giờ bị xuất ra code web nên chỉ một mình bạn push được bài Public lên trang.
+                            </p>
+                            <div class="grid sm:grid-cols-3 gap-3 mb-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Owner / Repo</label>
+                                    <input id="gh-repo" type="text" placeholder="ttdat1323/ttdat1323.github.io"
+                                           class="w-full px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Branch</label>
+                                    <input id="gh-branch" type="text" placeholder="main"
+                                           class="w-full px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Personal Access Token</label>
+                                    <input id="gh-token" type="password" placeholder="github_pat_..."
+                                           class="w-full px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="saveGitHubConfig()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition">
+                                    <i class="fas fa-save mr-1"></i> Lưu cài đặt trên máy này
+                                </button>
+                                <button onclick="clearGitHubConfig()" class="px-3 py-1.5 text-xs font-semibold text-red-500 hover:underline">
+                                    Xoá Token khỏi trình duyệt
+                                </button>
+                                <span id="gh-status-msg" class="text-xs font-semibold ml-2 hidden"></span>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG BÁO TRẠNG THÁI CHUNG CHO ADMIN -->
+                        <div id="admin-global-status" class="hidden mb-5 p-3.5 rounded-xl text-xs font-semibold border"></div>
+
+                        <!-- =================================================== -->
+                        <!-- CÔNG CỤ SOẠN BÀI TOÁN MỞ (LATEX + FORMAT + TABLE)   -->
+                        <!-- =================================================== -->
+                        <div id="problem-composer" class="hidden mb-10 p-6 rounded-2xl bg-slate-50 dark:bg-hyde-darkcard border-2 border-hyde-accent/50 shadow-lg">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                                <div>
+                                    <h3 id="composer-heading" class="font-slab text-lg font-bold text-hyde-accent flex items-center">
+                                        <i class="fas fa-edit mr-2"></i> Open Problem Composer (LaTeX, Rich Text &amp; Tables)
+                                    </h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                        Lưu <strong>Private Draft</strong> để chỉnh sửa riêng trên máy bạn. Khi muốn công khai, chọn <strong>Ready to Public</strong> rồi bấm <strong>Push Public to GitHub</strong> (hoặc <strong>Export JS</strong>).
+                                    </p>
+                                </div>
+                                <button onclick="closeProblemComposer()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                                    <i class="fas fa-times text-base"></i>
+                                </button>
+                            </div>
+
+                            <!-- PHẦN 1: THÔNG TIN CHUNG -->
+                            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                                <div class="lg:col-span-2">
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Problem Title *</label>
+                                    <input id="prob-title" type="text" placeholder="e.g., Eventual Stability of Quadratic Polynomials"
+                                           oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Status</label>
+                                    <select id="prob-status" onchange="scheduleLivePreview()"
+                                            class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                        <option value="Open">Open</option>
+                                        <option value="Partially Solved">Partially Solved</option>
+                                        <option value="Conjecture">Conjecture</option>
+                                        <option value="Solved">Solved</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date</label>
+                                    <input id="prob-date" type="date" oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-3 mb-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Origin / Reference (optional)</label>
+                                    <input id="prob-source" type="text" placeholder="e.g., Jones–Levy (2017), arXiv:2610.00893"
+                                           oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tags (phân tách bằng dấu phẩy)</label>
+                                    <input id="prob-tags" type="text" placeholder="Arithmetic Dynamics, Number Theory, Lattices"
+                                           oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                                    Short Summary / Preview Text (tuỳ chọn)
+                                    <span class="font-normal normal-case text-slate-400">— nếu để trống, trang danh sách sẽ tự trích 1–2 câu đầu của bài viết</span>
+                                </label>
+                                <input id="prob-summary" type="text" placeholder="Tóm tắt ngắn 1–2 dòng hiển thị ngoài danh sách trước khi bấm Xem thêm..."
                                        class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Status</label>
-                                <select id="prob-status" onchange="scheduleLivePreview()"
-                                        class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+
+                            <!-- PHẦN 2: THANH ĐỊNH DẠNG -->
+                            <div class="p-3 mb-4 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Format:</span>
+                                    <button type="button" onclick="wrapSelection('**', '**', 'bold text')" title="In đậm (Bold)"
+                                            class="px-2.5 py-1 text-xs font-bold bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">B</button>
+                                    <button type="button" onclick="wrapSelection('*', '*', 'italic text')" title="In nghiêng (Italic)"
+                                            class="px-2.5 py-1 text-xs italic font-serif bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">I</button>
+                                    <button type="button" onclick="wrapSelection('~~', '~~', 'strikethrough')" title="Gạch ngang (Strikethrough)"
+                                            class="px-2.5 py-1 text-xs line-through bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">S</button>
+
+                                    <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+
+                                    <span class="text-[11px] font-bold uppercase text-slate-400">Color:</span>
+                                    <button type="button" onclick="applyTextColor('#dc2626')" title="Đỏ" class="w-5 h-5 rounded-full bg-red-600 border border-white shadow hover:scale-110 transition"></button>
+                                    <button type="button" onclick="applyTextColor('#2563eb')" title="Xanh dương" class="w-5 h-5 rounded-full bg-blue-600 border border-white shadow hover:scale-110 transition"></button>
+                                    <button type="button" onclick="applyTextColor('#059669')" title="Xanh lá" class="w-5 h-5 rounded-full bg-emerald-600 border border-white shadow hover:scale-110 transition"></button>
+                                    <button type="button" onclick="applyTextColor('#d97706')" title="Cam/Vàng đậm" class="w-5 h-5 rounded-full bg-amber-600 border border-white shadow hover:scale-110 transition"></button>
+                                    <button type="button" onclick="applyTextColor('#7c3aed')" title="Tím" class="w-5 h-5 rounded-full bg-violet-600 border border-white shadow hover:scale-110 transition"></button>
+                                    <button type="button" onclick="applyTextColor('#4fb1ba')" title="Màu chủ đạo (Teal)" class="w-5 h-5 rounded-full bg-hyde-accent border border-white shadow hover:scale-110 transition"></button>
+
+                                    <div class="inline-flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">
+                                        <input id="custom-text-color" type="color" value="#e11d48" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Chọn màu bất kỳ">
+                                        <button type="button" onclick="applyTextColor(document.getElementById('custom-text-color').value)"
+                                                class="text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:text-hyde-accent px-1">Apply</button>
+                                    </div>
+
+                                    <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+
+                                    <button type="button" onclick="toggleTableBuilder()"
+                                            class="inline-flex items-center px-2.5 py-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded shadow-sm transition">
+                                        <i class="fas fa-table mr-1.5"></i> Table Builder
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-700">
+                                    <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">LaTeX:</span>
+                                    <button type="button" onclick="wrapSelection('$', '$', 'x')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$...$</button>
+                                    <button type="button" onclick="wrapSelection('$$\n', '\n$$', '')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$$...$$</button>
+                                    <button type="button" onclick="wrapSelection('\\frac{', '}{}', 'a')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\frac</button>
+                                    <button type="button" onclick="wrapSelection('\\mathbb{', '}', 'Z')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\mathbb</button>
+                                    <button type="button" onclick="wrapSelection('\\sum_{', '}^{}', 'n=1')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\sum</button>
+                                    <button type="button" onclick="wrapSelection('\\pmod{', '}', 'p')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\pmod</button>
+                                    <button type="button" onclick="wrapSelection('\\begin{align*}\n', '\n\\end{align*}', '')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">align*</button>
+                                    <button type="button" onclick="wrapSelection('- ', '', 'List item')" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-list-ul"></i> Bullet</button>
+                                    <button type="button" onclick="wrapSelection('\n---\n', '', '')" title="Kẻ đường ngang" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-minus"></i> Line</button>
+                                </div>
+                            </div>
+
+                            <!-- TRÌNH TẠO BẢNG -->
+                            <div id="table-builder-panel" class="hidden mb-5 p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <h4 id="table-builder-title" class="font-slab text-sm font-bold text-indigo-700 dark:text-indigo-300 flex items-center">
+                                        <i class="fas fa-table mr-2"></i> Table Builder — Tạo bảng &amp; gán mã chèn vào bài
+                                    </h4>
+                                    <button type="button" onclick="toggleTableBuilder()" class="text-xs text-slate-400 hover:text-slate-600">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-end gap-3 mb-3">
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Số hàng (Rows)</label>
+                                        <input id="tb-rows" type="number" min="1" max="25" value="3"
+                                               class="w-24 px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Số cột (Cols)</label>
+                                        <input id="tb-cols" type="number" min="1" max="12" value="3"
+                                               class="w-24 px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                    </div>
+                                    <div class="flex-1 min-w-[180px]">
+                                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tiêu đề bảng / Caption (tuỳ chọn)</label>
+                                        <input id="tb-caption" type="text" placeholder="e.g., Comparison of known bounds"
+                                               class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                                    </div>
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 pb-2 cursor-pointer">
+                                        <input id="tb-header" type="checkbox" checked class="rounded text-indigo-600">
+                                        Hàng 1 là tiêu đề
+                                    </label>
+                                    <button type="button" onclick="generateTableGrid()"
+                                            class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                        <i class="fas fa-th mr-1"></i> Tạo lưới ô
+                                    </button>
+                                </div>
+
+                                <div id="tb-grid-wrapper" class="overflow-x-auto mb-3 hidden">
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+                                        Gõ nội dung vào từng ô (hỗ trợ LaTeX <code>$...$</code>, <code>**đậm**</code>, <code>*nghiêng*</code>, <code>~~gạch~~</code>, <code>[color=#...]...[/color]</code>, <code>\href</code>):
+                                    </p>
+                                    <table id="tb-grid-table" class="w-full border-collapse text-xs"></table>
+                                </div>
+
+                                <div id="tb-actions" class="hidden flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="saveBuiltTable(true)"
+                                            class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                        <i class="fas fa-plus mr-1"></i> Lưu bảng &amp; Chèn mã vào bài viết
+                                    </button>
+                                    <button type="button" onclick="saveBuiltTable(false)"
+                                            class="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
+                                        <i class="fas fa-tag mr-1"></i> Chỉ lưu &amp; Lấy mã bảng
+                                    </button>
+                                    <button type="button" onclick="resetTableBuilder()"
+                                            class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-red-500">
+                                        Huỷ
+                                    </button>
+                                </div>
+
+                                <div id="tb-created-list-wrap" class="hidden mt-4 pt-3 border-t border-indigo-200 dark:border-indigo-800">
+                                    <p class="text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-300 mb-2">
+                                        Các bảng đã gán mã trong bài này (bấm Insert để chèn vào văn bản):
+                                    </p>
+                                    <div id="tb-created-list" class="flex flex-wrap gap-2"></div>
+                                </div>
+                            </div>
+
+                            <!-- 2 CỘT SOẠN THẢO & LIVE PREVIEW -->
+                            <div class="grid lg:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                                            Problem Statement &amp; Context *
+                                            <span class="font-normal normal-case text-slate-400">(LaTeX, \begin{conjecture}, định dạng, ---, [[TABLE_1]])</span>
+                                        </label>
+                                        <textarea id="prob-statement" rows="8"
+                                                  placeholder="Let $f \in \Z[x]$ be a polynomial of degree $d \ge 2$..."
+                                                  onfocus="lastFocusedTextarea = this"
+                                                  oninput="scheduleLivePreview()"
+                                                  class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                                            Known Results, Partial Progress &amp; Remarks (optional)
+                                        </label>
+                                        <textarea id="prob-remarks" rows="6"
+                                                  placeholder="- Under the $abc$-conjecture, ...&#10;- Unconditionally, see [[TABLE_1]]."
+                                                  onfocus="lastFocusedTextarea = this"
+                                                  oninput="scheduleLivePreview()"
+                                                  class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <span class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                                        <i class="fas fa-eye text-hyde-accent mr-1"></i> Live Preview (MathJax + Rich Text + Tables)
+                                    </span>
+                                    <div id="prob-live-preview"
+                                         class="flex-1 p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-y-auto max-h-[540px] text-sm leading-relaxed space-y-3">
+                                        <p class="text-slate-400 italic">Nhập nội dung ở bên trái để xem trước công thức LaTeX, màu chữ, định dạng và bảng ngay tại đây...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CÁC NÚT LƯU NHÁP & PUBLIC -->
+                            <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="saveProblemLocal(true)"
+                                        class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow transition">
+                                    <i class="fas fa-eye-slash mr-1.5"></i> Save Private Draft
+                                </button>
+                                <button type="button" onclick="saveProblemLocal(false)"
+                                        class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                                    <i class="fas fa-globe mr-1.5"></i> Ready to Public
+                                </button>
+                                <button type="button" onclick="downloadProblemsDataFile()"
+                                        class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
+                                    <i class="fas fa-download mr-1.5"></i> Download problems-data.js
+                                </button>
+                                <button type="button" onclick="copyCurrentProblemCode()"
+                                        class="inline-flex items-center px-3.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
+                                    <i class="fas fa-copy mr-1.5"></i> Copy JS Object
+                                </button>
+                                <button type="button" onclick="clearProblemForm()"
+                                        class="inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-500 hover:text-red-500 transition ml-auto">
+                                    <i class="fas fa-eraser mr-1"></i> Reset Form
+                                </button>
+                            </div>
+                            <p id="composer-status" class="mt-2 text-xs font-semibold hidden"></p>
+                        </div>
+
+                        <!-- THANH TÌM KIẾM, LỌC STATUS & LỌC TAG -->
+                        <div class="mb-8 space-y-3">
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input id="problem-search" type="text" placeholder="Search open problems by title, keyword, reference, or LaTeX..."
+                                           oninput="renderProblemsList()"
+                                           class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                                </div>
+                                <select id="problem-status-filter" onchange="renderProblemsList()"
+                                        class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                                    <option value="All">All Statuses</option>
                                     <option value="Open">Open</option>
                                     <option value="Partially Solved">Partially Solved</option>
                                     <option value="Conjecture">Conjecture</option>
                                     <option value="Solved">Solved</option>
                                 </select>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date</label>
-                                <input id="prob-date" type="date" oninput="scheduleLivePreview()"
-                                       class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
-                            </div>
+                            <div id="problem-tag-filters" class="flex flex-wrap gap-2"></div>
                         </div>
 
-                        <div class="grid md:grid-cols-2 gap-3 mb-5">
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Origin / Reference (optional)</label>
-                                <input id="prob-source" type="text" placeholder="e.g., Ostafe–Shparlinski (2024), arXiv:2610.00893"
-                                       oninput="scheduleLivePreview()"
-                                       class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tags (phân tách bằng dấu phẩy)</label>
-                                <input id="prob-tags" type="text" placeholder="Arithmetic Dynamics, Number Theory, Lattices"
-                                       oninput="scheduleLivePreview()"
-                                       class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
-                            </div>
-                        </div>
+                        <!-- DANH SÁCH THẺ RÚT GỌN + NÚT XEM THÊM -->
+                        <div id="problems-list" class="space-y-5"></div>
+                    </div> <!-- Kết thúc #problems-list-view -->
 
-                        <!-- PHẦN 2: THANH ĐỊNH DẠNG (BOLD, ITALIC, STRIKETHROUGH, COLOR, LATEX, TABLE) -->
-                        <div class="p-3 mb-4 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-2.5">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Format:</span>
-                                <button type="button" onclick="wrapSelection('**', '**', 'bold text')" title="In đậm (Bold)"
-                                        class="px-2.5 py-1 text-xs font-bold bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">
-                                    B
-                                </button>
-                                <button type="button" onclick="wrapSelection('*', '*', 'italic text')" title="In nghiêng (Italic)"
-                                        class="px-2.5 py-1 text-xs italic font-serif bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">
-                                    I
-                                </button>
-                                <button type="button" onclick="wrapSelection('~~', '~~', 'strikethrough')" title="Gạch ngang (Strikethrough)"
-                                        class="px-2.5 py-1 text-xs line-through bg-slate-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white rounded border border-slate-300 dark:border-slate-600 transition">
-                                    S
-                                </button>
-
-                                <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
-
-                                <!-- Màu chữ nhanh -->
-                                <span class="text-[11px] font-bold uppercase text-slate-400">Color:</span>
-                                <button type="button" onclick="applyTextColor('#dc2626')" title="Đỏ" class="w-5 h-5 rounded-full bg-red-600 border border-white shadow hover:scale-110 transition"></button>
-                                <button type="button" onclick="applyTextColor('#2563eb')" title="Xanh dương" class="w-5 h-5 rounded-full bg-blue-600 border border-white shadow hover:scale-110 transition"></button>
-                                <button type="button" onclick="applyTextColor('#059669')" title="Xanh lá" class="w-5 h-5 rounded-full bg-emerald-600 border border-white shadow hover:scale-110 transition"></button>
-                                <button type="button" onclick="applyTextColor('#d97706')" title="Cam/Vàng đậm" class="w-5 h-5 rounded-full bg-amber-600 border border-white shadow hover:scale-110 transition"></button>
-                                <button type="button" onclick="applyTextColor('#7c3aed')" title="Tím" class="w-5 h-5 rounded-full bg-violet-600 border border-white shadow hover:scale-110 transition"></button>
-                                <button type="button" onclick="applyTextColor('#4fb1ba')" title="Màu chủ đạo (Teal)" class="w-5 h-5 rounded-full bg-hyde-accent border border-white shadow hover:scale-110 transition"></button>
-
-                                <!-- Chọn màu tùy ý -->
-                                <div class="inline-flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">
-                                    <input id="custom-text-color" type="color" value="#e11d48" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Chọn màu bất kỳ">
-                                    <button type="button" onclick="applyTextColor(document.getElementById('custom-text-color').value)"
-                                            class="text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:text-hyde-accent px-1">
-                                        Apply
-                                    </button>
-                                </div>
-
-                                <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
-
-                                <!-- Nút mở Trình tạo bảng -->
-                                <button type="button" onclick="toggleTableBuilder()"
-                                        class="inline-flex items-center px-2.5 py-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded shadow-sm transition">
-                                    <i class="fas fa-table mr-1.5"></i> Table Builder
-                                </button>
-                            </div>
-
-                            <!-- Thanh LaTeX nhanh -->
-                            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-700">
-                                <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">LaTeX:</span>
-                                <button type="button" onclick="wrapSelection('$', '$', 'x')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$...$</button>
-                                <button type="button" onclick="wrapSelection('$$\n', '\n$$', '')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$$...$$</button>
-                                <button type="button" onclick="wrapSelection('\\frac{', '}{}', 'a')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\frac</button>
-                                <button type="button" onclick="wrapSelection('\\mathbb{', '}', 'Z')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\mathbb</button>
-                                <button type="button" onclick="wrapSelection('\\sum_{', '}^{}', 'n=1')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\sum</button>
-                                <button type="button" onclick="wrapSelection('\\pmod{', '}', 'p')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\pmod</button>
-                                <button type="button" onclick="wrapSelection('\\begin{align*}\n', '\n\\end{align*}', '')" class="px-2 py-0.5 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">align*</button>
-                                <button type="button" onclick="wrapSelection('- ', '', 'List item')" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-list-ul"></i> Bullet</button>
-                                <button type="button" onclick="wrapSelection('\n---\n', '', '')" title="Kẻ đường ngang" class="px-2 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent"><i class="fas fa-minus"></i> Line</button>
-                            </div>
-                        </div>
-
-                        <!-- =================================================== -->
-                        <!-- TRÌNH TẠO BẢNG (NHẬP SỐ HÀNG × SỐ CỘT → GÁN MÃ)     -->
-                        <!-- =================================================== -->
-                        <div id="table-builder-panel" class="hidden mb-5 p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <h4 id="table-builder-title" class="font-slab text-sm font-bold text-indigo-700 dark:text-indigo-300 flex items-center">
-                                    <i class="fas fa-table mr-2"></i> Table Builder — Tạo bảng &amp; gán mã chèn vào bài
-                                </h4>
-                                <button type="button" onclick="toggleTableBuilder()" class="text-xs text-slate-400 hover:text-slate-600">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-
-                            <div class="flex flex-wrap items-end gap-3 mb-3">
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Số hàng (Rows)</label>
-                                    <input id="tb-rows" type="number" min="1" max="25" value="3"
-                                           class="w-24 px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Số cột (Cols)</label>
-                                    <input id="tb-cols" type="number" min="1" max="12" value="3"
-                                           class="w-24 px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
-                                </div>
-                                <div class="flex-1 min-w-[180px]">
-                                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tiêu đề bảng / Caption (tuỳ chọn)</label>
-                                    <input id="tb-caption" type="text" placeholder="e.g., Comparison of known bounds"
-                                           class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
-                                </div>
-                                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 pb-2 cursor-pointer">
-                                    <input id="tb-header" type="checkbox" checked class="rounded text-indigo-600">
-                                    Hàng 1 là tiêu đề
-                                </label>
-                                <button type="button" onclick="generateTableGrid()"
-                                        class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
-                                    <i class="fas fa-th mr-1"></i> Tạo lưới ô
-                                </button>
-                            </div>
-
-                            <!-- Lưới ô nhập dữ liệu -->
-                            <div id="tb-grid-wrapper" class="overflow-x-auto mb-3 hidden">
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
-                                    Gõ nội dung vào từng ô (hỗ trợ đầy đủ LaTeX <code>$...$</code>, <code>**đậm**</code>, <code>*nghiêng*</code>, <code>~~gạch~~</code>, <code>[color=#...]...[/color]</code>, <code>\href</code>):
-                                </p>
-                                <table id="tb-grid-table" class="w-full border-collapse text-xs"></table>
-                            </div>
-
-                            <div id="tb-actions" class="hidden flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="saveBuiltTable(true)"
-                                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
-                                    <i class="fas fa-plus mr-1"></i> Lưu bảng &amp; Chèn mã vào bài viết
-                                </button>
-                                <button type="button" onclick="saveBuiltTable(false)"
-                                        class="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
-                                    <i class="fas fa-tag mr-1"></i> Chỉ lưu &amp; Lấy mã bảng
-                                </button>
-                                <button type="button" onclick="resetTableBuilder()"
-                                        class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-red-500">
-                                    Huỷ
-                                </button>
-                            </div>
-
-                            <!-- Danh sách các bảng đã gán mã trong bài viết hiện tại -->
-                            <div id="tb-created-list-wrap" class="hidden mt-4 pt-3 border-t border-indigo-200 dark:border-indigo-800">
-                                <p class="text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-300 mb-2">
-                                    Các bảng đã gán mã trong bài này (bấm Insert để chèn vào văn bản):
-                                </p>
-                                <div id="tb-created-list" class="flex flex-wrap gap-2"></div>
-                            </div>
-                        </div>
-
-                        <!-- PHẦN 3: 2 CỘT SOẠN THẢO & LIVE PREVIEW -->
-                        <div class="grid lg:grid-cols-2 gap-6">
-                            <!-- Cột trái: Ô soạn nội dung -->
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
-                                        Problem Statement &amp; Context *
-                                        <span class="font-normal normal-case text-slate-400">(hỗ trợ LaTeX, \begin{conjecture}, định dạng, ---, mã bảng [[TABLE_1]])</span>
-                                    </label>
-                                    <textarea id="prob-statement" rows="8"
-                                              placeholder="Let $f \in \Z[x]$ be a polynomial of degree $d \ge 2$...&#10;&#10;Chèn bảng bằng mã [[TABLE_1]] ở bất kỳ dòng nào."
-                                              onfocus="lastFocusedTextarea = this"
-                                              oninput="scheduleLivePreview()"
-                                              class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
-                                        Known Results, Partial Progress &amp; Remarks (optional)
-                                    </label>
-                                    <textarea id="prob-remarks" rows="6"
-                                              placeholder="- Under the $abc$-conjecture, ...&#10;- Unconditionally, see [[TABLE_1]] for the best known bounds."
-                                              onfocus="lastFocusedTextarea = this"
-                                              oninput="scheduleLivePreview()"
-                                              class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
-                                </div>
-                            </div>
-
-                            <!-- Cột phải: Live Preview -->
-                            <div class="flex flex-col">
-                                <span class="block text-xs font-bold uppercase text-slate-500 mb-1">
-                                    <i class="fas fa-eye text-hyde-accent mr-1"></i> Live Preview (MathJax + Rich Text + Tables)
-                                </span>
-                                <div id="prob-live-preview"
-                                     class="flex-1 p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-y-auto max-h-[540px] text-sm leading-relaxed space-y-3">
-                                    <p class="text-slate-400 italic">Nhập nội dung ở bên trái để xem trước công thức LaTeX, màu chữ, định dạng và bảng ngay tại đây...</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- CÁC NÚT LƯU NHÁP & PUBLIC -->
-                        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3">
-                            <button type="button" onclick="saveProblemLocal(true)"
-                                    class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-eye-slash mr-1.5"></i> Save Private Draft (Chỉ mình tôi thấy)
+                    <!-- 3B. TRANG CHI TIẾT BÀI TOÁN + MỤC LỤC TIÊU ĐỀ TẤT CẢ PROBLEMS -->
+                    <div id="problem-detail-view" class="hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                            <button onclick="closeProblemDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
+                                <i class="fas fa-arrow-left mr-2"></i> Back to All Problems
                             </button>
-                            <button type="button" onclick="saveProblemLocal(false)"
-                                    class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-globe mr-1.5"></i> Ready to Public
-                            </button>
-                            <button type="button" onclick="downloadProblemsDataFile()"
-                                    class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
-                                <i class="fas fa-download mr-1.5"></i> Download problems-data.js (Chỉ bài Public)
-                            </button>
-                            <button type="button" onclick="copyCurrentProblemCode()"
-                                    class="inline-flex items-center px-3.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
-                                <i class="fas fa-copy mr-1.5"></i> Copy JS Object
-                            </button>
-                            <button type="button" onclick="clearProblemForm()"
-                                    class="inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-500 hover:text-red-500 transition ml-auto">
-                                <i class="fas fa-eraser mr-1"></i> Reset Form
-                            </button>
+                            <div id="problem-detail-admin-actions" class="flex flex-wrap items-center gap-2"></div>
                         </div>
-                        <p id="composer-status" class="mt-2 text-xs font-semibold hidden"></p>
-                    </div>
 
-                    <!-- THANH TÌM KIẾM, LỌC STATUS & LỌC TAG -->
-                    <div class="mb-8 space-y-3">
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <div class="relative flex-1">
-                                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                <input id="problem-search" type="text" placeholder="Search open problems by title, keyword, reference, or LaTeX..."
-                                       oninput="renderProblemsList()"
-                                       class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                        <!-- BỐ CỤC 2 CỘT: MỤC LỤC TIÊU ĐỀ CÁC BÀI VIẾT (TRÁI) + NỘI DUNG ĐẦY ĐỦ (PHẢI) -->
+                        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+                            <!-- CỘT TRÁI: MỤC LỤC ĐẦY ĐỦ TIÊU ĐỀ CÁC BÀI VIẾT TRONG PROBLEMS -->
+                            <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 space-y-5">
+                                <div class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+                                        <h3 class="font-slab text-sm font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                                            <i class="fas fa-list-ul mr-2"></i> All Problems
+                                        </h3>
+                                        <span id="problem-toc-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hyde-accent/15 text-hyde-accent">0</span>
+                                    </div>
+                                    <nav id="problem-detail-toc" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></nav>
+                                </div>
+
+                                <!-- Lối tắt các phần trong bài hiện tại -->
+                                <div id="problem-inpage-toc-wrap" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <h4 class="font-slab text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                        In This Problem
+                                    </h4>
+                                    <ul id="problem-inpage-toc" class="space-y-1.5 text-xs"></ul>
+                                </div>
+                            </aside>
+
+                            <!-- CỘT PHẢI: NỘI DUNG CHI TIẾT ĐẦY ĐỦ CỦA BÀI ĐANG XEM -->
+                            <div class="flex-1 min-w-0 w-full">
+                                <article id="problem-detail-content"></article>
+                                <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                             </div>
-                            <select id="problem-status-filter" onchange="renderProblemsList()"
-                                    class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
-                                <option value="All">All Statuses</option>
-                                <option value="Open">Open</option>
-                                <option value="Partially Solved">Partially Solved</option>
-                                <option value="Conjecture">Conjecture</option>
-                                <option value="Solved">Solved</option>
-                            </select>
-                        </div>
-                        <div id="problem-tag-filters" class="flex flex-wrap gap-2"></div>
-                    </div>
 
-                    <!-- DANH SÁCH BÀI TOÁN MỞ -->
-                    <div id="problems-list" class="space-y-6"></div>
+                        </div>
+                    </div> <!-- Kết thúc #problem-detail-view -->
+
                 </section>
             </div> <!-- Kết thúc #problems-view -->
 
@@ -1167,42 +1258,52 @@
         }
 
         /* =========================================================
-           3. OPEN PROBLEMS + ADMIN MODE + RICH TEXT + LATEX + TABLE
+           3. OPEN PROBLEMS: ADMIN MODE + GITHUB SYNC + STATE
            ========================================================= */
         const STORAGE_KEY = 'dat_tran_open_problems_v2';
         const ADMIN_STORAGE_KEY = 'dat_tran_admin_mode';
+        const GH_CONFIG_KEY = 'dat_tran_gh_sync_config';
+
         let activeTagFilter = 'All';
         let lastFocusedTextarea = null;
         let previewDebounceTimer = null;
+        let currentProblemDetailId = null;
 
-        // Trạng thái đang soạn trong Composer
         let editingProblemId = null;
-        let composerTables = {};      // { TABLE_1: { caption, hasHeader, rows: [[...]] } }
-        let editingTableCode = null;  // null = tạo bảng mới, 'TABLE_k' = đang sửa bảng k
+        let composerTables = {};
+        let editingTableCode = null;
 
         function isAdminMode() {
             const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
             if (saved !== null) return saved === '1';
-            // Mặc định chỉ tự bật khi mở file trực tiếp trên máy cá nhân; trên GitHub Pages ẩn hoàn toàn với khách
+            // Mặc định chỉ bật khi mở file trực tiếp trên máy cá nhân; trên GitHub Pages ẩn hoàn toàn với khách
             return location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         }
 
-        function updateAdminUI() {
+        function updateAdminUI(refreshView = true) {
             const toolbar = document.getElementById('admin-toolbar');
             const composer = document.getElementById('problem-composer');
+            const ghPanel = document.getElementById('github-settings-panel');
             if (isAdminMode()) {
                 toolbar && toolbar.classList.remove('hidden');
             } else {
                 toolbar && toolbar.classList.add('hidden');
                 composer && composer.classList.add('hidden');
+                ghPanel && ghPanel.classList.add('hidden');
             }
-            renderProblemsList();
+            if (refreshView) {
+                if (currentProblemDetailId) {
+                    openProblemDetail(currentProblemDetailId, false);
+                } else {
+                    renderProblemsList();
+                }
+            }
         }
 
         function toggleAdminMode(forceState) {
             const next = typeof forceState === 'boolean' ? forceState : !isAdminMode();
             localStorage.setItem(ADMIN_STORAGE_KEY, next ? '1' : '0');
-            updateAdminUI();
+            updateAdminUI(true);
         }
 
         // Phím tắt bí mật Ctrl + Shift + E để bật/tắt chế độ Admin
@@ -1212,6 +1313,148 @@
                 toggleAdminMode();
             }
         });
+
+        /* --- Cài đặt & Push 1 chạm lên GitHub --- */
+        function getGitHubConfig() {
+            try {
+                const raw = localStorage.getItem(GH_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : { repo: 'ttdat1323/ttdat1323.github.io', branch: 'main', token: '' };
+            } catch (e) {
+                return { repo: 'ttdat1323/ttdat1323.github.io', branch: 'main', token: '' };
+            }
+        }
+
+        function toggleGitHubSettings() {
+            const panel = document.getElementById('github-settings-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                const cfg = getGitHubConfig();
+                document.getElementById('gh-repo').value = cfg.repo || 'ttdat1323/ttdat1323.github.io';
+                document.getElementById('gh-branch').value = cfg.branch || 'main';
+                document.getElementById('gh-token').value = cfg.token || '';
+            }
+        }
+
+        function saveGitHubConfig() {
+            const repo = document.getElementById('gh-repo').value.trim();
+            const branch = document.getElementById('gh-branch').value.trim() || 'main';
+            const token = document.getElementById('gh-token').value.trim();
+            localStorage.setItem(GH_CONFIG_KEY, JSON.stringify({ repo, branch, token }));
+            const msgEl = document.getElementById('gh-status-msg');
+            msgEl.textContent = 'Đã lưu GitHub Token riêng trên trình duyệt máy bạn!';
+            msgEl.className = 'text-xs font-semibold ml-2 text-emerald-600 dark:text-emerald-400';
+            msgEl.classList.remove('hidden');
+            setTimeout(() => msgEl.classList.add('hidden'), 4000);
+        }
+
+        function clearGitHubConfig() {
+            localStorage.removeItem(GH_CONFIG_KEY);
+            document.getElementById('gh-token').value = '';
+            const msgEl = document.getElementById('gh-status-msg');
+            msgEl.textContent = 'Đã xoá Token khỏi trình duyệt.';
+            msgEl.className = 'text-xs font-semibold ml-2 text-amber-600 dark:text-amber-400';
+            msgEl.classList.remove('hidden');
+            setTimeout(() => msgEl.classList.add('hidden'), 4000);
+        }
+
+        function showAdminBanner(msg, type = 'success') {
+            const el = document.getElementById('admin-global-status');
+            const styles = {
+                success: 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300',
+                error: 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300',
+                info: 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
+            };
+            el.className = `mb-5 p-3.5 rounded-xl text-xs font-semibold border ${styles[type] || styles.info}`;
+            el.innerHTML = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 8000);
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary);
+        }
+
+        async function pushProblemsToGitHub() {
+            const cfg = getGitHubConfig();
+            if (!cfg.token || !cfg.repo || !cfg.repo.includes('/')) {
+                document.getElementById('github-settings-panel').classList.remove('hidden');
+                const stored = getGitHubConfig();
+                document.getElementById('gh-repo').value = stored.repo || 'ttdat1323/ttdat1323.github.io';
+                document.getElementById('gh-branch').value = stored.branch || 'main';
+                showAdminBanner('Vui lòng nhập GitHub Personal Access Token ở khung trên trước khi bấm Push Public to GitHub (hoặc dùng nút Export JS để upload thủ công).', 'info');
+                return;
+            }
+
+            const btn = document.getElementById('gh-push-btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Pushing...';
+
+            try {
+                const all = getAllProblems();
+                const publicOnly = all
+                    .filter(item => !item.isDraft)
+                    .map(({ _isLocalDraft, isDraft, ...rest }) => rest);
+                const skippedCount = all.filter(item => item.isDraft).length;
+
+                const fileContent =
+`// Dữ liệu trang Open Problems cho website Dat T. Tran (Chỉ chứa các bài đã Public)
+window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
+`;
+                const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/problems-data.js`;
+                const headers = {
+                    'Authorization': `Bearer ${cfg.token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                // Lấy SHA hiện tại của file nếu đã tồn tại
+                let sha = undefined;
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch || 'main')}`, { headers });
+                if (getRes.ok) {
+                    const fileMeta = await getRes.json();
+                    sha = fileMeta.sha;
+                } else if (getRes.status !== 404) {
+                    const errData = await getRes.json().catch(() => ({}));
+                    throw new Error(errData.message || `HTTP ${getRes.status}`);
+                }
+
+                // Commit file mới
+                const putBody = {
+                    message: `Update problems-data.js (${publicOnly.length} public problems)`,
+                    content: utf8ToBase64(fileContent),
+                    branch: cfg.branch || 'main'
+                };
+                if (sha) putBody.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(putBody)
+                });
+
+                if (!putRes.ok) {
+                    const errData = await putRes.json().catch(() => ({}));
+                    throw new Error(errData.message || `HTTP ${putRes.status}`);
+                }
+
+                // Đồng bộ lại trạng thái cục bộ: giữ lại Private Drafts, các bài đã public chuyển về base
+                window.PROBLEMS_DATA = publicOnly;
+                const remainingDrafts = getLocalDrafts().filter(d => d.isDraft);
+                setLocalDrafts(remainingDrafts);
+                renderProblemsList();
+
+                showAdminBanner(`<i class="fas fa-check-circle mr-1.5"></i>Đã đẩy thành công <strong>${publicOnly.length} bài Public</strong> lên GitHub (ẩn ${skippedCount} Private Draft). GitHub Pages sẽ cập nhật sau khoảng 30–60 giây!`, 'success');
+            } catch (err) {
+                showAdminBanner(`<i class="fas fa-exclamation-triangle mr-1.5"></i>Push thất bại: ${escapeHtml(err.message)}. Kiểm tra lại Token / tên Repo hoặc dùng nút Export JS.`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
 
         function getBaseProblems() {
             return Array.isArray(window.PROBLEMS_DATA) ? window.PROBLEMS_DATA : [];
@@ -1254,12 +1497,17 @@
                 .replace(/>/g, '&gt;');
         }
 
-        // Định dạng inline (Bold, Italic, Strikethrough, Color, \href, ~) mà vẫn bảo vệ 100% công thức LaTeX
+        function escapeJsSingle(str) {
+            return (str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        /* =========================================================
+           4. PARSER: LATEX + RICH TEXT + LINKS + ENVIRONMENTS + TABLES
+           ========================================================= */
         function formatInlineRichMath(text) {
             if (!text) return '';
             let s = escapeHtml(text);
 
-            // 1. Bảo vệ các đoạn toán LaTeX
             const mathTokens = [];
             const storeMath = (match) => {
                 const key = `@@MATHTOK_${mathTokens.length}@@`;
@@ -1274,7 +1522,6 @@
             s = s.replace(/\\\([\s\S]*?\\\)/g, storeMath);
             s = s.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
 
-            // 2. Xử lý & bảo vệ link (\href, \url, [text](url)) để URL chứa ~ không bị hỏng
             const linkTokens = [];
             const storeLink = (url, label) => {
                 const trimmedUrl = url.trim();
@@ -1290,7 +1537,6 @@
             s = s.replace(/\\url\{([^}]+)\}/g, (m, url) => storeLink(url, url));
             s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, label, url) => storeLink(url, label));
 
-            // 3. Áp dụng Rich Text Formatting
             for (let pass = 0; pass < 3; pass++) {
                 s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, (m, col, inner) => {
                     const safeColor = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(col) ? col : 'inherit';
@@ -1303,7 +1549,6 @@
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/~/g, '&nbsp;');
 
-            // 4. Khôi phục link và công thức LaTeX
             linkTokens.forEach((tok, idx) => {
                 s = s.replace(`@@LINKTOK_${idx}@@`, tok);
             });
@@ -1314,7 +1559,6 @@
             return s;
         }
 
-        // Render một bảng từ object { caption, hasHeader, rows }
         function renderTableHtml(code, tableObj) {
             if (!tableObj || !Array.isArray(tableObj.rows) || !tableObj.rows.length) {
                 return `<div class="my-3 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-xs text-red-600 dark:text-red-400">Không tìm thấy dữ liệu cho mã bảng <code>[[${code}]]</code>.</div>`;
@@ -1354,7 +1598,6 @@
                 </div>`;
         }
 
-        // Cấu hình các môi trường định lý LaTeX
         const LATEX_ENV_CONFIG = {
             conjecture:  { label: 'Conjecture',  italic: true,  accent: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/25' },
             theorem:     { label: 'Theorem',     italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
@@ -1374,7 +1617,6 @@
             const specialBlocks = [];
             let working = text;
 
-            // 1. Xử lý các môi trường LaTeX (conjecture, theorem, lemma, question, proof...)
             const envNames = Object.keys(LATEX_ENV_CONFIG).join('|');
             const envRegex = new RegExp(
                 `\\\\begin\\{(${envNames})\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{\\1\\}`,
@@ -1399,21 +1641,18 @@
                 return token;
             });
 
-            // 2. Tách mã bảng [[TABLE_k]]
             working = working.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(renderTableHtml(code, tables[code]));
                 return token;
             });
 
-            // 3. Bảo vệ khối display math nhiều dòng (hỗ trợ cả môi trường lồng nhau như cases bên trong align*)
             working = working.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\2\})/g, (m) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`<div class="overflow-x-auto my-2.5">${escapeHtml(m)}</div>`);
                 return token;
             });
 
-            // 4. Kẻ đường ngang khi gõ --- hoặc \hrule trên một dòng riêng
             working = working.replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, () => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push('<hr class="my-5 border-t border-slate-300 dark:border-slate-600">');
@@ -1428,7 +1667,6 @@
                     return specialBlocks[Number(specMatch[1])];
                 }
 
-                // Kiểm tra danh sách bullet (- item)
                 const lines = block.split('\n');
                 if (lines.every(l => l.trim().startsWith('- '))) {
                     const items = lines.map(l => `<li>${formatInlineRichMath(l.trim().slice(2))}</li>`).join('');
@@ -1446,6 +1684,41 @@
             return finalHtml;
         }
 
+        // Tạo đoạn tóm tắt ngắn an toàn với công thức LaTeX cho thẻ bài ngoài danh sách
+        function makeMathSafeExcerpt(text, maxChars = 240) {
+            if (!text) return '';
+            let clean = text
+                .replace(/\[\[TABLE_\d+\]\]/g, '[Table]')
+                .replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, ' ')
+                .replace(/\\begin\{([a-zA-Z*]+)\}(?:\[([^\]]*)\])?/g, (m, env, opt) => {
+                    const key = env.toLowerCase();
+                    if (LATEX_ENV_CONFIG[key]) {
+                        const label = LATEX_ENV_CONFIG[key].label;
+                        return opt ? `**${label} (${opt.replace(/--/g, '–').trim()}).** ` : `**${label}.** `;
+                    }
+                    return m;
+                })
+                .replace(/\\end\{([a-zA-Z*]+)\}/g, (m, env) => LATEX_ENV_CONFIG[env.toLowerCase()] ? ' ' : m)
+                .replace(/\$\$[\s\S]*?\$\$/g, ' [Formula] ')
+                .replace(/\\\[[\s\S]*?\\\]/g, ' [Formula] ')
+                .replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, ' [Formula] ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (clean.length <= maxChars) return clean;
+
+            const tokenRegex = /(\$(?!\$)[^$]+?\$|\\href\{[^}]+\}\{[^}]+\}|\[color=[#a-zA-Z0-9]+\][\s\S]*?\[\/color\]|\S+\s*)/g;
+            let out = '';
+            let match;
+            while ((match = tokenRegex.exec(clean)) !== null) {
+                if (out.length + match[0].length > maxChars && out.length > 0) {
+                    return out.trim() + '…';
+                }
+                out += match[0];
+            }
+            return out.trim();
+        }
+
         function typesetMath(element) {
             if (window.MathJax && window.MathJax.typesetPromise) {
                 window.MathJax.typesetClear && window.MathJax.typesetClear([element]);
@@ -1454,7 +1727,7 @@
         }
 
         /* =========================================================
-           4. THANH ĐỊNH DẠNG (BOLD, ITALIC, STRIKETHROUGH, COLOR)
+           5. THANH ĐỊNH DẠNG & TABLE BUILDER
            ========================================================= */
         function wrapSelection(before, after, placeholder = '') {
             const ta = lastFocusedTextarea || document.getElementById('prob-statement');
@@ -1477,9 +1750,6 @@
             wrapSelection(`[color=${hexColor}]`, '[/color]', 'colored text');
         }
 
-        /* =========================================================
-           5. TABLE BUILDER (NHẬP HÀNG × CỘT → ĐIỀN Ô → GÁN MÃ)
-           ========================================================= */
         function toggleTableBuilder() {
             const panel = document.getElementById('table-builder-panel');
             panel.classList.toggle('hidden');
@@ -1558,7 +1828,7 @@
             document.getElementById('table-builder-title').innerHTML = `<i class="fas fa-table mr-2"></i> Table Builder — Tạo bảng &amp; gán mã chèn vào bài`;
             renderCreatedTablesList();
             scheduleLivePreview();
-            showComposerStatus(`Đã lưu bảng với mã [[${code}]]! Bạn có thể dùng mã [[${code}]] ở bất kỳ vị trí nào trong bài viết.`);
+            showComposerStatus(`Đã lưu bảng với mã [[${code}]]!`);
         }
 
         function insertTableCode(code) {
@@ -1625,16 +1895,16 @@
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-xs shadow-sm">
                         <code class="font-bold text-indigo-600 dark:text-indigo-300">[[${code}]]</code>
                         <span class="text-slate-400">(${r}×${c})</span>
-                        <button type="button" onclick="insertTableCode('${code}')" class="px-1.5 py-0.5 rounded bg-hyde-accent text-white font-semibold hover:bg-hyde-accent/90" title="Chèn mã vào bài">Insert</button>
-                        <button type="button" onclick="copyTableCode('${code}')" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200" title="Copy mã"><i class="fas fa-copy"></i></button>
-                        <button type="button" onclick="editBuiltTable('${code}')" class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300" title="Sửa bảng"><i class="fas fa-pen"></i></button>
-                        <button type="button" onclick="deleteBuiltTable('${code}')" class="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400" title="Xoá bảng"><i class="fas fa-trash"></i></button>
+                        <button type="button" onclick="insertTableCode('${code}')" class="px-1.5 py-0.5 rounded bg-hyde-accent text-white font-semibold hover:bg-hyde-accent/90">Insert</button>
+                        <button type="button" onclick="copyTableCode('${code}')" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200"><i class="fas fa-copy"></i></button>
+                        <button type="button" onclick="editBuiltTable('${code}')" class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300"><i class="fas fa-pen"></i></button>
+                        <button type="button" onclick="deleteBuiltTable('${code}')" class="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400"><i class="fas fa-trash"></i></button>
                     </div>`;
             }).join('');
         }
 
         /* =========================================================
-           6. COMPOSER: ĐỌC FORM, LIVE PREVIEW, LƯU NHÁP & PUBLIC
+           6. COMPOSER: ĐỌC FORM, LIVE PREVIEW, LƯU & XUẤT FILE
            ========================================================= */
         function getStatusBadgeHtml(status) {
             const map = {
@@ -1645,6 +1915,16 @@
             };
             const cls = map[status] || map['Open'];
             return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${escapeHtml(status || 'Open')}</span>`;
+        }
+
+        function getStatusDotColor(status) {
+            const map = {
+                'Open': 'bg-rose-500',
+                'Partially Solved': 'bg-amber-500',
+                'Conjecture': 'bg-violet-500',
+                'Solved': 'bg-emerald-500'
+            };
+            return map[status] || 'bg-rose-500';
         }
 
         function openNewProblemComposer() {
@@ -1666,6 +1946,11 @@
             const p = getAllProblems().find(item => item.id === id);
             if (!p) return;
 
+            // Nếu đang ở trang chi tiết thì quay về view chứa composer trước
+            if (currentProblemDetailId) {
+                closeProblemDetail(false);
+            }
+
             editingProblemId = p.id;
             composerTables = JSON.parse(JSON.stringify(p.tables || {}));
             resetTableBuilder();
@@ -1676,6 +1961,7 @@
             document.getElementById('prob-date').value = p.date || new Date().toISOString().split('T')[0];
             document.getElementById('prob-source').value = p.source || '';
             document.getElementById('prob-tags').value = (p.tags || []).join(', ');
+            document.getElementById('prob-summary').value = p.summary || '';
             document.getElementById('prob-statement').value = p.statement || '';
             document.getElementById('prob-remarks').value = p.remarks || '';
 
@@ -1694,6 +1980,7 @@
             const status = document.getElementById('prob-status').value || 'Open';
             const date = document.getElementById('prob-date').value || new Date().toISOString().split('T')[0];
             const source = document.getElementById('prob-source').value.trim();
+            const summary = document.getElementById('prob-summary').value.trim();
             const tags = document.getElementById('prob-tags').value
                 .split(',')
                 .map(t => t.trim())
@@ -1707,6 +1994,7 @@
                 status,
                 date,
                 source,
+                summary,
                 tags: tags.length ? tags : ['Number Theory'],
                 statement,
                 remarks,
@@ -1716,7 +2004,7 @@
 
         function scheduleLivePreview() {
             clearTimeout(previewDebounceTimer);
-            previewDebounceTimer = setTimeout(updateLivePreview, 220);
+            previewDebounceTimer = setTimeout(updateLivePreview, 300);
         }
 
         function updateLivePreview() {
@@ -1772,8 +2060,8 @@
             renderProblemsList();
             showComposerStatus(
                 isDraft
-                    ? 'Đã lưu Private Draft (chỉ mình bạn thấy trên trình duyệt này và sẽ KHÔNG bị xuất ra problems-data.js).'
-                    : 'Đã chuyển sang Ready to Public! Bấm "Download problems-data.js" rồi upload lên GitHub để công khai.'
+                    ? 'Đã lưu Private Draft (chỉ mình bạn thấy trên máy này và KHÔNG bị xuất ra bản Public).'
+                    : 'Đã đánh dấu Ready to Public! Bấm "Push Public to GitHub" hoặc "Download problems-data.js" để công khai.'
             );
         }
 
@@ -1785,13 +2073,26 @@
             const drafts = getLocalDrafts().filter(d => d.id !== id);
             drafts.unshift(clean);
             setLocalDrafts(drafts);
-            renderProblemsList();
+            if (currentProblemDetailId === id) {
+                openProblemDetail(id, false);
+            } else {
+                renderProblemsList();
+            }
         }
 
         function deleteLocalDraft(id) {
             const drafts = getLocalDrafts().filter(p => p.id !== id);
             setLocalDrafts(drafts);
-            renderProblemsList();
+            if (currentProblemDetailId === id) {
+                const stillExists = getAllProblems().some(p => p.id === id);
+                if (stillExists) {
+                    openProblemDetail(id, false);
+                } else {
+                    closeProblemDetail();
+                }
+            } else {
+                renderProblemsList();
+            }
         }
 
         function copyCurrentProblemCode() {
@@ -1802,7 +2103,7 @@
             }
             const snippet = JSON.stringify(p, null, 2) + ',';
             navigator.clipboard.writeText(snippet).then(() => {
-                showComposerStatus('Đã copy JS Object (kèm toàn bộ dữ liệu bảng) vào clipboard!');
+                showComposerStatus('Đã copy JS Object vào clipboard!');
             });
         }
 
@@ -1828,12 +2129,8 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            const msg = `Đã xuất ${publicOnly.length} bài Public vào problems-data.js (đã tự động ẩn ${skippedCount} bản nháp riêng). Upload file này lên GitHub để công khai!`;
-            if (!document.getElementById('problem-composer').classList.contains('hidden')) {
-                showComposerStatus(msg);
-            } else {
-                alert(msg);
-            }
+            const msg = `Đã tải xuống problems-data.js gồm ${publicOnly.length} bài Public (đã ẩn ${skippedCount} Private Draft). Upload file này lên GitHub để công khai!`;
+            showAdminBanner(msg, 'success');
         }
 
         function clearProblemForm() {
@@ -1841,7 +2138,7 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             composerTables = {};
             resetTableBuilder();
             document.getElementById('composer-heading').innerHTML = `<i class="fas fa-edit mr-2"></i> Open Problem Composer (LaTeX, Rich Text &amp; Tables)`;
-            ['prob-title', 'prob-source', 'prob-tags', 'prob-statement', 'prob-remarks'].forEach(id => {
+            ['prob-title', 'prob-source', 'prob-tags', 'prob-summary', 'prob-statement', 'prob-remarks'].forEach(id => {
                 document.getElementById(id).value = '';
             });
             document.getElementById('prob-status').value = 'Open';
@@ -1850,16 +2147,9 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             updateLivePreview();
         }
 
-        function toggleBox(boxId, btnEl, openLabel, closeLabel) {
-            const box = document.getElementById(boxId);
-            const isHidden = box.classList.contains('hidden');
-            box.classList.toggle('hidden');
-            btnEl.innerHTML = isHidden ? closeLabel : openLabel;
-            if (isHidden) {
-                typesetMath(box);
-            }
-        }
-
+        /* =========================================================
+           7. HIỂN THỊ DANH SÁCH RÚT GỌN & TRANG CHI TIẾT CÓ MỤC LỤC
+           ========================================================= */
         function renderTagFilters(allProblems) {
             const filterContainer = document.getElementById('problem-tag-filters');
             const tagSet = new Set(['All']);
@@ -1867,7 +2157,7 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
 
             filterContainer.innerHTML = Array.from(tagSet).map(tag => {
                 const isActive = tag === activeTagFilter;
-                return `<button onclick="activeTagFilter='${tag.replace(/'/g, "\\'")}'; renderProblemsList();"
+                return `<button onclick="activeTagFilter='${escapeJsSingle(tag)}'; renderProblemsList();"
                                 class="px-3 py-1 rounded-full text-xs font-semibold transition ${
                                     isActive
                                         ? 'bg-hyde-accent text-white shadow-sm'
@@ -1888,7 +2178,7 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             const filtered = allProblems.filter(p => {
                 const matchesTag = activeTagFilter === 'All' || (p.tags || []).includes(activeTagFilter);
                 const matchesStatus = statusFilter === 'All' || (p.status || 'Open') === statusFilter;
-                const haystack = `${p.title} ${p.source || ''} ${(p.tags || []).join(' ')} ${p.statement} ${p.remarks || ''}`.toLowerCase();
+                const haystack = `${p.title} ${p.source || ''} ${p.summary || ''} ${(p.tags || []).join(' ')} ${p.statement} ${p.remarks || ''}`.toLowerCase();
                 const matchesQuery = !query || haystack.includes(query);
                 return matchesTag && matchesStatus && matchesQuery;
             });
@@ -1900,34 +2190,39 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             }
 
             const adminOn = isAdminMode();
-            container.innerHTML = filtered.map((p, idx) => {
-                const safeId = `p-${idx}-${p.id}`;
+            container.innerHTML = filtered.map((p) => {
+                const safeId = escapeJsSingle(p.id);
                 const tagsHtml = (p.tags || []).map(t =>
                     `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded text-xs font-semibold">${escapeHtml(t)}</span>`
                 ).join(' ');
 
                 const draftBadge = p.isDraft
                     ? `<span class="px-2 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded font-bold"><i class="fas fa-eye-slash mr-1"></i>Private Draft</span>`
-                    : (p._isLocalDraft ? `<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold"><i class="fas fa-clock mr-1"></i>Ready to Public (Chưa đẩy GitHub)</span>` : '');
+                    : (p._isLocalDraft ? `<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-bold"><i class="fas fa-clock mr-1"></i>Ready to Public</span>` : '');
 
                 const adminButtons = adminOn ? `
-                    <div class="flex items-center gap-3">
-                        <button onclick="editProblemInComposer('${p.id}')" class="text-xs text-slate-500 hover:text-hyde-accent font-semibold transition">
+                    <div class="flex items-center gap-3" onclick="event.stopPropagation()">
+                        <button onclick="editProblemInComposer('${safeId}')" class="text-xs text-slate-500 hover:text-hyde-accent font-semibold transition">
                             <i class="fas fa-pen mr-1"></i>Edit
                         </button>
                         ${p.isDraft
-                            ? `<button onclick="setProblemDraftState('${p.id}', false)" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"><i class="fas fa-globe mr-1"></i>Publish</button>`
-                            : `<button onclick="setProblemDraftState('${p.id}', true)" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-semibold"><i class="fas fa-eye-slash mr-1"></i>Move to Draft</button>`
+                            ? `<button onclick="setProblemDraftState('${safeId}', false)" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"><i class="fas fa-globe mr-1"></i>Publish</button>`
+                            : `<button onclick="setProblemDraftState('${safeId}', true)" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-semibold"><i class="fas fa-eye-slash mr-1"></i>Draft</button>`
                         }
                         ${p._isLocalDraft ? `
-                            <button onclick="deleteLocalDraft('${p.id}')" class="text-xs text-red-500 hover:underline font-semibold">
+                            <button onclick="deleteLocalDraft('${safeId}')" class="text-xs text-red-500 hover:underline font-semibold">
                                 <i class="fas fa-trash-alt mr-1"></i>Delete/Revert
                             </button>` : ''}
                     </div>` : '';
 
+                const excerptRaw = p.summary && p.summary.trim()
+                    ? p.summary.trim()
+                    : makeMathSafeExcerpt(p.statement, 240);
+
                 return `
-                    <article class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border ${p.isDraft ? 'border-amber-400/70 dark:border-amber-600/60 border-dashed' : 'border-slate-200 dark:border-slate-700'} shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <article onclick="openProblemDetail('${safeId}')"
+                             class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border ${p.isDraft ? 'border-amber-400/70 dark:border-amber-600/60 border-dashed' : 'border-slate-200 dark:border-slate-700'} hover:border-hyde-accent transition cursor-pointer group shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                 ${getStatusBadgeHtml(p.status || 'Open')}
                                 <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
@@ -1938,25 +2233,20 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
                             ${adminButtons}
                         </div>
 
-                        <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white mb-3">
+                        <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">
                             ${formatInlineRichMath(p.title)}
                         </h3>
 
-                        <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
-                            ${formatRichMathText(p.statement, p.tables)}
-                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                            ${formatInlineRichMath(excerptRaw)}
+                        </p>
 
-                        ${p.remarks ? `
-                            <div class="pt-2">
-                                <button onclick="toggleBox('rem-${safeId}', this, '<i class=&quot;fas fa-book-open mr-1.5&quot;></i>Show Known Results &amp; Remarks', '<i class=&quot;fas fa-chevron-up mr-1.5&quot;></i>Hide Known Results &amp; Remarks')"
-                                        class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-hyde-accent text-white hover:bg-hyde-accent/90 transition shadow-sm">
-                                    <i class="fas fa-book-open mr-1.5"></i>Show Known Results &amp; Remarks
-                                </button>
-                                <div id="rem-${safeId}" class="hidden mt-4 p-5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                                    <strong class="block text-xs uppercase tracking-wider text-hyde-accent mb-2">Known Results &amp; Remarks</strong>
-                                    ${formatRichMathText(p.remarks, p.tables)}
-                                </div>
-                            </div>` : ''}
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                            <span class="text-xs font-bold text-hyde-accent inline-flex items-center">
+                                Xem thêm / Read Full Problem <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i>
+                            </span>
+                            ${p.remarks ? `<span class="text-[11px] text-slate-400"><i class="fas fa-book-open mr-1"></i>Includes Known Results &amp; Remarks</span>` : ''}
+                        </div>
                     </article>
                 `;
             }).join('');
@@ -1964,8 +2254,163 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             typesetMath(container);
         }
 
+        // Mở trang chi tiết đầy đủ của 1 bài toán kèm Mục lục đầy đủ tiêu đề tất cả các bài trong Problems
+        function openProblemDetail(id, pushHash = true) {
+            const allProblems = getAllProblems();
+            const currentIdx = allProblems.findIndex(item => item.id === id);
+            if (currentIdx === -1) {
+                closeProblemDetail(pushHash);
+                return;
+            }
+
+            const p = allProblems[currentIdx];
+            currentProblemDetailId = p.id;
+
+            document.getElementById('problems-list-view').classList.add('hidden');
+            const detailView = document.getElementById('problem-detail-view');
+            detailView.classList.remove('hidden');
+
+            if (pushHash) {
+                history.pushState(null, null, '#problems/' + encodeURIComponent(p.id));
+            }
+
+            // 1. Nút thao tác Admin (chỉ hiện nếu đang bật Admin Mode)
+            const adminActionsEl = document.getElementById('problem-detail-admin-actions');
+            const safeId = escapeJsSingle(p.id);
+            if (isAdminMode()) {
+                adminActionsEl.innerHTML = `
+                    <button onclick="editProblemInComposer('${safeId}')" class="inline-flex items-center px-3 py-1.5 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                        <i class="fas fa-pen mr-1.5"></i> Edit This Problem
+                    </button>
+                    ${p.isDraft
+                        ? `<button onclick="setProblemDraftState('${safeId}', false)" class="inline-flex items-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition"><i class="fas fa-globe mr-1.5"></i> Publish</button>`
+                        : `<button onclick="setProblemDraftState('${safeId}', true)" class="inline-flex items-center px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition"><i class="fas fa-eye-slash mr-1.5"></i> Move to Draft</button>`
+                    }
+                    ${p._isLocalDraft ? `<button onclick="deleteLocalDraft('${safeId}')" class="inline-flex items-center px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-lg transition"><i class="fas fa-trash-alt mr-1.5"></i> Delete/Revert</button>` : ''}
+                `;
+            } else {
+                adminActionsEl.innerHTML = '';
+            }
+
+            // 2. Render Cột trái: Mục lục đầy đủ tiêu đề TẤT CẢ các bài viết trong Problems
+            document.getElementById('problem-toc-count').textContent = allProblems.length;
+            const tocEl = document.getElementById('problem-detail-toc');
+            tocEl.innerHTML = allProblems.map((item, idx) => {
+                const isCurrent = item.id === p.id;
+                const itemSafeId = escapeJsSingle(item.id);
+                const dotColor = getStatusDotColor(item.status || 'Open');
+                return `
+                    <button onclick="openProblemDetail('${itemSafeId}')"
+                            class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-start gap-2 ${
+                                isCurrent
+                                    ? 'bg-hyde-accent/15 text-hyde-accent font-bold border border-hyde-accent/40'
+                                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                            }">
+                        <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${dotColor}" title="${escapeHtml(item.status || 'Open')}"></span>
+                        <span class="leading-snug">
+                            <span class="text-slate-400 mr-1">${idx + 1}.</span>${formatInlineRichMath(item.title)}
+                            ${item.isDraft ? '<span class="ml-1 text-[10px] text-amber-500 font-bold">[Draft]</span>' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            // 3. Render lối tắt mục trong bài hiện tại
+            const inPageWrap = document.getElementById('problem-inpage-toc-wrap');
+            const inPageList = document.getElementById('problem-inpage-toc');
+            const inPageItems = [
+                { id: 'detail-sec-statement', label: 'Problem Statement & Context' }
+            ];
+            if (p.remarks) {
+                inPageItems.push({ id: 'detail-sec-remarks', label: 'Known Results & Remarks' });
+            }
+            inPageList.innerHTML = inPageItems.map(sec => `
+                <li>
+                    <button onclick="document.getElementById('${sec.id}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+                            class="text-left text-slate-600 dark:text-slate-300 hover:text-hyde-accent transition">
+                        <i class="fas fa-angle-right mr-1.5 text-hyde-accent"></i>${sec.label}
+                    </button>
+                </li>
+            `).join('');
+            inPageWrap.classList.remove('hidden');
+
+            // 4. Render Cột phải: Nội dung chi tiết đầy đủ của bài toán
+            const tagsHtml = (p.tags || []).map(t =>
+                `<span class="px-2.5 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded text-xs font-semibold">${escapeHtml(t)}</span>`
+            ).join(' ');
+
+            const draftBanner = p.isDraft
+                ? `<div class="mb-5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-xs text-amber-700 dark:text-amber-300 font-semibold"><i class="fas fa-eye-slash mr-1.5"></i>Bài viết này đang là <strong>Private Draft</strong> (chỉ mình bạn nhìn thấy).</div>`
+                : '';
+
+            document.getElementById('problem-detail-content').innerHTML = `
+                ${draftBanner}
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+                    ${getStatusBadgeHtml(p.status || 'Open')}
+                    <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
+                    ${p.source ? `<span class="px-2.5 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
+                    ${tagsHtml}
+                </div>
+
+                <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                    ${formatInlineRichMath(p.title)}
+                </h1>
+
+                <div id="detail-sec-statement" class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
+                    ${formatRichMathText(p.statement, p.tables)}
+                </div>
+
+                ${p.remarks ? `
+                    <section id="detail-sec-remarks" class="mt-8 p-6 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <h2 class="font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center">
+                            <i class="fas fa-book-open mr-2.5"></i>Known Results, Partial Progress &amp; Remarks
+                        </h2>
+                        <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                            ${formatRichMathText(p.remarks, p.tables)}
+                        </div>
+                    </section>
+                ` : ''}
+            `;
+
+            // 5. Điều hướng Bài trước / Bài tiếp theo
+            const prevProb = currentIdx > 0 ? allProblems[currentIdx - 1] : null;
+            const nextProb = currentIdx < allProblems.length - 1 ? allProblems[currentIdx + 1] : null;
+            document.getElementById('problem-detail-nav').innerHTML = `
+                <div>
+                    ${prevProb ? `
+                        <button onclick="openProblemDetail('${escapeJsSingle(prevProb.id)}')"
+                                class="text-left group">
+                            <span class="block text-[11px] uppercase tracking-wider text-slate-400 mb-0.5"><i class="fas fa-arrow-left mr-1"></i>Previous Problem</span>
+                            <span class="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-hyde-accent transition">${formatInlineRichMath(prevProb.title)}</span>
+                        </button>` : ''}
+                </div>
+                <div class="text-right ml-auto">
+                    ${nextProb ? `
+                        <button onclick="openProblemDetail('${escapeJsSingle(nextProb.id)}')"
+                                class="text-right group">
+                            <span class="block text-[11px] uppercase tracking-wider text-slate-400 mb-0.5">Next Problem<i class="fas fa-arrow-right ml-1"></i></span>
+                            <span class="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-hyde-accent transition">${formatInlineRichMath(nextProb.title)}</span>
+                        </button>` : ''}
+                </div>
+            `;
+
+            typesetMath(detailView);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeProblemDetail(pushHash = true) {
+            currentProblemDetailId = null;
+            document.getElementById('problem-detail-view').classList.add('hidden');
+            document.getElementById('problems-list-view').classList.remove('hidden');
+            if (pushHash && window.location.hash !== '#problems') {
+                history.pushState(null, null, '#problems');
+            }
+            renderProblemsList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         /* =========================================================
-           7. ĐIỀU HƯỚNG 4 TAB CHÍNH
+           8. ĐIỀU HƯỚNG 4 TAB CHÍNH & URL TRỰC TIẾP (#problems/<id>)
            ========================================================= */
         document.addEventListener("DOMContentLoaded", function () {
             const mainView = document.getElementById("main-view");
@@ -1976,7 +2421,10 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
             const menuLinks = document.querySelectorAll("aside nav a");
 
             function switchView(targetHash) {
-                const normalized = ['#publications', '#problems', '#blog'].includes(targetHash) ? targetHash : '#about';
+                const isProblemDetail = targetHash && targetHash.startsWith('#problems/');
+                const normalized = isProblemDetail
+                    ? '#problems'
+                    : (['#publications', '#problems', '#blog'].includes(targetHash) ? targetHash : '#about');
 
                 menuLinks.forEach(item => {
                     if (item.getAttribute("href") === normalized) {
@@ -1998,8 +2446,13 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
                     window.scrollTo({ top: 0, behavior: "smooth" });
                 } else if (normalized === "#problems") {
                     problemsView.classList.remove("hidden");
-                    updateAdminUI();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    updateAdminUI(false);
+                    if (isProblemDetail) {
+                        const probId = decodeURIComponent(targetHash.slice('#problems/'.length));
+                        openProblemDetail(probId, false);
+                    } else {
+                        closeProblemDetail(false);
+                    }
                 } else if (normalized === "#blog") {
                     blogView.classList.remove("hidden");
                     closePost();
@@ -2030,8 +2483,9 @@ window.PROBLEMS_DATA = ${JSON.stringify(publicOnly, null, 2)};
                 switchView(window.location.hash || "#about");
             });
 
-            if (['#publications', '#problems', '#blog'].includes(window.location.hash)) {
-                switchView(window.location.hash);
+            const initialHash = window.location.hash;
+            if (initialHash && (['#publications', '#problems', '#blog'].includes(initialHash) || initialHash.startsWith('#problems/'))) {
+                switchView(initialHash);
             }
         });
     </script>
