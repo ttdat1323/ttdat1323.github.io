@@ -1288,13 +1288,52 @@
         }
 
         // Chuyển đổi toàn bộ nội dung bài viết (đoạn văn, bullet, khối display math, và mã bảng [[TABLE_k]])
+        const LATEX_ENV_CONFIG = {
+            conjecture:  { label: 'Conjecture',  italic: true,  accent: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/25' },
+            theorem:     { label: 'Theorem',     italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
+            proposition: { label: 'Proposition', italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
+            lemma:       { label: 'Lemma',       italic: true,  accent: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/25' },
+            corollary:   { label: 'Corollary',   italic: true,  accent: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/25' },
+            question:    { label: 'Question',    italic: true,  accent: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/25' },
+            problem:     { label: 'Problem',     italic: true,  accent: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/25' },
+            definition:  { label: 'Definition',  italic: false, accent: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/25' },
+            remark:      { label: 'Remark',      italic: false, accent: 'border-slate-400 bg-slate-100/80 dark:bg-slate-800/60' },
+            proof:       { label: 'Proof',       italic: false, accent: 'border-slate-300 bg-white dark:bg-slate-900/60' }
+        };
+
         function formatRichMathText(text, tablesMap) {
             if (!text) return '';
             const tables = tablesMap || {};
-
-            // Tách các khối đặc biệt (mã bảng [[TABLE_k]] và display math khối lớn) để giữ bố cục chuẩn
             const specialBlocks = [];
-            let working = text.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
+            let working = text;
+
+            // Xử lý các môi trường LaTeX (conjecture, theorem, lemma, question, proof...)
+            const envNames = Object.keys(LATEX_ENV_CONFIG).join('|');
+            const envRegex = new RegExp(
+                `\\\\begin\\{(${envNames})\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{\\1\\}`,
+                'gi'
+            );
+            working = working.replace(envRegex, (m, envRaw, optTitle, body) => {
+                const key = envRaw.toLowerCase();
+                const cfg = LATEX_ENV_CONFIG[key];
+                const cleanOpt = optTitle ? optTitle.replace(/--/g, '–').trim() : '';
+                const header = cleanOpt
+                    ? `${cfg.label} (${formatInlineRichMath(cleanOpt)}).`
+                    : `${cfg.label}.`;
+                const bodyHtml = formatRichMathText(body.trim(), tables);
+                const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`
+                    <div class="my-4 px-4 py-3.5 rounded-r-xl border-l-4 ${cfg.accent}">
+                        <div class="font-slab font-bold text-slate-900 dark:text-white mb-1">${header}</div>
+                        <div class="${cfg.italic ? 'italic ' : ''}text-slate-700 dark:text-slate-200 leading-relaxed">${bodyHtml}</div>
+                        ${key === 'proof' ? '<div class="text-right text-slate-500 mt-1">$\\square$</div>' : ''}
+                    </div>
+                `);
+                return token;
+            });
+
+            // Tách mã bảng [[TABLE_k]]
+            working = working.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(renderTableHtml(code, tables[code]));
                 return token;
