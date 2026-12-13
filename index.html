@@ -13,7 +13,7 @@
             theme: {
                 extend: {
                     colors: {
-                        hyde: { sidebar: '#193747', accent: '#4fb1ba', darkbg: '#161b22', darkcard: '#21262d' }
+                        hyde: { sidebar: '#1f3518', accent: '#65a30d', darkbg: '#161b22', darkcard: '#21262d' }
                     },
                     fontFamily: {
                         slab: ['"Roboto Slab"', 'serif'],
@@ -42,12 +42,12 @@
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
-<body class="bg-white dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
+<body class="bg-lime-50 dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
 
     <div class="flex flex-col md:flex-row min-h-screen">
         <!-- LEFT SIDEBAR -->
-        <aside class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-2xl z-20"
-               style="background-image: linear-gradient(rgba(25, 55, 71, 0.90), rgba(25, 55, 71, 0.96)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
+        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-2xl z-20 transition-all duration-300"
+               style="background-image: linear-gradient(rgba(31, 53, 24, 0.90), rgba(31, 53, 24, 0.96)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
             <div class="flex justify-end">
                 <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
                     <i class="fas fa-adjust text-lg"></i>
@@ -57,30 +57,30 @@
             <div class="my-auto py-4 text-center md:text-left">
                 <a href="#about" class="nav-link inline-block mb-4">
                     <img src="avatar.jpg"
-                         onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=4fb1ba&color=fff&bold=true';"
+                         onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=84cc16&color=fff&bold=true';"
                          alt="Dat T. Tran"
-                         class="w-28 h-28 rounded-full object-cover object-center border-2 border-hyde-accent shadow-lg mx-auto md:mx-0">
+                         class="w-28 h-28 rounded-full object-cover object-center border-2 border-lime-400 shadow-lg mx-auto md:mx-0">
                 </a>
                 <h1 class="font-slab text-3xl font-bold tracking-tight mb-1">
-                    <a href="#about" class="nav-link hover:text-hyde-accent transition">Dat T. Tran</a>
+                    <a href="#about" class="nav-link hover:text-lime-400 transition">Dat T. Tran</a>
                 </h1>
-                <p class="text-xs text-slate-400 uppercase tracking-wider mb-3">Tran Tan Dat</p>
-                <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                <p class="text-xs text-lime-200/70 uppercase tracking-wider mb-3">Tran Tan Dat</p>
+                <p class="text-slate-200 text-sm leading-relaxed mb-6">
                     PhD Student in Mathematics<br>
-                    <span class="text-hyde-accent font-semibold">UNSW Sydney</span>
+                    <span class="text-lime-400 font-semibold">UNSW Sydney</span>
                 </p>
 
                 <nav class="space-y-2.5 font-slab text-sm">
-                    <a href="#about" class="nav-link block py-1.5 border-b border-hyde-accent text-hyde-accent font-bold transition flex items-center justify-between">
+                    <a href="#about" class="nav-link block py-1.5 border-b border-lime-400 text-lime-400 font-bold transition flex items-center justify-between">
                         <span>About &amp; Research Interests</span><i class="fas fa-user text-xs opacity-60"></i>
                     </a>
-                    <a href="#publications" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
+                    <a href="#publications" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
                         <span>Publications &amp; Projects</span><i class="fas fa-book-open text-xs opacity-60"></i>
                     </a>
-                    <a href="#problems" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
+                    <a href="#problems" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
                         <span>Problems</span><i class="fas fa-lightbulb text-xs opacity-60"></i>
                     </a>
-                    <a href="#blog" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
+                    <a href="#blog" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
                         <span>My Blog</span><i class="fas fa-pen-nib text-xs opacity-60"></i>
                     </a>
                 </nav>
@@ -88,17 +88,49 @@
 
             <div class="pt-4 border-t border-white/10 text-center md:text-left">
                 <div class="flex justify-center md:justify-start space-x-5 text-lg text-slate-300 mb-3">
-                    <a href="mailto:ttdat1323@gmail.com" class="hover:text-hyde-accent transition" title="Email"><i class="fas fa-envelope"></i></a>
-                    <a href="https://www.researchgate.net/" target="_blank" class="hover:text-hyde-accent transition" title="ResearchGate"><i class="fab fa-researchgate"></i></a>
-                    <a href="https://scholar.google.com/" target="_blank" class="hover:text-hyde-accent transition" title="Google Scholar"><i class="fas fa-graduation-cap"></i></a>
-                    <a href="https://github.com/ttdat1323" target="_blank" class="hover:text-hyde-accent transition" title="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="mailto:ttdat1323@gmail.com" class="hover:text-lime-400 transition" title="Email"><i class="fas fa-envelope"></i></a>
+                    <a href="https://www.researchgate.net/" target="_blank" class="hover:text-lime-400 transition" title="ResearchGate"><i class="fab fa-researchgate"></i></a>
+                    <a href="https://scholar.google.com/" target="_blank" class="hover:text-lime-400 transition" title="Google Scholar"><i class="fas fa-graduation-cap"></i></a>
+                    <a href="https://github.com/ttdat1323" target="_blank" class="hover:text-lime-400 transition" title="GitHub"><i class="fab fa-github"></i></a>
                 </div>
                 <p class="text-xs text-slate-400">© 2026 Dat T. Tran.<br>Powered by GitHub Pages &amp; Hydejack.</p>
             </div>
         </aside>
 
         <!-- RIGHT MAIN CONTENT -->
-        <main class="flex-1 md:ml-80 lg:ml-96 px-6 py-12 md:px-14 md:py-16 max-w-6xl">
+        <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-14 md:py-12 max-w-6xl transition-all duration-300">
+
+            <!-- THANH TRÊN CÙNG: ẨN/HIỆN MENU + ĐỒNG HỒ + LƯỢT VIEWS -->
+            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                <button id="toggle-sidebar-btn" onclick="toggleSidebar()" title="Ẩn/Hiện thanh bên trái"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-lime-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-lime-300 dark:border-slate-700 shadow-sm transition cursor-pointer">
+                    <i id="sidebar-toggle-icon" class="fas fa-bars text-lime-600 dark:text-lime-400"></i>
+                    <span id="sidebar-toggle-text">Hide Menu</span>
+                </button>
+
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/90 dark:bg-slate-800 border border-lime-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm">
+                    <span>🕒</span>
+                    <select id="tz-select" onchange="updateClock()"
+                        class="bg-transparent font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer">
+                        <option value="Australia/Sydney" selected>Sydney, AU:</option>
+                        <option value="Asia/Ho_Chi_Minh">Ho Chi Minh, VN:</option>
+                        <option value="UTC">UTC:</option>
+                        <option value="America/New_York">New York, US:</option>
+                        <option value="Europe/London">London, UK:</option>
+                    </select>
+                    <span id="live-clock" class="font-medium tabular-nums">Loading...</span>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/90 dark:bg-slate-800 border border-lime-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm">
+                    <span>👁️</span>
+                    <span class="font-bold">Visitors:</span>
+                    <span id="visitor-count" class="font-medium tabular-nums">...</span>
+                </div>
+            </div>
+
+            <p class="italic text-slate-600 dark:text-slate-400 text-sm mb-8">
+                Welcome to my personal website! Wish you have a nice time!!!!
+            </p>
 
             <!-- TAB 1: ABOUT & RESEARCH INTERESTS (ĐỌC TỪ about.json) -->
             <div id="main-view">
@@ -115,7 +147,7 @@
                         <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
                     </a>
                 </div>
-                <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-lime-200 dark:border-slate-700">
                     Publications &amp; Projects
                 </h2>
                 <div id="publications-dynamic-container" class="space-y-10">
@@ -133,7 +165,7 @@
                         </a>
                     </div>
                     <h2 class="font-slab text-3xl md:text-4xl font-bold mb-2">Open Problems</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         A curated list of open problems, conjectures, known bounds, and research remarks.
                     </p>
 
@@ -143,10 +175,10 @@
                                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                                 <input id="problem-search" type="text" placeholder="Search open problems by title, keyword, reference, or LaTeX..."
                                        oninput="renderProblemsList()"
-                                       class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                                       class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
                             </div>
                             <select id="problem-status-filter" onchange="renderProblemsList()"
-                                    class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                                    class="px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
                                 <option value="All">All Statuses</option>
                                 <option value="Open">Open</option>
                                 <option value="Partially Solved">Partially Solved</option>
@@ -162,7 +194,7 @@
 
                 <!-- TRANG CHI TIẾT BÀI TOÁN + TREO MỤC LỤC NỘI DUNG (TOC) & ALL PROBLEMS -->
                 <div id="problem-detail-view" class="hidden">
-                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         <button onclick="closeProblemDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
                             <i class="fas fa-arrow-left mr-2"></i> Back to All Problems
                         </button>
@@ -170,19 +202,17 @@
                     <div class="flex flex-col lg:flex-row gap-8 items-start">
                         <div class="flex-1 min-w-0 w-full">
                             <article id="problem-detail-content"></article>
-                            <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
+                            <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-lime-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                         </div>
                         <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 space-y-5">
-                            <!-- Mục lục treo của chính bài toán (Headings + PDF Pages + Remarks) -->
-                            <div id="problem-page-toc-box" class="hidden p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
-                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-slate-200 dark:border-slate-700 flex items-center">
+                            <div id="problem-page-toc-box" class="hidden p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-lime-200 dark:border-slate-700 flex items-center">
                                     <i class="fas fa-stream mr-2"></i> Table of Contents
                                 </h3>
                                 <nav id="problem-page-toc" class="space-y-1 max-h-[38vh] overflow-y-auto pr-1 text-xs"></nav>
                             </div>
-                            <!-- Danh sách chuyển nhanh giữa các bài toán -->
-                            <div class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
-                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+                            <div class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-lime-200 dark:border-slate-700">
                                     <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                         <i class="fas fa-list-ul mr-2"></i> All Problems
                                     </h3>
@@ -204,7 +234,7 @@
                             <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
                         </a>
                     </div>
-                    <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-lime-200 dark:border-slate-700">
                         My Blog
                     </h2>
                     <div id="blog-dynamic-list" class="space-y-10"></div>
@@ -212,15 +242,15 @@
 
                 <!-- TRANG CHI TIẾT BLOG + TREO TABLE OF CONTENTS -->
                 <div id="blog-detail-view" class="hidden">
-                    <div class="mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div class="mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         <button onclick="closeBlogDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
                             <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
                         </button>
                     </div>
                     <div class="flex flex-col lg:flex-row gap-8 items-start">
                         <article id="blog-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="blog-toc-aside" class="hidden w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
-                            <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-slate-200 dark:border-slate-700 flex items-center">
+                        <aside id="blog-toc-aside" class="hidden w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-lime-200 dark:border-slate-700 flex items-center">
                                 <i class="fas fa-list-ul mr-2"></i> Table of Contents
                             </h3>
                             <nav id="blog-detail-toc" class="space-y-1 max-h-[65vh] overflow-y-auto pr-1 text-xs"></nav>
@@ -235,7 +265,7 @@
     <!-- IMAGE LIGHTBOX MODAL -->
     <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-zoom-out">
         <div class="relative max-w-4xl w-full text-center" onclick="event.stopPropagation()">
-            <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white hover:text-hyde-accent text-2xl"><i class="fas fa-times"></i></button>
+            <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white hover:text-lime-400 text-2xl"><i class="fas fa-times"></i></button>
             <img id="lightbox-img" src="" alt="" class="max-h-[82vh] mx-auto rounded-xl shadow-2xl">
             <p id="lightbox-caption" class="text-slate-300 text-sm mt-3"></p>
         </div>
@@ -265,104 +295,168 @@
         }
 
         /* =========================================================
+           ĐỒNG HỒ MÚI GIỜ + LƯỢT VIEWS + ẨN/HIỆN SIDEBAR
+           ========================================================= */
+        function updateClock() {
+            const select = document.getElementById('tz-select');
+            const clockEl = document.getElementById('live-clock');
+            if (!select || !clockEl) return;
+            const tz = select.value;
+            localStorage.setItem('preferred_tz', tz);
+            const formatted = new Intl.DateTimeFormat('en-AU', {
+                timeZone: tz,
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+                timeZoneName: 'short'
+            }).format(new Date());
+            clockEl.textContent = formatted;
+        }
+
+        (function initClock() {
+            const savedTz = localStorage.getItem('preferred_tz');
+            const select = document.getElementById('tz-select');
+            if (savedTz && select) select.value = savedTz;
+            updateClock();
+            setInterval(updateClock, 1000);
+        })();
+
+        (async function loadVisitorCount() {
+            const el = document.getElementById('visitor-count');
+            if (!el) return;
+            try {
+                const hit = sessionStorage.getItem('visited_site') ? '' : '/up';
+                const res = await fetch(`https://api.counterapi.dev/v1/ttdat1323-github-io/visits${hit}`);
+                const data = await res.json();
+                if (data && typeof data.count === 'number') {
+                    el.textContent = data.count.toLocaleString();
+                    sessionStorage.setItem('visited_site', '1');
+                } else {
+                    el.textContent = '1';
+                }
+            } catch {
+                el.textContent = '—';
+            }
+        })();
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('left-sidebar');
+            const main = document.getElementById('main-content');
+            const txt = document.getElementById('sidebar-toggle-text');
+            if (!sidebar || !main) return;
+
+            const isHidden = sidebar.classList.toggle('hidden');
+            main.classList.toggle('md:ml-80', !isHidden);
+            main.classList.toggle('lg:ml-96', !isHidden);
+            main.classList.toggle('mx-auto', isHidden);
+            main.classList.toggle('max-w-7xl', isHidden);
+            main.classList.toggle('max-w-6xl', !isHidden);
+
+            if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
+        }
+
+        /* =========================================================
            RENDER TOÀN BỘ TRANG PDF THÀNH HÌNH LIỀN MẠCH + DỰNG TOC TREO
            ========================================================= */
         async function hydratePdfStreams(rootEl) {
-    const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
-    for (const box of streams) {
-        if (box.dataset.loaded === '1') continue;
-        box.dataset.loaded = '1';
-        const pdfUrl = box.dataset.pdfUrl;
-        const label = box.dataset.pdfLabel || pdfUrl;
+            const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
+            for (const box of streams) {
+                if (box.dataset.loaded === '1') continue;
+                box.dataset.loaded = '1';
+                const pdfUrl = box.dataset.pdfUrl;
+                const label = box.dataset.pdfLabel || pdfUrl;
 
-        box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading document...</div>`;
+                box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading document...</div>`;
 
-        try {
-            const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-            const totalPages = pdf.numPages;
-            let currentPage = 1;
-            let isRendering = false;
-            let pendingPage = null;
+                try {
+                    const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+                    const totalPages = pdf.numPages;
+                    let currentPage = 1;
+                    let isRendering = false;
+                    let pendingPage = null;
 
-            box.innerHTML = '';
-            const viewer = document.createElement('div');
-            viewer.className = 'toc-item my-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-hyde-darkcard shadow-sm overflow-hidden select-none';
-            viewer.dataset.tocTitle = `${label} (${totalPages} pages)`;
-            viewer.dataset.tocLevel = '2';
+                    box.innerHTML = '';
+                    const viewer = document.createElement('div');
+                    viewer.className = 'toc-item my-5 rounded-xl border border-lime-200 dark:border-slate-700 bg-white dark:bg-hyde-darkcard shadow-sm overflow-hidden select-none';
+                    viewer.dataset.tocTitle = `${label} (${totalPages} pages)`;
+                    viewer.dataset.tocLevel = '2';
 
-            // Thanh điều khiển lật trang (Không có nút Download / Print)
-            const toolbar = document.createElement('div');
-            toolbar.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs';
-            toolbar.innerHTML = `
-                <div class="font-slab font-bold text-slate-700 dark:text-slate-200 truncate">
-                    <i class="fas fa-book-open text-hyde-accent mr-1.5"></i>${escapeHtml(label)}
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
-                        <i class="fas fa-chevron-left mr-1"></i>Prev
-                    </button>
-                    <span class="text-slate-600 dark:text-slate-300 font-mono">
-                        Page <input type="number" min="1" max="${totalPages}" value="1" class="pdf-page-input w-12 px-1.5 py-0.5 text-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"> / ${totalPages}
-                    </span>
-                    <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
-                        Next<i class="fas fa-chevron-right ml-1"></i>
-                    </button>
-                </div>
-            `;
+                    const toolbar = document.createElement('div');
+                    toolbar.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-lime-50/70 dark:bg-slate-800/80 border-b border-lime-200 dark:border-slate-700 text-xs';
+                    toolbar.innerHTML = `
+                        <div class="font-slab font-bold text-slate-700 dark:text-slate-200 truncate">
+                            <i class="fas fa-book-open text-hyde-accent mr-1.5"></i>${escapeHtml(label)}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                <i class="fas fa-chevron-left mr-1"></i>Prev
+                            </button>
+                            <span class="text-slate-600 dark:text-slate-300 font-mono">
+                                Page <input type="number" min="1" max="${totalPages}" value="1" class="pdf-page-input w-12 px-1.5 py-0.5 text-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"> / ${totalPages}
+                            </span>
+                            <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                Next<i class="fas fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+                    `;
 
-            // Vùng hiển thị 1 trang PDF duy nhất (chặn chuột phải & kéo thả)
-            const canvasWrap = document.createElement('div');
-            canvasWrap.className = 'p-2 sm:p-4 bg-slate-100/70 dark:bg-slate-900/60 flex justify-center';
-            canvasWrap.oncontextmenu = (e) => e.preventDefault();
+                    const canvasWrap = document.createElement('div');
+                    canvasWrap.className = 'p-2 sm:p-4 bg-slate-100/70 dark:bg-slate-900/60 flex justify-center';
+                    canvasWrap.oncontextmenu = (e) => e.preventDefault();
 
-            const canvas = document.createElement('canvas');
-            canvas.className = 'w-full h-auto block rounded shadow-sm bg-white pointer-events-none';
-            canvas.oncontextmenu = (e) => e.preventDefault();
-            canvasWrap.appendChild(canvas);
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'w-full h-auto block rounded shadow-sm bg-white pointer-events-none';
+                    canvas.oncontextmenu = (e) => e.preventDefault();
+                    canvasWrap.appendChild(canvas);
 
-            viewer.appendChild(toolbar);
-            viewer.appendChild(canvasWrap);
-            box.appendChild(viewer);
+                    viewer.appendChild(toolbar);
+                    viewer.appendChild(canvasWrap);
+                    box.appendChild(viewer);
 
-            const prevBtn = toolbar.querySelector('.pdf-prev');
-            const nextBtn = toolbar.querySelector('.pdf-next');
-            const pageInput = toolbar.querySelector('.pdf-page-input');
+                    const prevBtn = toolbar.querySelector('.pdf-prev');
+                    const nextBtn = toolbar.querySelector('.pdf-next');
+                    const pageInput = toolbar.querySelector('.pdf-page-input');
 
-            async function renderPage(num) {
-                if (isRendering) { pendingPage = num; return; }
-                isRendering = true;
-                currentPage = Math.max(1, Math.min(totalPages, num));
-                pageInput.value = currentPage;
-                prevBtn.disabled = currentPage <= 1;
-                nextBtn.disabled = currentPage >= totalPages;
+                    async function renderPage(num) {
+                        if (isRendering) { pendingPage = num; return; }
+                        isRendering = true;
+                        currentPage = Math.max(1, Math.min(totalPages, num));
+                        pageInput.value = currentPage;
+                        prevBtn.disabled = currentPage <= 1;
+                        nextBtn.disabled = currentPage >= totalPages;
 
-                const page = await pdf.getPage(currentPage);
-                const vp = page.getViewport({ scale: 1.8 });
-                canvas.width = vp.width;
-                canvas.height = vp.height;
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                        const page = await pdf.getPage(currentPage);
+                        const vp = page.getViewport({ scale: 1.8 });
+                        canvas.width = vp.width;
+                        canvas.height = vp.height;
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
 
-                isRendering = false;
-                if (pendingPage !== null) {
-                    const nextToRender = pendingPage;
-                    pendingPage = null;
-                    renderPage(nextToRender);
+                        isRendering = false;
+                        if (pendingPage !== null) {
+                            const nextToRender = pendingPage;
+                            pendingPage = null;
+                            renderPage(nextToRender);
+                        }
+                    }
+
+                    prevBtn.onclick = () => { if (currentPage > 1) renderPage(currentPage - 1); };
+                    nextBtn.onclick = () => { if (currentPage < totalPages) renderPage(currentPage + 1); };
+                    pageInput.onchange = () => {
+                        const val = parseInt(pageInput.value, 10);
+                        if (!isNaN(val)) renderPage(val);
+                    };
+
+                    await renderPage(1);
+                } catch (e) {
+                    box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
                 }
             }
-
-            prevBtn.onclick = () => { if (currentPage > 1) renderPage(currentPage - 1); };
-            nextBtn.onclick = () => { if (currentPage < totalPages) renderPage(currentPage + 1); };
-            pageInput.onchange = () => {
-                const val = parseInt(pageInput.value, 10);
-                if (!isNaN(val)) renderPage(val);
-            };
-
-            await renderPage(1);
-        } catch (e) {
-            box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
         }
-    }
-}
 
         function buildStickyToc(contentEl, tocAsideEl, tocNavEl, prefix = 'toc') {
             const items = contentEl.querySelectorAll('.toc-item');
@@ -441,26 +535,26 @@
             const hasHeader = tableObj.hasHeader !== false;
             const headRow = hasHeader ? tableObj.rows[0] : null;
             const bodyRows = hasHeader ? tableObj.rows.slice(1) : tableObj.rows;
-            const theadHtml = headRow ? `<thead class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"><tr>${headRow.map(c => `<th class="px-3.5 py-2.5 text-left font-bold border border-slate-300 dark:border-slate-600">${formatInlineRichMath(c)}</th>`).join('')}</tr></thead>` : '';
-            const tbodyHtml = `<tbody>${bodyRows.map((r, i) => `<tr class="${i % 2 === 1 ? 'bg-slate-50/70 dark:bg-slate-800/40' : 'bg-white dark:bg-slate-900/40'}">${r.map(c => `<td class="px-3.5 py-2 border border-slate-300 dark:border-slate-600 align-top">${formatInlineRichMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            const theadHtml = headRow ? `<thead class="bg-lime-100/70 dark:bg-slate-800 text-slate-900 dark:text-white"><tr>${headRow.map(c => `<th class="px-3.5 py-2.5 text-left font-bold border border-lime-200 dark:border-slate-600">${formatInlineRichMath(c)}</th>`).join('')}</tr></thead>` : '';
+            const tbodyHtml = `<tbody>${bodyRows.map((r, i) => `<tr class="${i % 2 === 1 ? 'bg-lime-50/50 dark:bg-slate-800/40' : 'bg-white dark:bg-slate-900/40'}">${r.map(c => `<td class="px-3.5 py-2 border border-lime-200 dark:border-slate-600 align-top">${formatInlineRichMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
             const cap = tableObj.caption ? `<div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 italic">${formatInlineRichMath(tableObj.caption)}</div>` : '';
             return `<div class="my-4 overflow-x-auto">${cap}<table class="w-full border-collapse text-sm rounded-lg overflow-hidden shadow-sm">${theadHtml}${tbodyHtml}</table></div>`;
         }
 
         const LATEX_ENV_CONFIG = {
-            conjecture:  { label: 'Conjecture',  italic: true,  accent: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/25' },
-            theorem:     { label: 'Theorem',     italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
-            proposition: { label: 'Proposition', italic: true,  accent: 'border-hyde-accent bg-hyde-accent/10 dark:bg-hyde-accent/15' },
-            lemma:       { label: 'Lemma',       italic: true,  accent: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/25' },
-            corollary:   { label: 'Corollary',   italic: true,  accent: 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/25' },
-            question:    { label: 'Question',    italic: true,  accent: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/25' },
-            problem:     { label: 'Problem',     italic: true,  accent: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/25' },
-            definition:  { label: 'Definition',  italic: false, accent: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/25' },
-            remark:      { label: 'Remark',      italic: false, accent: 'border-slate-400 bg-slate-100/80 dark:bg-slate-800/60' },
+            conjecture:  { label: 'Conjecture',  italic: true,  accent: 'border-violet-500 bg-violet-50/80 dark:bg-violet-950/25' },
+            theorem:     { label: 'Theorem',     italic: true,  accent: 'border-hyde-accent bg-lime-100/60 dark:bg-hyde-accent/15' },
+            proposition: { label: 'Proposition', italic: true,  accent: 'border-hyde-accent bg-lime-100/60 dark:bg-hyde-accent/15' },
+            lemma:       { label: 'Lemma',       italic: true,  accent: 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/25' },
+            corollary:   { label: 'Corollary',   italic: true,  accent: 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/25' },
+            question:    { label: 'Question',    italic: true,  accent: 'border-amber-500 bg-amber-50/80 dark:bg-amber-950/25' },
+            problem:     { label: 'Problem',     italic: true,  accent: 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/25' },
+            definition:  { label: 'Definition',  italic: false, accent: 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/25' },
+            remark:      { label: 'Remark',      italic: false, accent: 'border-slate-400 bg-white/80 dark:bg-slate-800/60' },
             proof:       { label: 'Proof',       italic: false, accent: 'border-slate-300 bg-white dark:bg-slate-900/60' }
         };
 
-function formatRichMathText(text, tablesMap) {
+        function formatRichMathText(text, tablesMap) {
             if (!text) return '';
             const tables = tablesMap || {};
             const specialBlocks = [];
@@ -471,12 +565,12 @@ function formatRichMathText(text, tablesMap) {
                 const label = optTitle ? formatInlineRichMath(optTitle.replace(/--/g, '–').trim()) : 'Show Proof / Solution';
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`
-                    <details class="my-4 rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/20 overflow-hidden group">
-                        <summary class="cursor-pointer px-4 py-2.5 font-slab font-bold text-sm text-teal-700 dark:text-teal-300 select-none hover:bg-teal-100/60 dark:hover:bg-teal-900/40 transition flex items-center gap-2">
+                    <details class="my-4 rounded-xl border border-lime-400 dark:border-lime-700 bg-lime-100/50 dark:bg-lime-950/20 overflow-hidden group">
+                        <summary class="cursor-pointer px-4 py-2.5 font-slab font-bold text-sm text-lime-800 dark:text-lime-300 select-none hover:bg-lime-200/60 dark:hover:bg-lime-900/40 transition flex items-center gap-2">
                             <i class="fas fa-chevron-right text-xs transition-transform group-open:rotate-90"></i>
                             <span>${label}</span>
                         </summary>
-                        <div class="px-4 py-3.5 border-t border-teal-200 dark:border-teal-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <div class="px-4 py-3.5 border-t border-lime-300 dark:border-lime-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 leading-relaxed">
                             ${formatRichMathText(body.trim(), tables)}
                             <div class="text-right text-slate-500 mt-1">$\\square$</div>
                         </div>
@@ -505,7 +599,7 @@ function formatRichMathText(text, tablesMap) {
             });
             working = working.replace(/^##\s+(.+)$/gm, (m, title) => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<h3 class="toc-item font-slab text-lg md:text-xl font-bold text-hyde-accent mt-7 mb-3 pb-1.5 border-b border-slate-200 dark:border-slate-700" data-toc-level="2">${formatInlineRichMath(title.trim())}</h3>`);
+                specialBlocks.push(`<h3 class="toc-item font-slab text-lg md:text-xl font-bold text-hyde-accent mt-7 mb-3 pb-1.5 border-b border-lime-200 dark:border-slate-700" data-toc-level="2">${formatInlineRichMath(title.trim())}</h3>`);
                 return token;
             });
             working = working.replace(/^#\s+(.+)$/gm, (m, title) => {
@@ -514,7 +608,7 @@ function formatRichMathText(text, tablesMap) {
                 return token;
             });
 
-            // Chèn toàn bộ trang PDF thành luồng ảnh canvas liền mạch (không hiện khung file PDF)
+            // Chèn toàn bộ trang PDF thành luồng ảnh canvas liền mạch
             working = working.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
                 const cleanUrl = escapeHtml(url.trim());
                 const cleanLabel = escapeHtml((label || url).trim());
@@ -528,7 +622,7 @@ function formatRichMathText(text, tablesMap) {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 const safeSrc = escapeHtml(url.trim());
                 const safeCap = escapeHtml(cap.trim());
-                specialBlocks.push(`<figure class="my-4 rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm max-w-2xl"><img src="${safeSrc}" alt="${safeCap}" onclick="openLightbox('${escapeJsSingle(url.trim())}', '${escapeJsSingle(cap.trim())}')" class="w-full max-h-[420px] object-contain bg-black/5 cursor-zoom-in">${safeCap ? `<figcaption class="px-4 py-2 text-xs text-slate-500 dark:text-slate-400 text-center">${safeCap}</figcaption>` : ''}</figure>`);
+                specialBlocks.push(`<figure class="my-4 rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm max-w-2xl"><img src="${safeSrc}" alt="${safeCap}" onclick="openLightbox('${escapeJsSingle(url.trim())}', '${escapeJsSingle(cap.trim())}')" class="w-full max-h-[420px] object-contain bg-black/5 cursor-zoom-in">${safeCap ? `<figcaption class="px-4 py-2 text-xs text-slate-500 dark:text-slate-400 text-center">${safeCap}</figcaption>` : ''}</figure>`);
                 return token;
             });
 
@@ -549,7 +643,7 @@ function formatRichMathText(text, tablesMap) {
             // Đường kẻ ngang --- hoặc \hrule
             working = working.replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, () => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push('<hr class="my-5 border-t border-slate-300 dark:border-slate-600">');
+                specialBlocks.push('<hr class="my-5 border-t border-lime-300 dark:border-slate-600">');
                 return token;
             });
 
@@ -566,7 +660,9 @@ function formatRichMathText(text, tablesMap) {
 
             specialBlocks.forEach((html, i) => finalHtml = finalHtml.replace(`@@SB_${i}@@`, () => html));
             return finalHtml;
-        }        function makeMathSafeExcerpt(text, maxChars = 220) {
+        }
+
+        function makeMathSafeExcerpt(text, maxChars = 220) {
             if (!text) return '';
             let clean = text
                 .replace(/\[\[PDF_PAGES:[^\]]+\]\]/g, '')
@@ -593,8 +689,8 @@ function formatRichMathText(text, tablesMap) {
            ========================================================= */
         const ABOUT_FONT_MAP = { slab: 'font-slab', sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
         const ABOUT_COLOR_MAP = {
-            slate:   { border: 'border-slate-200 dark:border-slate-700', bg: 'bg-slate-50 dark:bg-hyde-darkcard', left: 'border-l-slate-400', icon: 'text-slate-600 dark:text-slate-300' },
-            teal:    { border: 'border-hyde-accent/40', bg: 'bg-hyde-accent/5 dark:bg-hyde-accent/10', left: 'border-l-hyde-accent', icon: 'text-hyde-accent' },
+            slate:   { border: 'border-lime-200 dark:border-slate-700', bg: 'bg-white dark:bg-hyde-darkcard', left: 'border-l-slate-400', icon: 'text-slate-600 dark:text-slate-300' },
+            teal:    { border: 'border-hyde-accent/40', bg: 'bg-white dark:bg-hyde-accent/10', left: 'border-l-hyde-accent', icon: 'text-hyde-accent' },
             blue:    { border: 'border-blue-200 dark:border-blue-800', bg: 'bg-blue-50/70 dark:bg-blue-950/30', left: 'border-l-blue-500', icon: 'text-blue-600 dark:text-blue-400' },
             emerald: { border: 'border-emerald-200 dark:border-emerald-800', bg: 'bg-emerald-50/70 dark:bg-emerald-950/30', left: 'border-l-emerald-500', icon: 'text-emerald-600 dark:text-emerald-400' },
             violet:  { border: 'border-violet-200 dark:border-violet-800', bg: 'bg-violet-50/70 dark:bg-violet-950/30', left: 'border-l-violet-500', icon: 'text-violet-600 dark:text-violet-400' },
@@ -632,7 +728,7 @@ function formatRichMathText(text, tablesMap) {
                 return `
                     <section>
                         ${sec.subtitle ? `<p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-1.5">${escapeHtml(sec.subtitle)}</p>` : ''}
-                        <h2 class="${fontCls} text-2xl md:text-3xl font-bold mb-5 pb-3 border-b border-slate-200 dark:border-slate-700 flex items-center">
+                        <h2 class="${fontCls} text-2xl md:text-3xl font-bold mb-5 pb-3 border-b border-lime-200 dark:border-slate-700 flex items-center">
                             ${iconHtml}<span>${formatInlineRichMath(sec.title)}</span>
                         </h2>
                         <div class="${boxCls} text-slate-700 dark:text-slate-300 leading-relaxed text-base">
@@ -659,7 +755,7 @@ function formatRichMathText(text, tablesMap) {
                     <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-book-open mr-3"></i>Journal Publications</h3>
                     ${journals.length ? `<ol class="list-decimal list-inside space-y-4 text-slate-700 dark:text-slate-300">
                         ${journals.map(j => `
-                            <li class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                            <li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
                                 <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(j.title)}</span>
                                 <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
                                     ${j.authors ? `${formatInlineRichMath(j.authors)}<br>` : ''}
@@ -667,7 +763,7 @@ function formatRichMathText(text, tablesMap) {
                                 </p>
                                 ${(j.link || j.pdfLink) ? `<div class="mt-3 flex flex-wrap gap-2">
                                     ${j.pdfLink ? `<a href="${escapeHtml(j.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}
-                                    ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>Journal / DOI</a>` : ''}
+                                    ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>Journal / DOI</a>` : ''}
                                 </div>` : ''}
                             </li>`).join('')}
                     </ol>` : '<p class="text-sm text-slate-400">No journal publications yet.</p>'}
@@ -677,14 +773,14 @@ function formatRichMathText(text, tablesMap) {
                     <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-file-alt mr-3"></i>Preprints &amp; In Preparation</h3>
                     ${preprints.length ? `<ul class="space-y-4 text-slate-700 dark:text-slate-300">
                         ${preprints.map(p => `
-                            <li class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                            <li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
                                 <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(p.title)}</span>
                                 <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
                                     ${p.authors ? `${formatInlineRichMath(p.authors)}` : ''} ${p.year ? `(${escapeHtml(String(p.year))})` : ''}.
                                 </p>
                                 ${(p.pdfLink || p.arxivLink) ? `<div class="mt-3 flex flex-wrap gap-2">
                                     ${p.pdfLink ? `<a href="${escapeHtml(p.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}
-                                    ${p.arxivLink ? `<a href="${escapeHtml(p.arxivLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>${escapeHtml(p.arxivLabel || 'arXiv')}</a>` : ''}
+                                    ${p.arxivLink ? `<a href="${escapeHtml(p.arxivLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>${escapeHtml(p.arxivLabel || 'arXiv')}</a>` : ''}
                                 </div>` : ''}
                             </li>`).join('')}
                     </ul>` : '<p class="text-sm text-slate-400">No preprints yet.</p>'}
@@ -697,7 +793,7 @@ function formatRichMathText(text, tablesMap) {
                             <div>
                                 <div class="flex justify-between items-baseline flex-wrap gap-2">
                                     <h4 class="font-bold text-base text-slate-900 dark:text-white">${formatInlineRichMath(pr.title)}</h4>
-                                    ${pr.period ? `<span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 dark:bg-hyde-darkcard rounded text-slate-500">${escapeHtml(pr.period)}</span>` : ''}
+                                    ${pr.period ? `<span class="text-xs font-semibold px-2.5 py-1 bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 rounded text-slate-500">${escapeHtml(pr.period)}</span>` : ''}
                                 </div>
                                 ${pr.collaborators ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Collaborators: ${formatInlineRichMath(pr.collaborators)}</p>` : ''}
                                 ${pr.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${formatInlineRichMath(pr.description)}</p>` : ''}
@@ -730,7 +826,7 @@ function formatRichMathText(text, tablesMap) {
             all.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
             document.getElementById('problem-tag-filters').innerHTML = Array.from(tagSet).map(tag => `
                 <button onclick="activeTagFilter='${escapeJsSingle(tag)}'; renderProblemsList();"
-                        class="px-3 py-1 rounded-full text-xs font-semibold transition ${tag === activeTagFilter ? 'bg-hyde-accent text-white shadow-sm' : 'bg-slate-100 dark:bg-hyde-darkcard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-hyde-accent'}">${escapeHtml(tag)}</button>
+                        class="px-3 py-1 rounded-full text-xs font-semibold transition ${tag === activeTagFilter ? 'bg-hyde-accent text-white shadow-sm' : 'bg-white dark:bg-hyde-darkcard text-slate-600 dark:text-slate-300 border border-lime-200 dark:border-slate-700 hover:border-hyde-accent'}">${escapeHtml(tag)}</button>
             `).join('');
 
             const q = (document.getElementById('problem-search')?.value || '').trim().toLowerCase();
@@ -744,23 +840,23 @@ function formatRichMathText(text, tablesMap) {
 
             const container = document.getElementById('problems-list');
             if (!filtered.length) {
-                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">No open problems found.</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700">No open problems found.</div>`;
                 return;
             }
             container.innerHTML = filtered.map(p => {
                 const sid = escapeJsSingle(p.id);
                 const excerpt = p.summary && p.summary.trim() ? p.summary.trim() : makeMathSafeExcerpt(p.statement, 240);
                 return `
-                    <article onclick="openProblemDetail('${sid}')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
+                    <article onclick="openProblemDetail('${sid}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
                         <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2.5">
                             ${getStatusBadgeHtml(p.status)}
                             <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
-                            ${p.source ? `<span class="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
+                            ${p.source ? `<span class="px-2 py-0.5 bg-lime-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
                             ${(p.tags || []).map(t => `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                         </div>
                         <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">${formatInlineRichMath(p.title)}</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${formatInlineRichMath(excerpt)}</p>
-                        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                        <div class="pt-2 border-t border-lime-100 dark:border-slate-700/70">
                             <span class="text-xs font-bold text-hyde-accent inline-flex items-center">Xem thêm / Read Full Problem <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i></span>
                         </div>
                     </article>`;
@@ -782,7 +878,7 @@ function formatRichMathText(text, tablesMap) {
             document.getElementById('problem-toc-count').textContent = all.length;
             document.getElementById('problem-detail-toc').innerHTML = all.map((item, i) => `
                 <button onclick="openProblemDetail('${escapeJsSingle(item.id)}')"
-                        class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-start gap-2 ${item.id === p.id ? 'bg-hyde-accent/15 text-hyde-accent font-bold border border-hyde-accent/40' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'}">
+                        class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-start gap-2 ${item.id === p.id ? 'bg-hyde-accent/15 text-hyde-accent font-bold border border-hyde-accent/40' : 'text-slate-700 dark:text-slate-300 hover:bg-lime-100/70 dark:hover:bg-slate-800'}">
                     <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${getStatusDotColor(item.status)}"></span>
                     <span class="leading-snug"><span class="text-slate-400 mr-1">${i + 1}.</span>${formatInlineRichMath(item.title)}</span>
                 </button>`).join('');
@@ -792,12 +888,12 @@ function formatRichMathText(text, tablesMap) {
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
                     ${getStatusBadgeHtml(p.status)}
                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
-                    ${p.source ? `<span class="px-2.5 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
+                    ${p.source ? `<span class="px-2.5 py-0.5 bg-lime-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
                     ${(p.tags || []).map(t => `<span class="px-2.5 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                 </div>
-                <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">${formatInlineRichMath(p.title)}</h1>
+                <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">${formatInlineRichMath(p.title)}</h1>
                 <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-8">${formatRichMathText(p.statement, p.tables)}</div>
-                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm"><h2 class="toc-item font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center" data-toc-level="2" data-toc-title="Known Results & Remarks"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}
+                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm"><h2 class="toc-item font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center" data-toc-level="2" data-toc-title="Known Results & Remarks"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}
             `;
 
             const prev = idx > 0 ? all[idx - 1] : null;
@@ -809,7 +905,6 @@ function formatRichMathText(text, tablesMap) {
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            // Render toàn bộ trang PDF thành hình liền mạch (nếu có) và dựng TOC treo
             await hydratePdfStreams(contentEl);
             buildStickyToc(contentEl, document.getElementById('problem-page-toc-box'), document.getElementById('problem-page-toc'), 'prob-toc');
         }
@@ -841,11 +936,11 @@ function formatRichMathText(text, tablesMap) {
                 <div>
                     <div class="flex items-center mb-6">
                         <h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">${escapeHtml(year)}</h3>
-                        <div class="h-px bg-slate-200 dark:bg-slate-700 flex-1"></div>
+                        <div class="h-px bg-lime-200 dark:bg-slate-700 flex-1"></div>
                     </div>
                     <div class="space-y-6">
                         ${byYear[year].map(p => `
-                            <article onclick="openBlogDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group">
+                            <article onclick="openBlogDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
                                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
                                     ${(p.tags || []).map(t => `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
@@ -868,7 +963,6 @@ function formatRichMathText(text, tablesMap) {
             detailView.classList.remove('hidden');
             if (pushHash) history.pushState(null, null, '#blog/' + encodeURIComponent(p.id));
 
-            // Tương thích ngược nếu bài cũ còn trường pdfFile: tự động đổi thành luồng ảnh các trang PDF (không hiện khung PDF)
             let fullContent = p.content || '';
             if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) {
                 fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
@@ -877,21 +971,21 @@ function formatRichMathText(text, tablesMap) {
             const imagesHtml = Array.isArray(p.images) && p.images.length ? `
                 <div class="grid sm:grid-cols-2 gap-6 mt-8">
                     ${p.images.map(img => `
-                        <figure class="rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-md">
+                        <figure class="rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-md">
                             <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || '')}" onclick="openLightbox('${escapeJsSingle(img.src)}', '${escapeJsSingle(img.caption || '')}')" class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
                             ${img.caption ? `<figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">${escapeHtml(img.caption)}</figcaption>` : ''}
                         </figure>`).join('')}
                 </div>` : '';
 
             const embedHtml = p.embedUrl ? `
-                <div class="mt-8 w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900">
+                <div class="mt-8 w-full rounded-xl overflow-hidden border border-lime-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900">
                     <iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe>
                 </div>` : '';
 
             const contentEl = document.getElementById('blog-detail-content');
             contentEl.innerHTML = `
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">${formatInlineRichMath(p.title)}</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                     <i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}
                 </p>
                 <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(fullContent, p.tables)}</div>
@@ -901,7 +995,6 @@ function formatRichMathText(text, tablesMap) {
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            // Render toàn bộ các trang PDF thành hình liền mạch và tạo TOC treo bên cạnh
             await hydratePdfStreams(contentEl);
             buildStickyToc(contentEl, document.getElementById('blog-toc-aside'), document.getElementById('blog-detail-toc'), 'blog-toc');
         }
@@ -956,9 +1049,9 @@ function formatRichMathText(text, tablesMap) {
 
                 menuLinks.forEach(a => {
                     const active = a.getAttribute('href') === norm;
-                    a.classList.toggle('text-hyde-accent', active);
+                    a.classList.toggle('text-lime-400', active);
                     a.classList.toggle('font-bold', active);
-                    a.classList.toggle('border-hyde-accent', active);
+                    a.classList.toggle('border-lime-400', active);
                     a.classList.toggle('border-white/10', !active);
                 });
 
