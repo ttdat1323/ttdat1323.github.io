@@ -268,38 +268,101 @@
            RENDER TOÀN BỘ TRANG PDF THÀNH HÌNH LIỀN MẠCH + DỰNG TOC TREO
            ========================================================= */
         async function hydratePdfStreams(rootEl) {
-            const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
-            for (const box of streams) {
-                if (box.dataset.loaded === '1') continue;
-                box.dataset.loaded = '1';
-                const pdfUrl = box.dataset.pdfUrl;
-                const label = box.dataset.pdfLabel || pdfUrl;
-                box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading pages...</div>`;
-                try {
-                    const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-                    box.innerHTML = '';
-                    for (let n = 1; n <= pdf.numPages; n++) {
-                        const pageWrap = document.createElement('div');
-                        pageWrap.className = 'toc-item my-4 bg-white dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden';
-                        pageWrap.dataset.tocTitle = `${label} — Page ${n}`;
-                        pageWrap.dataset.tocLevel = '3';
+    const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
+    for (const box of streams) {
+        if (box.dataset.loaded === '1') continue;
+        box.dataset.loaded = '1';
+        const pdfUrl = box.dataset.pdfUrl;
+        const label = box.dataset.pdfLabel || pdfUrl;
 
-                        const canvas = document.createElement('canvas');
-                        canvas.className = 'w-full h-auto block';
-                        pageWrap.appendChild(canvas);
-                        box.appendChild(pageWrap);
+        box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading document...</div>`;
 
-                        const page = await pdf.getPage(n);
-                        const vp = page.getViewport({ scale: 1.8 });
-                        canvas.height = vp.height;
-                        canvas.width = vp.width;
-                        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                    }
-                } catch (e) {
-                    box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
+        try {
+            const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+            const totalPages = pdf.numPages;
+            let currentPage = 1;
+            let isRendering = false;
+            let pendingPage = null;
+
+            box.innerHTML = '';
+            const viewer = document.createElement('div');
+            viewer.className = 'toc-item my-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-hyde-darkcard shadow-sm overflow-hidden select-none';
+            viewer.dataset.tocTitle = `${label} (${totalPages} pages)`;
+            viewer.dataset.tocLevel = '2';
+
+            // Thanh điều khiển lật trang (Không có nút Download / Print)
+            const toolbar = document.createElement('div');
+            toolbar.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs';
+            toolbar.innerHTML = `
+                <div class="font-slab font-bold text-slate-700 dark:text-slate-200 truncate">
+                    <i class="fas fa-book-open text-hyde-accent mr-1.5"></i>${escapeHtml(label)}
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        <i class="fas fa-chevron-left mr-1"></i>Prev
+                    </button>
+                    <span class="text-slate-600 dark:text-slate-300 font-mono">
+                        Page <input type="number" min="1" max="${totalPages}" value="1" class="pdf-page-input w-12 px-1.5 py-0.5 text-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"> / ${totalPages}
+                    </span>
+                    <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        Next<i class="fas fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            `;
+
+            // Vùng hiển thị 1 trang PDF duy nhất (chặn chuột phải & kéo thả)
+            const canvasWrap = document.createElement('div');
+            canvasWrap.className = 'p-2 sm:p-4 bg-slate-100/70 dark:bg-slate-900/60 flex justify-center';
+            canvasWrap.oncontextmenu = (e) => e.preventDefault();
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-auto block rounded shadow-sm bg-white pointer-events-none';
+            canvas.oncontextmenu = (e) => e.preventDefault();
+            canvasWrap.appendChild(canvas);
+
+            viewer.appendChild(toolbar);
+            viewer.appendChild(canvasWrap);
+            box.appendChild(viewer);
+
+            const prevBtn = toolbar.querySelector('.pdf-prev');
+            const nextBtn = toolbar.querySelector('.pdf-next');
+            const pageInput = toolbar.querySelector('.pdf-page-input');
+
+            async function renderPage(num) {
+                if (isRendering) { pendingPage = num; return; }
+                isRendering = true;
+                currentPage = Math.max(1, Math.min(totalPages, num));
+                pageInput.value = currentPage;
+                prevBtn.disabled = currentPage <= 1;
+                nextBtn.disabled = currentPage >= totalPages;
+
+                const page = await pdf.getPage(currentPage);
+                const vp = page.getViewport({ scale: 1.8 });
+                canvas.width = vp.width;
+                canvas.height = vp.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+                isRendering = false;
+                if (pendingPage !== null) {
+                    const nextToRender = pendingPage;
+                    pendingPage = null;
+                    renderPage(nextToRender);
                 }
             }
+
+            prevBtn.onclick = () => { if (currentPage > 1) renderPage(currentPage - 1); };
+            nextBtn.onclick = () => { if (currentPage < totalPages) renderPage(currentPage + 1); };
+            pageInput.onchange = () => {
+                const val = parseInt(pageInput.value, 10);
+                if (!isNaN(val)) renderPage(val);
+            };
+
+            await renderPage(1);
+        } catch (e) {
+            box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
         }
+    }
+}
 
         function buildStickyToc(contentEl, tocAsideEl, tocNavEl, prefix = 'toc') {
             const items = contentEl.querySelectorAll('.toc-item');
