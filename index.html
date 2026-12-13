@@ -1204,7 +1204,7 @@
             if (!text) return '';
             let s = escapeHtml(text);
 
-            // 1. Bảo vệ các đoạn toán LaTeX trước khi parse *, ~, [color]
+            // 1. Bảo vệ các đoạn toán LaTeX
             const mathTokens = [];
             const storeMath = (match) => {
                 const key = `@@MATHTOK_${mathTokens.length}@@`;
@@ -1212,34 +1212,46 @@
                 return key;
             };
 
-            // Ký hiệu \$ thoát nghĩa
             s = s.replace(/\\\$/g, storeMath);
-            // Display math & môi trường LaTeX
             s = s.replace(/\$\$[\s\S]*?\$\$/g, storeMath);
             s = s.replace(/\\\[[\s\S]*?\\\]/g, storeMath);
-            s = s.replace(/\\begin\{[a-zA-Z*]+\}[\s\S]*?\\end\{[a-zA-Z*]+\}/g, storeMath);
-            // Inline math \(...\) và $...$
+            s = s.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, storeMath);
             s = s.replace(/\\\([\s\S]*?\\\)/g, storeMath);
             s = s.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
 
-            // 2. Áp dụng Rich Text Formatting
-            // Màu chữ [color=#hex hoặc tên màu]...[/color]
+            // 2. Xử lý & bảo vệ link (\href, \url, [text](url)) để URL chứa ~ không bị hỏng
+            const linkTokens = [];
+            const storeLink = (url, label) => {
+                const trimmedUrl = url.trim();
+                if (!/^(https?:\/\/|mailto:)/i.test(trimmedUrl)) return label;
+                const key = `@@LINKTOK_${linkTokens.length}@@`;
+                linkTokens.push(
+                    `<a href="${trimmedUrl}" target="_blank" rel="noopener noreferrer" class="text-hyde-accent font-semibold underline decoration-hyde-accent/40 hover:decoration-hyde-accent">${label}</a>`
+                );
+                return key;
+            };
+
+            s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}/g, (m, url, label) => storeLink(url, label));
+            s = s.replace(/\\url\{([^}]+)\}/g, (m, url) => storeLink(url, url));
+            s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, label, url) => storeLink(url, label));
+
+            // 3. Áp dụng Rich Text Formatting
             for (let pass = 0; pass < 3; pass++) {
                 s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, (m, col, inner) => {
                     const safeColor = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(col) ? col : 'inherit';
                     return `<span style="color:${safeColor}">${inner}</span>`;
                 });
             }
-            // Gạch ngang ~~text~~
             s = s.replace(/~~([\s\S]+?)~~/g, '<del class="line-through opacity-80">$1</del>');
-            // Đậm + Nghiêng ***text***
             s = s.replace(/\*\*\*([\s\S]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-            // In đậm **text**
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
-            // In nghiêng *text*
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+            s = s.replace(/~/g, '&nbsp;');
 
-            // 3. Khôi phục lại toàn bộ công thức LaTeX
+            // 4. Khôi phục link và công thức LaTeX
+            linkTokens.forEach((tok, idx) => {
+                s = s.replace(`@@LINKTOK_${idx}@@`, tok);
+            });
             mathTokens.forEach((tok, idx) => {
                 s = s.replace(`@@MATHTOK_${idx}@@`, tok);
             });
