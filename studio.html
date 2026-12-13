@@ -488,7 +488,7 @@
             }
         }
 
-        function quickRender(text, tables) {
+       function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
             let s = escapeHtml(text);
 
@@ -496,6 +496,27 @@
             s = s.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
                 const lbl = (title || 'Show Proof / Solution').trim();
                 return `<details class="my-3 rounded-xl border border-teal-300 bg-teal-50/40 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-teal-700 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-teal-200 bg-white">${body.trim()}</div></details>`;
+            });
+
+            // Hiển thị khung cho definition, problem, exercise, proof, theorem, lemma, remark... trong Preview
+            s = s.replace(/\\begin\{(definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{\1\}/gi, (m, env, title, body) => {
+                const key = env.toLowerCase();
+                const lbl = env.charAt(0).toUpperCase() + env.slice(1) + (title ? ` (${title.trim()})` : '') + '.';
+                const colors = {
+                    definition: 'border-emerald-500 bg-emerald-50/70',
+                    exercise: 'border-lime-500 bg-lime-50/70',
+                    problem: 'border-rose-500 bg-rose-50/70',
+                    theorem: 'border-hyde-accent bg-hyde-accent/10',
+                    proposition: 'border-hyde-accent bg-hyde-accent/10',
+                    lemma: 'border-sky-500 bg-sky-50/70',
+                    corollary: 'border-sky-500 bg-sky-50/70',
+                    conjecture: 'border-violet-500 bg-violet-50/70',
+                    question: 'border-amber-500 bg-amber-50/70',
+                    remark: 'border-slate-400 bg-slate-100/80',
+                    proof: 'border-slate-300 bg-white'
+                };
+                const cls = colors[key] || 'border-slate-400 bg-slate-50';
+                return `<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${body.trim()}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`;
             });
 
             // Heading hỗ trợ Table of Contents
