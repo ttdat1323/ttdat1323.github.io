@@ -1339,13 +1339,19 @@
                 return token;
             });
 
-            // Bảo vệ khối display math nhiều dòng không bị cắt đoạn
+          // Bảo vệ khối display math nhiều dòng không bị cắt đoạn
             working = working.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{[a-zA-Z*]+\}[\s\S]*?\\end\{[a-zA-Z*]+\})/g, (m) => {
                 const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`<div class="overflow-x-auto my-2.5">${escapeHtml(m)}</div>`);
                 return token;
             });
 
+            // Kẻ đường ngang khi gõ --- hoặc \hrule trên một dòng riêng
+            working = working.replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, () => {
+                const token = `\n\n@@SPECBLOCK_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push('<hr class="my-5 border-t border-slate-300 dark:border-slate-600">');
+                return token;
+            });
             const blocks = working.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
 
             const renderedBlocks = blocks.map(block => {
