@@ -11,7 +11,7 @@
     "content": "My name is **Dat T. Tran**. I am currently a PhD student in the [School of Mathematics and Statistics](https://www.unsw.edu.au/science/our-schools/maths) at **UNSW Sydney**, under the supervision of [Professor Alina Ostafe](https://web.maths.unsw.edu.au/~alinaostafe/) and [Professor Igor Shparlinski](https://web.maths.unsw.edu.au/~igor/).\n\nPrior to joining UNSW Sydney, I earned my Master's degree in Algebra and Number Theory from VNUHCM – University of Science (2022) and my Bachelor's degree in Mathematics from Ho Chi Minh City University of Education (2019).\n\n- **Email:** ttdat1323@gmail.com\n- **Location:** Sydney, Australia / Ho Chi Minh City, Vietnam",
     "tables": {}
   },
-  {
+{
     "id": "education-employment",
     "subtitle": "Academic Background",
     "title": "Education & Employment",
@@ -20,8 +20,56 @@
     "boxStyle": "left-accent",
     "boxColor": "teal",
     "tags": [],
-    "content": "**Education**\n- **Ph.D. in Mathematics** *(Current)* — UNSW Sydney, Australia. Supervisors: Prof. Alina Ostafe & Prof. Igor Shparlinski.\n- **M.Sc. in Algebra and Number Theory** *(2019 – June 2022)* — VNUHCM – University of Science. GPA: 9.16/10.0. Thesis: *Well-rounded ideal lattice of cyclic cubic fields*.\n- **B.S. in Mathematics** *(2015 – June 2019)* — Ho Chi Minh City University of Education. GPA: 3.34/4.0. Thesis: *Spectrum of homomorphism*.\n\n---\n\n**Employment**\n- **Sessional Instructor** *(2023 – Present)* — VNUHCM – University of Science.\n- **Data Analyst** *(2020 – 2021)* — Vietquant Investment Company.",
-    "tables": {}
+    "content": "**Education**\n\n[[TABLE_1]]\n\n---\n\n**Employment**\n\n[[TABLE_2]]",
+    "tables": {
+      "TABLE_1": {
+        "caption": "",
+        "hasHeader": true,
+        "rows": [
+          [
+            "Time",
+            "Degree & Institution",
+            "Supervisors & Notes"
+          ],
+          [
+            "**Current**",
+            "**Ph.D. in Mathematics**<br>*UNSW Sydney, Australia*",
+            "**Supervisors:** Prof. Alina Ostafe & Prof. Igor Shparlinski"
+          ],
+          [
+            "**2019 – June 2022**",
+            "**M.Sc. in Algebra and Number Theory**<br>*VNUHCM – University of Science*",
+            "**Supervisors:** Dr. Ha Tran, Dr. Le Van Luyen<br>**GPA:** 9.16/10.0 • *Well-rounded ideal lattice of cyclic cubic fields*"
+          ],
+          [
+            "**2015 – June 2019**",
+            "**B.S. in Mathematics**<br>*Ho Chi Minh City University of Education*",
+            "**Supervisor:** Prof. My Vinh Quang<br>**GPA:** 3.34/4.0 • *Spectrum of homomorphism*"
+          ]
+        ]
+      },
+      "TABLE_2": {
+        "caption": "",
+        "hasHeader": true,
+        "rows": [
+          [
+            "Time",
+            "Role & Institution",
+            "Location & Details"
+          ],
+          [
+            "**2023 – Present**",
+            "**Sessional Instructor**<br>*VNUHCM – University of Science*",
+            "**Location:** Ho Chi Minh City, Vietnam"
+          ],
+          [
+            "**2020 – 2021**",
+            "**Data Analyst**<br>*Vietquant Investment Company*",
+            "**Location:** Vietnam"
+          ]
+        ]
+      }
+    }
   },
   {
     "id": "seminars-translation",
