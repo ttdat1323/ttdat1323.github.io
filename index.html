@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dat T. Tran | PhD Student in Mathematics at UNSW Sydney</title>
-    
-    <!-- LOGO TRÊN TAB TRÌNH DUYỆT (FAVICON) -->
+
+    <!-- FAVICON -->
     <link rel="icon" type="image/jpeg" href="avatar.jpg">
 
     <!-- Tailwind CSS -->
@@ -31,17 +31,32 @@
             }
         }
     </script>
-    <!-- Google Fonts (Hydejack Typography) -->
+
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Roboto+Slab:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- MathJax để gõ công thức Toán LaTeX -->
+    <!-- MathJax 3 cho công thức Toán LaTeX -->
     <script>
         window.MathJax = {
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                tags: 'ams',
+                macros: {
+                    Z: '\\mathbb{Z}',
+                    Q: '\\mathbb{Q}',
+                    R: '\\mathbb{R}',
+                    C: '\\mathbb{C}',
+                    N: '\\mathbb{N}',
+                    F: '\\mathbb{F}',
+                    lcm: '\\operatorname{lcm}'
+                }
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
             }
         };
     </script>
@@ -50,11 +65,11 @@
 <body class="bg-white dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
 
     <div class="flex flex-col md:flex-row min-h-screen">
-        
+
         <!-- LEFT SIDEBAR (Hydejack Style) -->
         <aside class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-2xl z-20"
                style="background-image: linear-gradient(rgba(25, 55, 71, 0.90), rgba(25, 55, 71, 0.96)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
-            
+
             <!-- Dark/Light Mode Toggle -->
             <div class="flex justify-end">
                 <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
@@ -64,12 +79,12 @@
 
             <!-- Profile Info & Navigation -->
             <div class="my-auto py-4 text-center md:text-left">
-                
-                <!-- ẢNH ĐẠI DIỆN CÁ NHÂN -->
+
+                <!-- Avatar -->
                 <a href="#about" class="nav-link inline-block mb-4">
-                    <img src="avatar.jpg" 
+                    <img src="avatar.jpg"
                          onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=4fb1ba&color=fff&bold=true';"
-                         alt="Dat T. Tran" 
+                         alt="Dat T. Tran"
                          class="w-28 h-28 rounded-full object-cover object-center border-2 border-hyde-accent shadow-lg mx-auto md:mx-0">
                 </a>
 
@@ -82,27 +97,23 @@
                     <span class="text-hyde-accent font-semibold">UNSW Sydney</span>
                 </p>
 
-                <!-- Vertical Menu -->
+                <!-- Vertical Menu (Chỉ 4 tab theo yêu cầu) -->
                 <nav class="space-y-2.5 font-slab text-sm">
-                    <a href="#about" class="nav-link block py-1.5 border-b border-hyde-accent text-hyde-accent font-bold transition">
-                        About &amp; Research Interests
+                    <a href="#about" class="nav-link block py-1.5 border-b border-hyde-accent text-hyde-accent font-bold transition flex items-center justify-between">
+                        <span>About &amp; Research Interests</span>
+                        <i class="fas fa-user text-xs opacity-60"></i>
                     </a>
                     <a href="#publications" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
                         <span>Publications &amp; Projects</span>
                         <i class="fas fa-book-open text-xs opacity-60"></i>
                     </a>
+                    <a href="#problems" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
+                        <span>Problems</span>
+                        <i class="fas fa-square-root-alt text-xs opacity-60"></i>
+                    </a>
                     <a href="#blog" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition flex items-center justify-between">
                         <span>My Blog</span>
                         <i class="fas fa-pen-nib text-xs opacity-60"></i>
-                    </a>
-                    <a href="#education" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition">
-                        Education &amp; Employment
-                    </a>
-                    <a href="#seminars" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition">
-                        Seminars &amp; Awards
-                    </a>
-                    <a href="#skills" class="nav-link block py-1.5 border-b border-white/10 hover:border-hyde-accent hover:text-hyde-accent transition">
-                        Skills &amp; References
                     </a>
                 </nav>
             </div>
@@ -123,12 +134,12 @@
 
         <!-- RIGHT MAIN CONTENT -->
         <main class="flex-1 md:ml-80 lg:ml-96 px-6 py-12 md:px-16 md:py-16 max-w-5xl">
-            
+
             <!-- ========================================== -->
-            <!-- TRANG 1: CÁC MỤC CHUNG (MAIN VIEW)         -->
+            <!-- TAB 1: ABOUT & RESEARCH INTERESTS          -->
             <!-- ========================================== -->
             <div id="main-view">
-                
+
                 <!-- 1. ABOUT SECTION -->
                 <section id="about" class="mb-20">
                     <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-2">About Me</p>
@@ -170,7 +181,7 @@
                     </div>
                 </section>
 
-                <!-- 3. EDUCATION & EMPLOYMENT -->
+                <!-- 2. EDUCATION & EMPLOYMENT -->
                 <section id="education" class="mb-20">
                     <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-2">Academic Background</p>
                     <h2 class="font-slab text-3xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
@@ -242,43 +253,41 @@
                     </div>
                 </section>
 
-                <!-- 4. SEMINARS, WORKSHOPS & AWARDS -->
-                <section id="seminars" class="mb-20">
-                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-2">Academic Activities &amp; Honors</p>
+                <!-- 3. SEMINARS, WORKSHOPS & TRANSLATION -->
+                <section id="seminars" class="mb-12">
+                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-2">Academic Activities</p>
                     <h2 class="font-slab text-3xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
-                        Seminars, Workshops &amp; Awards
+                        Seminars &amp; Research Schools
                     </h2>
 
-                    <div class="grid md:grid-cols-2 gap-10">
-                        <!-- Seminars & Workshops -->
-                        <div>
-                            <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
-                                <i class="fas fa-chalkboard-teacher mr-3"></i>Seminars &amp; Research Schools
-                            </h3>
-                            <ul class="space-y-3.5 text-sm text-slate-700 dark:text-slate-300">
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">06/2024:</span> CIMPA School on Applied Number Theory, Ho Chi Minh City University of Education.
-                                </li>
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">06/2023:</span> SEAMS School on Number Theory and Applications, Industrial University of Ho Chi Minh City.
-                                </li>
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">2023:</span> Seminar on Elliptic Curves.
-                                </li>
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">02/2020:</span> CIMPA Research School on Group Actions in Arithmetic and Geometry, Gadjah Mada University, Yogyakarta, Indonesia.
-                                </li>
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">08/2017:</span> International School and Workshop on Commutative Algebra, Ton Duc Thang University, Ho Chi Minh City.
-                                </li>
-                                <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                                    <span class="font-bold text-hyde-accent">2017–2018:</span> Seminar on the Number Field Sieve algorithm to solve the discrete logarithm.
-                                </li>
-                            </ul>
-                        </div>
+                    <div class="mb-12">
+                        <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
+                            <i class="fas fa-chalkboard-teacher mr-3"></i>Selected Seminars &amp; Schools
+                        </h3>
+                        <ul class="grid md:grid-cols-2 gap-3.5 text-sm text-slate-700 dark:text-slate-300">
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">06/2024:</span> CIMPA School on Applied Number Theory, Ho Chi Minh City University of Education.
+                            </li>
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">06/2023:</span> SEAMS School on Number Theory and Applications, Industrial University of Ho Chi Minh City.
+                            </li>
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">2023:</span> Seminar on Elliptic Curves.
+                            </li>
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">02/2020:</span> CIMPA Research School on Group Actions in Arithmetic and Geometry, Gadjah Mada University, Yogyakarta, Indonesia.
+                            </li>
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">08/2017:</span> International School and Workshop on Commutative Algebra, Ton Duc Thang University, Ho Chi Minh City.
+                            </li>
+                            <li class="p-3.5 rounded-lg bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                <span class="font-bold text-hyde-accent">2017–2018:</span> Seminar on the Number Field Sieve algorithm to solve the discrete logarithm.
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- BOOK TRANSLATION PROJECT (2019) - ATIYAH MACDONALD -->
-                    <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700">
+                    <div class="pt-8 border-t border-slate-200 dark:border-slate-700">
                         <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
                             <i class="fas fa-book-reader mr-3"></i>Book Translation / Dự Án Dịch Thuật
                         </h3>
@@ -296,19 +305,16 @@
                                 </span>
                             </div>
 
-                            <!-- English Description -->
                             <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
                                 <strong class="text-hyde-accent">[EN]</strong> In 2019, I translated the classic textbook <em>Introduction to Commutative Algebra</em> by M. F. Atiyah and I. G. Macdonald into Vietnamese. This is a book I deeply admire, and I hope this translation contributes a useful reference to the mathematical literature for students and learners in Vietnam.
                             </p>
 
-                            <!-- Vietnamese Description -->
                             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5 border-l-2 border-hyde-accent/50 pl-3 italic">
                                 <strong class="text-hyde-accent not-italic">[VI]</strong> Năm 2019, tôi thực hiện bản dịch tiếng Việt cho cuốn sách kinh điển <em>Introduction to Commutative Algebra</em> (Nhập môn Đại số Giao hoán) của hai tác giả M. F. Atiyah và I. G. Macdonald. Đây là cuốn sách tôi vô cùng yêu thích và hy vọng bản dịch này có thể đóng góp một phần nhỏ vào kho tàng tài liệu tham khảo Toán học tại Việt Nam.
                             </p>
 
-                            <!-- PDF Download Button -->
                             <div class="flex flex-wrap items-center gap-3">
-                                <a href="Atiyah-Macdonald-VN.pdf" target="_blank" 
+                                <a href="Atiyah-Macdonald-VN.pdf" target="_blank"
                                    class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
                                     <i class="fas fa-file-pdf mr-2 text-sm"></i> View / Download PDF (Bản dịch Tiếng Việt)
                                 </a>
@@ -317,74 +323,11 @@
                     </div>
                 </section>
 
-                <!-- 5. SKILLS, LANGUAGES & REFERENCES -->
-                <section id="skills" class="mb-12">
-                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-2">Technical &amp; Academic</p>
-                    <h2 class="font-slab text-3xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
-                        Skills &amp; References
-                    </h2>
-
-                    <!-- Technical & Language Skills -->
-                    <div class="grid md:grid-cols-3 gap-6 mb-12">
-                        <div class="p-5 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">
-                            <h3 class="font-slab font-bold text-base mb-3 text-hyde-accent"><i class="fas fa-square-root-alt mr-2"></i>Mathematical Software</h3>
-                            <div class="flex flex-wrap gap-1.5 text-xs font-medium">
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">SageMath</span>
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">PARI/GP</span>
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">Maple</span>
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">MATLAB</span>
-                            </div>
-                        </div>
-
-                        <div class="p-5 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">
-                            <h3 class="font-slab font-bold text-base mb-3 text-hyde-accent"><i class="fas fa-code mr-2"></i>Programming &amp; Typesetting</h3>
-                            <div class="flex flex-wrap gap-1.5 text-xs font-medium">
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">Python</span>
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">C++</span>
-                                <span class="px-2.5 py-1 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">LaTeX</span>
-                            </div>
-                        </div>
-
-                        <div class="p-5 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">
-                            <h3 class="font-slab font-bold text-base mb-3 text-hyde-accent"><i class="fas fa-language mr-2"></i>Languages</h3>
-                            <p class="text-xs text-slate-700 dark:text-slate-300 mb-1"><strong>Vietnamese:</strong> Native</p>
-                            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>English:</strong> IELTS 7.0 (R: 7.5, W: 7.0, L: 6.5, S: 6.0)</p>
-                        </div>
-                    </div>
-
-                    <!-- Academic References -->
-                    <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
-                        <i class="fas fa-address-book mr-3"></i>Academic References
-                    </h3>
-                    <div class="grid sm:grid-cols-2 gap-4 text-sm">
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                            <h4 class="font-bold text-slate-900 dark:text-white">Dr. Ha Tran</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">University of Alberta, Augustana Campus</p>
-                            <a href="mailto:htran2@ualberta.ca" class="text-xs text-hyde-accent hover:underline">htran2@ualberta.ca</a>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                            <h4 class="font-bold text-slate-900 dark:text-white">Dr. Dung H. Duong</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">University of Wollongong, Australia</p>
-                            <a href="mailto:hduong@uow.edu.au" class="text-xs text-hyde-accent hover:underline">hduong@uow.edu.au</a>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                            <h4 class="font-bold text-slate-900 dark:text-white">Dr. Thuy Pham</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Ho Chi Minh City University of Education (HCMUE)</p>
-                            <a href="mailto:thuyptth@hcmue.edu.vn" class="text-xs text-hyde-accent hover:underline">thuyptth@hcmue.edu.vn</a>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
-                            <h4 class="font-bold text-slate-900 dark:text-white">Dr. Le Van Luyen</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">VNUHCM – University of Science (HCMUS)</p>
-                            <a href="mailto:lvluyen@hcmus.edu.vn" class="text-xs text-hyde-accent hover:underline">lvluyen@hcmus.edu.vn</a>
-                        </div>
-                    </div>
-                </section>
-
             </div> <!-- Kết thúc #main-view -->
 
 
             <!-- ========================================== -->
-            <!-- TRANG 2: PUBLICATIONS & PROJECTS RIÊNG     -->
+            <!-- TAB 2: PUBLICATIONS & PROJECTS             -->
             <!-- ========================================== -->
             <div id="publications-view" class="hidden">
                 <section id="publications" class="mb-20">
@@ -395,11 +338,11 @@
                         </a>
                     </div>
                     <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-slate-200 dark:border-slate-700">
-                        Publications &amp; Research Projects
+                        Publications &amp; Projects
                     </h2>
 
                     <div class="space-y-10">
-                        <!-- Peer-Reviewed Publications -->
+                        <!-- Journal Publications -->
                         <div>
                             <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
                                 <i class="fas fa-book-open mr-3"></i>Journal Publications
@@ -422,12 +365,30 @@
                             </ol>
                         </div>
 
-                        <!-- Preprints / In Preparation -->
+                        <!-- Preprints & In Preparation -->
                         <div>
                             <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center">
                                 <i class="fas fa-file-alt mr-3"></i>Preprints &amp; In Preparation
                             </h3>
                             <ul class="space-y-4 text-slate-700 dark:text-slate-300">
+                                <!-- NEW ARXIV PAPER 2610.00893 -->
+                                <li class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
+                                    <span class="font-bold text-slate-900 dark:text-white">Powers in orbits and semigroups generated by polynomials</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                                        With <strong>Alina Ostafe</strong> (Preprint, October 2026).
+                                    </p>
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <a href="https://arxiv.org/pdf/2610.00893" target="_blank"
+                                           class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition">
+                                            <i class="fas fa-file-pdf mr-1.5"></i> PDF
+                                        </a>
+                                        <a href="https://arxiv.org/abs/2610.00893" target="_blank"
+                                           class="inline-flex items-center px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition">
+                                            <i class="fas fa-external-link-alt mr-1.5"></i> arXiv:2610.00893
+                                        </a>
+                                    </div>
+                                </li>
+
                                 <li class="p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700">
                                     <span class="font-bold text-slate-900 dark:text-white">Well-Rounded Twists of the Ring of Integers in Cyclic Cubic Fields</span>
                                     <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -472,12 +433,178 @@
 
 
             <!-- ========================================== -->
-            <!-- TRANG 3: MY BLOG RIÊNG                     -->
+            <!-- TAB 3: PROBLEMS + CÔNG CỤ SOẠN LATEX       -->
+            <!-- ========================================== -->
+            <div id="problems-view" class="hidden">
+                <section id="problems" class="mb-20">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Mathematics Archive</p>
+                        <a href="#about" class="nav-link text-xs font-semibold text-slate-500 hover:text-hyde-accent transition flex items-center">
+                            <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                        <div>
+                            <h2 class="font-slab text-3xl md:text-4xl font-bold">Problems</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                Selected problems, proofs, and notes typeset in LaTeX (MathJax).
+                            </p>
+                        </div>
+                        <button onclick="toggleProblemComposer()" id="composer-toggle-btn"
+                                class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                            <i class="fas fa-plus-circle mr-2"></i> Add Problem (LaTeX Tool)
+                        </button>
+                    </div>
+
+                    <!-- CÔNG CỤ SOẠN BÀI TOÁN LATEX (LIVE PREVIEW + EXPORT) -->
+                    <div id="problem-composer" class="hidden mb-10 p-6 rounded-2xl bg-slate-50 dark:bg-hyde-darkcard border-2 border-hyde-accent/50 shadow-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                            <div>
+                                <h3 class="font-slab text-lg font-bold text-hyde-accent flex items-center">
+                                    <i class="fas fa-code mr-2"></i> LaTeX Problem Composer
+                                </h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    Soạn bài bằng LaTeX với Live Preview, sau đó bấm <strong>Download problems-data.js</strong> và upload đè lên GitHub repo để lưu vĩnh viễn.
+                                </p>
+                            </div>
+                            <button onclick="toggleProblemComposer()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                                <i class="fas fa-times text-base"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid lg:grid-cols-2 gap-6">
+                            <!-- CỘT TRÁI: FORM NHẬP LATEX -->
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Problem Title *</label>
+                                    <input id="prob-title" type="text" placeholder="e.g., IMO 2026 – Problem 1"
+                                           oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date</label>
+                                        <input id="prob-date" type="date" oninput="scheduleLivePreview()"
+                                               class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Source (optional)</label>
+                                        <input id="prob-source" type="text" placeholder="e.g., IMO 2026 / Putnam"
+                                               oninput="scheduleLivePreview()"
+                                               class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tags (phân tách bằng dấu phẩy)</label>
+                                    <input id="prob-tags" type="text" placeholder="Number Theory, Algebra, Olympiad"
+                                           oninput="scheduleLivePreview()"
+                                           class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent">
+                                </div>
+
+                                <!-- Thanh chèn nhanh ký hiệu LaTeX -->
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Quick Insert LaTeX (chèn vào ô đang gõ)</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="insertLatex('$', '$')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$...$</button>
+                                        <button type="button" onclick="insertLatex('$$\n', '\n$$')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">$$...$$</button>
+                                        <button type="button" onclick="insertLatex('\\frac{', '}{}')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\frac</button>
+                                        <button type="button" onclick="insertLatex('\\mathbb{', '}')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\mathbb</button>
+                                        <button type="button" onclick="insertLatex('\\sum_{', '}^{}')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\sum</button>
+                                        <button type="button" onclick="insertLatex('\\gcd(', ', )')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\gcd</button>
+                                        <button type="button" onclick="insertLatex('\\pmod{', '}')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">\pmod</button>
+                                        <button type="button" onclick="insertLatex('\\begin{align*}\n', '\n\\end{align*}')" class="px-2 py-1 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded hover:border-hyde-accent">align*</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Problem Statement (LaTeX) *</label>
+                                    <textarea id="prob-statement" rows="4"
+                                              placeholder="Let $p$ be a prime number and $f(x) \in \Z[x]$..."
+                                              onfocus="lastFocusedTextarea = this"
+                                              oninput="scheduleLivePreview()"
+                                              class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hint (LaTeX, optional)</label>
+                                    <textarea id="prob-hint" rows="2"
+                                              placeholder="Consider the $p$-adic valuation $v_p(\cdot)$..."
+                                              onfocus="lastFocusedTextarea = this"
+                                              oninput="scheduleLivePreview()"
+                                              class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Solution / Proof (LaTeX)</label>
+                                    <textarea id="prob-solution" rows="6"
+                                              placeholder="We prove by induction on $n$..."
+                                              onfocus="lastFocusedTextarea = this"
+                                              oninput="scheduleLivePreview()"
+                                              class="w-full px-3 py-2 text-sm font-mono rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-hyde-accent"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- CỘT PHẢI: LIVE MATHJAX PREVIEW -->
+                            <div class="flex flex-col">
+                                <span class="block text-xs font-bold uppercase text-slate-500 mb-2">
+                                    <i class="fas fa-eye text-hyde-accent mr-1"></i> Live MathJax Preview
+                                </span>
+                                <div id="prob-live-preview"
+                                     class="flex-1 p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-y-auto max-h-[540px] text-sm leading-relaxed space-y-3">
+                                    <p class="text-slate-400 italic">Nhập tiêu đề và đề bài bằng LaTeX ở bên trái để xem kết quả hiển thị ngay tại đây...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CÁC NÚT XUẤT CODE / LƯU FILE -->
+                        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="saveDraftProblem()"
+                                    class="inline-flex items-center px-4 py-2 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                                <i class="fas fa-check mr-1.5"></i> Add to Page (Local Preview)
+                            </button>
+                            <button type="button" onclick="downloadProblemsDataFile()"
+                                    class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
+                                <i class="fas fa-download mr-1.5"></i> Download problems-data.js (For GitHub)
+                            </button>
+                            <button type="button" onclick="copyCurrentProblemCode()"
+                                    class="inline-flex items-center px-3.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-lg transition">
+                                <i class="fas fa-copy mr-1.5"></i> Copy JS Object
+                            </button>
+                            <button type="button" onclick="clearProblemForm()"
+                                    class="inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-500 hover:text-red-500 transition ml-auto">
+                                <i class="fas fa-eraser mr-1"></i> Clear
+                            </button>
+                        </div>
+                        <p id="composer-status" class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hidden"></p>
+                    </div>
+
+                    <!-- THANH TÌM KIẾM & LỌC TAG -->
+                    <div class="mb-8 space-y-3">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="problem-search" type="text" placeholder="Search problems by title, keyword, source, or LaTeX..."
+                                   oninput="renderProblemsList()"
+                                   class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                        </div>
+                        <div id="problem-tag-filters" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- DANH SÁCH BÀI TOÁN -->
+                    <div id="problems-list" class="space-y-6"></div>
+                </section>
+            </div> <!-- Kết thúc #problems-view -->
+
+
+            <!-- ========================================== -->
+            <!-- TAB 4: MY BLOG                             -->
             <!-- ========================================== -->
             <div id="blog-view" class="hidden pt-4">
                 <section id="blog" class="mb-20">
-                    
-                    <!-- 3A. DANH SÁCH BÀI VIẾT CHIA THEO NĂM -->
+
+                    <!-- 4A. DANH SÁCH BÀI VIẾT -->
                     <div id="blog-list">
                         <div class="flex items-center justify-between mb-2">
                             <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Personal Space</p>
@@ -489,15 +616,70 @@
                             My Blog
                         </h2>
 
-                        <!-- CHIA THEO NĂM: 2026 -->
+                        <!-- NĂM 2026 -->
                         <div class="mb-12">
                             <div class="flex items-center mb-6">
                                 <h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">2026</h3>
                                 <div class="h-px bg-slate-200 dark:bg-slate-700 flex-1"></div>
                             </div>
-                            
+
                             <div class="space-y-6">
-                                <!-- BÀI VIẾT IMO 2026 & SIMON MARAIS (Bấm vào để mở trang PDF + Table of Contents) -->
+
+                                <!-- BÀI 1: GIVE A TALK FOR UNSW NUMBER THEORY SEMINAR -->
+                                <article onclick="openPost('post-seminar')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                                        <span><i class="far fa-calendar-alt mr-1"></i> December 2026</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">Seminar Talk</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">UNSW Sydney</span>
+                                    </div>
+                                    <h4 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">
+                                        Give a Talk for UNSW Number Theory Seminar
+                                    </h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                                        I presented our recent joint results with Professor Alina Ostafe on powers in orbits and semigroups generated by polynomials. View the full embedded PDF slides inside.
+                                    </p>
+                                    <span class="text-xs font-bold text-hyde-accent flex items-center">
+                                        Read Post &amp; View Embedded PDF <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i>
+                                    </span>
+                                </article>
+
+                                <!-- BÀI 2: NUMBER THEORY DOWN UNDER 14 -->
+                                <article onclick="openPost('post-ntdu14')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                                        <span><i class="far fa-calendar-alt mr-1"></i> August 31 – September 4, 2026</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">Conference</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">NTDU 14</span>
+                                    </div>
+                                    <h4 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">
+                                        Number Theory Down Under 14 (NTDU 14)
+                                    </h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                                        Reflections and photos from attending Number Theory Down Under 14 at UNSW Canberra City Campus, connecting with Australian and international number theorists.
+                                    </p>
+                                    <span class="text-xs font-bold text-hyde-accent flex items-center">
+                                        Read Post &amp; View Photos <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i>
+                                    </span>
+                                </article>
+
+                                <!-- BÀI 3: UNSW POSTGRADUATE CONFERENCE -->
+                                <article onclick="openPost('post-pgconf')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                                        <span><i class="far fa-calendar-alt mr-1"></i> August 10, 2026</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">Conference</span>
+                                        <span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">UNSW Sydney</span>
+                                    </div>
+                                    <h4 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">
+                                        UNSW Postgraduate Conference 2026
+                                    </h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                                        Highlights and photos from the 13th Annual UNSW Mathematics and Statistics Postgraduate Conference at UNSW Sydney.
+                                    </p>
+                                    <span class="text-xs font-bold text-hyde-accent flex items-center">
+                                        Read Post &amp; View Photos <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i>
+                                    </span>
+                                </article>
+
+                                <!-- BÀI 4: SELECTED SOLUTIONS IMO 2026 & SIMON MARAIS -->
                                 <article onclick="openPost('post-contest')" class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group">
                                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
                                         <span><i class="far fa-calendar-alt mr-1"></i> October 20, 2026</span>
@@ -515,23 +697,150 @@
                                     </span>
                                 </article>
 
-                                <!-- BÀI VIẾT PLACEHOLDER CŨ -->
-                                <article class="p-5 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer">
-                                    <span class="text-xs font-semibold text-slate-500 mb-1 block">October 19, 2026</span>
-                                    <h4 class="font-slab text-lg font-bold text-slate-900 dark:text-white mb-2">First steps in Sydney</h4>
-                                    <p class="text-sm text-slate-600 dark:text-slate-400">
-                                        Content of the blog post will be updated here. It is a great place to share research journey, coding snippets, or daily life in Australia...
-                                    </p>
-                                </article>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3B. CHI TIẾT BÀI VIẾT: HIỂN THỊ TẤT CẢ TRANG PDF + TABLE OF CONTENTS RIÊNG -->
+                    <!-- 4B. CHI TIẾT TỪNG BÀI VIẾT BLOG -->
                     <div id="blog-articles">
+
+                        <!-- CHI TIẾT BÀI 1: UNSW NUMBER THEORY SEMINAR (EMBEDDED PDF) -->
+                        <article id="post-seminar" class="blog-post hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                                <button onclick="closePost()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
+                                </button>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="https://drive.google.com/file/d/1xuXvwlN-dRgSApmywLqijHVWe0LYJN5U/view?usp=sharing" target="_blank"
+                                       class="inline-flex items-center px-3.5 py-1.5 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-lg shadow transition">
+                                        <i class="fas fa-external-link-alt mr-1.5"></i> Open PDF on Google Drive
+                                    </a>
+                                    <a href="https://arxiv.org/pdf/2610.00893" target="_blank"
+                                       class="inline-flex items-center px-3.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg transition">
+                                        <i class="fas fa-file-pdf mr-1.5"></i> arXiv:2610.00893
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                                Give a Talk for UNSW Number Theory Seminar
+                            </h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                                <i class="far fa-calendar-alt mr-1"></i> December 2026 &bull; School of Mathematics and Statistics, UNSW Sydney
+                            </p>
+
+                            <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base mb-8">
+                                <p>
+                                    I had the opportunity to give a talk at the <strong>UNSW Number Theory Seminar</strong>, where I presented our recent joint results with <a href="https://web.maths.unsw.edu.au/~alinaostafe/" target="_blank" class="text-hyde-accent font-semibold underline decoration-hyde-accent/40 hover:decoration-hyde-accent">Professor Alina Ostafe</a> from our paper <em>"Powers in orbits and semigroups generated by polynomials"</em> (<a href="https://arxiv.org/pdf/2610.00893" target="_blank" class="text-hyde-accent font-semibold hover:underline">arXiv:2610.00893</a>).
+                                </p>
+                                <p>
+                                    You can view the detailed slides / PDF directly in the embedded viewer below:
+                                </p>
+                            </div>
+
+                            <!-- BẢN NHÚNG GOOGLE DRIVE PDF -->
+                            <div class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900">
+                                <iframe src="https://drive.google.com/file/d/1xuXvwlN-dRgSApmywLqijHVWe0LYJN5U/preview"
+                                        class="w-full h-[620px] md:h-[780px]"
+                                        allow="autoplay"
+                                        loading="lazy"
+                                        title="UNSW Number Theory Seminar Slides">
+                                </iframe>
+                            </div>
+                        </article>
+
+                        <!-- CHI TIẾT BÀI 2: NUMBER THEORY DOWN UNDER 14 -->
+                        <article id="post-ntdu14" class="blog-post hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                                <button onclick="closePost()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
+                                </button>
+                            </div>
+
+                            <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                                Number Theory Down Under 14 (NTDU 14)
+                            </h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                                <i class="far fa-calendar-alt mr-1"></i> August 31 – September 4, 2026 &bull; UNSW Canberra City Campus, Australia
+                            </p>
+
+                            <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base mb-8">
+                                <p>
+                                    From <strong>31st August to 4th September, 2026</strong>, I had the pleasure of participating in <strong>Number Theory Down Under 14 (NTDU 14)</strong>, hosted at the <strong>UNSW Canberra City Campus</strong>.
+                                </p>
+                                <p>
+                                    The conference brought together researchers and postgraduate students from across Australia and around the world working in analytic and algebraic number theory, arithmetic geometry, and related fields. Over the five days, I attended many inspiring plenary lectures and contributed talks, exchanged ideas with fellow number theorists, and thoroughly enjoyed the warm, collaborative atmosphere of the Australian number theory community.
+                                </p>
+                            </div>
+
+                            <!-- 2 HÌNH ẢNH NTDU_14_1 & NTDU_14_2 -->
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <figure class="rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-md">
+                                    <img src="NTDU_14_1.jpg" alt="Number Theory Down Under 14 - Photo 1"
+                                         onclick="openLightbox(this.src, 'Number Theory Down Under 14 (NTDU 14)')"
+                                         class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
+                                    <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">
+                                        Number Theory Down Under 14 – Photo 1
+                                    </figcaption>
+                                </figure>
+                                <figure class="rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-md">
+                                    <img src="NTDU_14_2.jpg" alt="Number Theory Down Under 14 - Photo 2"
+                                         onclick="openLightbox(this.src, 'Number Theory Down Under 14 (NTDU 14)')"
+                                         class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
+                                    <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">
+                                        Number Theory Down Under 14 – Photo 2
+                                    </figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- CHI TIẾT BÀI 3: UNSW POSTGRADUATE CONFERENCE -->
+                        <article id="post-pgconf" class="blog-post hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                                <button onclick="closePost()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
+                                </button>
+                            </div>
+
+                            <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                                UNSW Postgraduate Conference 2026
+                            </h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-200 dark:border-slate-700">
+                                <i class="far fa-calendar-alt mr-1"></i> August 10, 2026 &bull; School of Mathematics and Statistics, UNSW Sydney
+                            </p>
+
+                            <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base mb-8">
+                                <p>
+                                    On <strong>10th August, 2026</strong>, I attended the <strong>13th Annual UNSW Mathematics and Statistics Postgraduate Conference</strong> at UNSW Sydney.
+                                </p>
+                                <p>
+                                    It was a rewarding one-day event showcasing the diverse research of PhD and Research Masters students across pure mathematics, applied mathematics, and statistics. It was also a wonderful occasion to connect with peers and faculty members throughout the School.
+                                </p>
+                            </div>
+
+                            <!-- 2 HÌNH ẢNH UNSW_pgconf_1.jpg & UNSW_pgconf_2.jpg -->
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <figure class="rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-md">
+                                    <img src="UNSW_pgconf_1.jpg" alt="UNSW Postgraduate Conference 2026 - Photo 1"
+                                         onclick="openLightbox(this.src, 'UNSW Postgraduate Conference 2026')"
+                                         class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
+                                    <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">
+                                        UNSW Postgraduate Conference 2026 – Photo 1
+                                    </figcaption>
+                                </figure>
+                                <figure class="rounded-xl overflow-hidden bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-md">
+                                    <img src="UNSW_pgconf_2.jpg" alt="UNSW Postgraduate Conference 2026 - Photo 2"
+                                         onclick="openLightbox(this.src, 'UNSW Postgraduate Conference 2026')"
+                                         class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
+                                    <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">
+                                        UNSW Postgraduate Conference 2026 – Photo 2
+                                    </figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- CHI TIẾT BÀI 4: SELECTED SOLUTIONS IMO 2026 & SIMON MARAIS -->
                         <article id="post-contest" class="blog-post hidden">
-                            
-                            <!-- Thanh điều hướng phía trên -->
                             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                                 <button onclick="closePost()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
                                     <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
@@ -548,16 +857,12 @@
                                 <i class="far fa-calendar-alt mr-1"></i> October 20, 2026 &bull; Full Document View (<span id="pdf-page-count">...</span> pages)
                             </p>
 
-                            <!-- BỐ CỤC CHIA 2 CỘT: TABLE OF CONTENTS (TRÁI) + TẤT CẢ TRANG PDF (PHẢI) -->
                             <div class="flex flex-col lg:flex-row gap-8 items-start">
-                                
-                                <!-- TABLE OF CONTENTS (CHỈ XUẤT HIỆN Ở TRANG NÀY) -->
                                 <aside class="w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-slate-50 dark:bg-hyde-darkcard border border-slate-200 dark:border-slate-700 shadow-sm">
                                     <h3 class="font-slab text-sm font-bold uppercase tracking-wider text-hyde-accent mb-3 flex items-center">
                                         <i class="fas fa-list-ul mr-2"></i> Table of Contents
                                     </h3>
 
-                                    <!-- Mục lục theo phần -->
                                     <div class="mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
                                         <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">Sections</p>
                                         <ul class="space-y-2 text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -568,55 +873,76 @@
                                                 </button>
                                             </li>
                                             <li>
-                                                <button onclick="scrollToPdfPage(2)" class="text-left hover:text-hyde-accent transition flex items-center justify-between w-full">
-                                                    <span>2. Simon Marais Problems</span>
-                                                    <span class="text-[10px] px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded">p. 2</span>
+                                                <button onclick="scrollToPdfPage(5)" class="text-left hover:text-hyde-accent transition flex items-center justify-between w-full">
+                                                    <span>2. Simon Marais 2025</span>
+                                                    <span class="text-[10px] px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded">p. 5</span>
                                                 </button>
                                             </li>
                                         </ul>
                                     </div>
 
-                                    <!-- Mục lục tự động nhảy đến từng trang của file PDF -->
                                     <div>
                                         <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">All Pages</p>
-                                        <div id="pdf-toc-list" class="grid grid-cols-4 gap-1.5 max-h-60 overflow-y-auto pr-1">
-                                            <!-- Các nút P.1, P.2, P.3... sẽ tự động được tạo ở đây -->
-                                        </div>
+                                        <div id="pdf-toc-list" class="grid grid-cols-4 gap-1.5 max-h-60 overflow-y-auto pr-1"></div>
                                     </div>
                                 </aside>
 
-                                <!-- NƠI HIỂN THỊ TẤT CẢ CÁC TRANG CỦA FILE contest-solution.pdf -->
                                 <div class="flex-1 w-full">
                                     <div id="pdf-loading" class="p-8 text-center text-sm text-slate-500 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">
                                         <i class="fas fa-spinner fa-spin text-hyde-accent text-xl mb-2 block"></i>
                                         Loading all pages from <strong>contest-solution.pdf</strong>...
                                     </div>
-                                    
-                                    <!-- Từng trang PDF sẽ tự động nối tiếp nhau bên trong thẻ này -->
                                     <div id="pdf-pages-container" class="space-y-6"></div>
                                 </div>
-
                             </div>
                         </article>
-                    </div>
 
+                    </div>
                 </section>
             </div> <!-- Kết thúc #blog-view -->
 
         </main>
     </div>
 
-    <!-- THƯ VIỆN PDF.JS VÀ JAVASCRIPT ĐIỀU HƯỚNG TOÀN TRANG -->
+    <!-- IMAGE LIGHTBOX MODAL -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-zoom-out">
+        <div class="relative max-w-4xl w-full text-center" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white hover:text-hyde-accent text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="" class="max-h-[82vh] mx-auto rounded-xl shadow-2xl">
+            <p id="lightbox-caption" class="text-slate-300 text-sm mt-3"></p>
+        </div>
+    </div>
+
+    <!-- DỮ LIỆU BÀI TOÁN TÁCH RIÊNG -->
+    <script src="problems-data.js"></script>
+
+    <!-- PDF.JS & TOÀN BỘ LOGIC ĐIỀU HƯỚNG + PROBLEMS TOOL -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         let pdfRendered = false;
 
-        // Mở bài viết trong Blog và tự động vẽ tất cả các trang PDF
+        /* =========================================================
+           1. LIGHTBOX PHÓNG TO ẢNH BLOG
+           ========================================================= */
+        function openLightbox(src, caption) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption || '';
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           2. BLOG & PDF.JS
+           ========================================================= */
         function openPost(postId) {
             document.getElementById("blog-list").classList.add("hidden");
             document.querySelectorAll(".blog-post").forEach(post => post.classList.add("hidden"));
-            
+
             const targetPost = document.getElementById(postId);
             if (targetPost) {
                 targetPost.classList.remove("hidden");
@@ -628,14 +954,12 @@
             }
         }
 
-        // Quay lại danh sách bài viết My Blog
         function closePost() {
             document.querySelectorAll(".blog-post").forEach(post => post.classList.add("hidden"));
             document.getElementById("blog-list").classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        // Cuộn mượt tới đúng trang PDF khi bấm vào Table of Contents
         function scrollToPdfPage(pageNumber) {
             const pageEl = document.getElementById('pdf-page-' + pageNumber);
             if (pageEl) {
@@ -643,7 +967,6 @@
             }
         }
 
-        // Đọc file contest-solution.pdf và hiển thị toàn bộ các trang lên màn hình
         async function renderAllPdfPages(url) {
             const container = document.getElementById('pdf-pages-container');
             const tocList = document.getElementById('pdf-toc-list');
@@ -657,14 +980,12 @@
                 pageCountSpan.textContent = pdf.numPages;
 
                 for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    // 1. Tạo nút chọn trang nhanh trong Table of Contents
                     const pageBtn = document.createElement('button');
                     pageBtn.textContent = 'P.' + pageNum;
                     pageBtn.className = 'px-2 py-1 text-xs font-semibold rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-hyde-accent hover:text-hyde-accent transition';
                     pageBtn.onclick = () => scrollToPdfPage(pageNum);
                     tocList.appendChild(pageBtn);
 
-                    // 2. Tạo khung chứa từng trang PDF
                     const pageWrapper = document.createElement('div');
                     pageWrapper.id = 'pdf-page-' + pageNum;
                     pageWrapper.className = 'p-2 sm:p-4 bg-white dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-md';
@@ -679,7 +1000,6 @@
                     pageWrapper.appendChild(canvas);
                     container.appendChild(pageWrapper);
 
-                    // 3. Render trang PDF với độ nét cao (Scale = 2.0)
                     const page = await pdf.getPage(pageNum);
                     const viewport = page.getViewport({ scale: 2.0 });
                     const context = canvas.getContext('2d');
@@ -689,21 +1009,380 @@
                     await page.render({ canvasContext: context, viewport: viewport }).promise;
                 }
             } catch (error) {
-                loadingBox.innerHTML = `<span class="text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-2"></i>Không tìm thấy hoặc không thể tải file <strong>contest-solution.pdf</strong>. Hãy đảm bảo bạn đã upload file <strong>contest-solution.pdf</strong> lên cùng thư mục với file index.html trên GitHub!</span>`;
+                loadingBox.innerHTML = `<span class="text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-2"></i>Không tìm thấy hoặc không thể tải file <strong>contest-solution.pdf</strong>.</span>`;
             }
         }
 
-        // Điều hướng giữa Trang chính, Publications và My Blog
+        /* =========================================================
+           3. PROBLEMS ARCHIVE & LATEX PROBLEM COMPOSER TOOL
+           ========================================================= */
+        const STORAGE_KEY = 'dat_tran_local_problems_v1';
+        let activeTagFilter = 'All';
+        let lastFocusedTextarea = null;
+        let previewDebounceTimer = null;
+
+        function getBaseProblems() {
+            return Array.isArray(window.PROBLEMS_DATA) ? window.PROBLEMS_DATA : [];
+        }
+
+        function getLocalDrafts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setLocalDrafts(drafts) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(drafts));
+        }
+
+        function getAllProblems() {
+            const drafts = getLocalDrafts().map(p => ({ ...p, _isLocalDraft: true }));
+            const base = getBaseProblems().map(p => ({ ...p, _isLocalDraft: false }));
+            return [...drafts, ...base];
+        }
+
+        // Escape HTML an toàn cho LaTeX (<, >, & không bị trình duyệt hiểu nhầm là thẻ HTML)
+        function formatMathText(text) {
+            if (!text) return '';
+            const escaped = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Tách các khối display math để giữ nguyên xuống dòng bên trong align*, $$...$$, \[...\]
+            const mathBlocks = [];
+            const protectedText = escaped.replace(
+                /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{[a-zA-Z*]+\}[\s\S]*?\\end\{[a-zA-Z*]+\})/g,
+                (match) => {
+                    const token = `@@MATHBLOCK_${mathBlocks.length}@@`;
+                    mathBlocks.push(match);
+                    return token;
+                }
+            );
+
+            // Chuyển đoạn văn và markdown nhẹ (**bold**, *italic*)
+            let html = protectedText
+                .split(/\n\s*\n/)
+                .map(para => {
+                    let p = para.trim();
+                    if (!p) return '';
+                    p = p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                    p = p.replace(/\n/g, '<br>');
+                    return `<p class="mb-3 last:mb-0">${p}</p>`;
+                })
+                .join('');
+
+            // Khôi phục khối display math
+            mathBlocks.forEach((block, i) => {
+                html = html.replace(`@@MATHBLOCK_${i}@@`, `<div class="overflow-x-auto my-2">${block}</div>`);
+            });
+
+            return html;
+        }
+
+        function typesetMath(element) {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetClear && window.MathJax.typesetClear([element]);
+                window.MathJax.typesetPromise([element]).catch(() => {});
+            }
+        }
+
+        function toggleProblemComposer() {
+            const panel = document.getElementById('problem-composer');
+            panel.classList.toggle('hidden');
+            const dateInput = document.getElementById('prob-date');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function insertLatex(before, after) {
+            const ta = lastFocusedTextarea || document.getElementById('prob-statement');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end);
+            ta.value = ta.value.substring(0, start) + before + selected + after + ta.value.substring(end);
+            ta.focus();
+            const cursorPos = start + before.length + selected.length;
+            ta.setSelectionRange(cursorPos, cursorPos);
+            scheduleLivePreview();
+        }
+
+        function readFormProblem() {
+            const title = document.getElementById('prob-title').value.trim();
+            const date = document.getElementById('prob-date').value || new Date().toISOString().split('T')[0];
+            const source = document.getElementById('prob-source').value.trim();
+            const tags = document.getElementById('prob-tags').value
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean);
+            const statement = document.getElementById('prob-statement').value.trim();
+            const hint = document.getElementById('prob-hint').value.trim();
+            const solution = document.getElementById('prob-solution').value.trim();
+
+            return {
+                id: 'prob-' + Date.now(),
+                title,
+                date,
+                source,
+                tags: tags.length ? tags : ['Mathematics'],
+                statement,
+                hint,
+                solution
+            };
+        }
+
+        function scheduleLivePreview() {
+            clearTimeout(previewDebounceTimer);
+            previewDebounceTimer = setTimeout(updateLivePreview, 250);
+        }
+
+        function updateLivePreview() {
+            const previewEl = document.getElementById('prob-live-preview');
+            const p = readFormProblem();
+
+            if (!p.title && !p.statement && !p.solution) {
+                previewEl.innerHTML = `<p class="text-slate-400 italic">Nhập tiêu đề và đề bài bằng LaTeX ở bên trái để xem kết quả hiển thị ngay tại đây...</p>`;
+                return;
+            }
+
+            const tagsHtml = p.tags.map(t =>
+                `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded text-[11px] font-semibold">${t}</span>`
+            ).join(' ');
+
+            previewEl.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span><i class="far fa-calendar-alt mr-1"></i>${p.date}</span>
+                    ${p.source ? `<span class="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 rounded font-semibold">${p.source}</span>` : ''}
+                    ${tagsHtml}
+                </div>
+                <h4 class="font-slab text-lg font-bold text-slate-900 dark:text-white">${p.title || '(Untitled Problem)'}</h4>
+                <div class="text-slate-700 dark:text-slate-300">${formatMathText(p.statement)}</div>
+                ${p.hint ? `
+                    <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 text-xs">
+                        <strong class="text-amber-700 dark:text-amber-400 block mb-1"><i class="fas fa-lightbulb mr-1"></i> Hint:</strong>
+                        ${formatMathText(p.hint)}
+                    </div>` : ''}
+                ${p.solution ? `
+                    <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <strong class="text-hyde-accent block mb-1.5 text-xs uppercase tracking-wider">Solution / Proof</strong>
+                        <div class="text-slate-700 dark:text-slate-300">${formatMathText(p.solution)}</div>
+                        <div class="text-right text-slate-500 mt-2">$\\square$</div>
+                    </div>` : ''}
+            `;
+            typesetMath(previewEl);
+        }
+
+        function showComposerStatus(msg, isError = false) {
+            const el = document.getElementById('composer-status');
+            el.textContent = msg;
+            el.className = `mt-2 text-xs font-semibold ${isError ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        function saveDraftProblem() {
+            const p = readFormProblem();
+            if (!p.title || !p.statement) {
+                showComposerStatus('Vui lòng nhập ít nhất Problem Title và Problem Statement!', true);
+                return;
+            }
+            const drafts = getLocalDrafts();
+            drafts.unshift(p);
+            setLocalDrafts(drafts);
+            renderProblemsList();
+            showComposerStatus('Đã thêm bài toán vào trang (Local Preview). Hãy bấm "Download problems-data.js" để tải file lên GitHub lưu vĩnh viễn!');
+        }
+
+        function deleteLocalDraft(id) {
+            const drafts = getLocalDrafts().filter(p => p.id !== id);
+            setLocalDrafts(drafts);
+            renderProblemsList();
+        }
+
+        function copyCurrentProblemCode() {
+            const p = readFormProblem();
+            if (!p.title || !p.statement) {
+                showComposerStatus('Vui lòng nhập ít nhất Problem Title và Problem Statement trước khi copy!', true);
+                return;
+            }
+            const snippet = JSON.stringify(p, null, 2) + ',';
+            navigator.clipboard.writeText(snippet).then(() => {
+                showComposerStatus('Đã copy JS Object vào clipboard! Bạn có thể dán vào đầu mảng window.PROBLEMS_DATA trong file problems-data.js.');
+            });
+        }
+
+        function downloadProblemsDataFile() {
+            const currentForm = readFormProblem();
+            const drafts = getLocalDrafts();
+            const base = getBaseProblems();
+
+            // Nếu đang có bài đang soạn trong form chưa lưu draft thì tự động gộp luôn nếu chưa trùng tiêu đề
+            let merged = [...drafts, ...base];
+            if (currentForm.title && currentForm.statement) {
+                const exists = merged.some(item => item.title === currentForm.title && item.statement === currentForm.statement);
+                if (!exists) {
+                    merged.unshift(currentForm);
+                }
+            }
+
+            // Bỏ cờ nội bộ _isLocalDraft trước khi xuất
+            const cleanData = merged.map(({ _isLocalDraft, ...rest }) => rest);
+            const fileContent =
+`// Dữ liệu trang Problems cho website Dat T. Tran
+// Bạn có thể chỉnh sửa trực tiếp file này hoặc dùng công cụ "Add Problem (LaTeX Tool)" trên web rồi tải file mới về thay thế.
+
+window.PROBLEMS_DATA = ${JSON.stringify(cleanData, null, 2)};
+`;
+
+            const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'problems-data.js';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showComposerStatus('Đã tải xuống problems-data.js! Hãy upload file này vào thư mục gốc GitHub repo của bạn.');
+        }
+
+        function clearProblemForm() {
+            ['prob-title', 'prob-source', 'prob-tags', 'prob-statement', 'prob-hint', 'prob-solution'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('prob-date').value = new Date().toISOString().split('T')[0];
+            updateLivePreview();
+        }
+
+        function toggleBox(boxId, btnEl, openLabel, closeLabel) {
+            const box = document.getElementById(boxId);
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+            btnEl.innerHTML = isHidden ? closeLabel : openLabel;
+            if (isHidden) {
+                typesetMath(box);
+            }
+        }
+
+        function renderTagFilters(allProblems) {
+            const filterContainer = document.getElementById('problem-tag-filters');
+            const tagSet = new Set(['All']);
+            allProblems.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
+
+            filterContainer.innerHTML = Array.from(tagSet).map(tag => {
+                const isActive = tag === activeTagFilter;
+                return `<button onclick="activeTagFilter='${tag.replace(/'/g, "\\'")}'; renderProblemsList();"
+                                class="px-3 py-1 rounded-full text-xs font-semibold transition ${
+                                    isActive
+                                        ? 'bg-hyde-accent text-white shadow-sm'
+                                        : 'bg-slate-100 dark:bg-hyde-darkcard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-hyde-accent'
+                                }">
+                            ${tag}
+                        </button>`;
+            }).join('');
+        }
+
+        function renderProblemsList() {
+            const allProblems = getAllProblems();
+            renderTagFilters(allProblems);
+
+            const query = (document.getElementById('problem-search')?.value || '').trim().toLowerCase();
+            const filtered = allProblems.filter(p => {
+                const matchesTag = activeTagFilter === 'All' || (p.tags || []).includes(activeTagFilter);
+                const haystack = `${p.title} ${p.source || ''} ${(p.tags || []).join(' ')} ${p.statement} ${p.solution || ''}`.toLowerCase();
+                const matchesQuery = !query || haystack.includes(query);
+                return matchesTag && matchesQuery;
+            });
+
+            const container = document.getElementById('problems-list');
+            if (!filtered.length) {
+                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700">No matching problems found.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((p, idx) => {
+                const safeId = `p-${idx}-${p.id}`;
+                const tagsHtml = (p.tags || []).map(t =>
+                    `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded text-xs font-semibold">${t}</span>`
+                ).join(' ');
+
+                return `
+                    <article class="p-6 bg-slate-50 dark:bg-hyde-darkcard rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                <span><i class="far fa-calendar-alt mr-1"></i>${p.date || ''}</span>
+                                ${p.source ? `<span class="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${p.source}</span>` : ''}
+                                ${tagsHtml}
+                                ${p._isLocalDraft ? `<span class="px-2 py-0.5 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded font-bold">Local Draft</span>` : ''}
+                            </div>
+                            ${p._isLocalDraft ? `
+                                <button onclick="deleteLocalDraft('${p.id}')" class="text-xs text-red-500 hover:underline font-semibold">
+                                    <i class="fas fa-trash-alt mr-1"></i>Remove Draft
+                                </button>` : ''}
+                        </div>
+
+                        <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white mb-3">
+                            ${p.title}
+                        </h3>
+
+                        <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
+                            ${formatMathText(p.statement)}
+                        </div>
+
+                        <div class="flex flex-wrap gap-2.5 pt-2">
+                            ${p.hint ? `
+                                <button onclick="toggleBox('hint-${safeId}', this, '<i class=&quot;fas fa-lightbulb mr-1.5&quot;></i>Show Hint', '<i class=&quot;fas fa-eye-slash mr-1.5&quot;></i>Hide Hint')"
+                                        class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition">
+                                    <i class="fas fa-lightbulb mr-1.5"></i>Show Hint
+                                </button>` : ''}
+
+                            ${p.solution ? `
+                                <button onclick="toggleBox('sol-${safeId}', this, '<i class=&quot;fas fa-check-circle mr-1.5&quot;></i>Show Solution', '<i class=&quot;fas fa-eye-slash mr-1.5&quot;></i>Hide Solution')"
+                                        class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-hyde-accent text-white hover:bg-hyde-accent/90 transition shadow-sm">
+                                    <i class="fas fa-check-circle mr-1.5"></i>Show Solution
+                                </button>` : ''}
+                        </div>
+
+                        ${p.hint ? `
+                            <div id="hint-${safeId}" class="hidden mt-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 text-sm text-slate-700 dark:text-slate-200">
+                                <strong class="block text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1.5">Hint</strong>
+                                ${formatMathText(p.hint)}
+                            </div>` : ''}
+
+                        ${p.solution ? `
+                            <div id="sol-${safeId}" class="hidden mt-4 p-5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                                <strong class="block text-xs uppercase tracking-wider text-hyde-accent mb-2">Proof / Solution</strong>
+                                ${formatMathText(p.solution)}
+                                <div class="text-right text-slate-500 mt-2">$\\square$</div>
+                            </div>` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            typesetMath(container);
+        }
+
+        /* =========================================================
+           4. ĐIỀU HƯỚNG 4 TAB CHÍNH
+           ========================================================= */
         document.addEventListener("DOMContentLoaded", function () {
             const mainView = document.getElementById("main-view");
             const pubView = document.getElementById("publications-view");
+            const problemsView = document.getElementById("problems-view");
             const blogView = document.getElementById("blog-view");
             const navLinks = document.querySelectorAll(".nav-link");
             const menuLinks = document.querySelectorAll("aside nav a");
 
             function switchView(targetHash) {
+                const normalized = ['#publications', '#problems', '#blog'].includes(targetHash) ? targetHash : '#about';
+
                 menuLinks.forEach(item => {
-                    if (item.getAttribute("href") === targetHash) {
+                    if (item.getAttribute("href") === normalized) {
                         item.classList.add("text-hyde-accent", "font-bold", "border-hyde-accent");
                         item.classList.remove("border-white/10");
                     } else {
@@ -714,12 +1393,17 @@
 
                 mainView.classList.add("hidden");
                 pubView.classList.add("hidden");
+                problemsView.classList.add("hidden");
                 blogView.classList.add("hidden");
 
-                if (targetHash === "#publications") {
+                if (normalized === "#publications") {
                     pubView.classList.remove("hidden");
                     window.scrollTo({ top: 0, behavior: "smooth" });
-                } else if (targetHash === "#blog") {
+                } else if (normalized === "#problems") {
+                    problemsView.classList.remove("hidden");
+                    renderProblemsList();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } else if (normalized === "#blog") {
                     blogView.classList.remove("hidden");
                     closePost();
                     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -727,9 +1411,9 @@
                     mainView.classList.remove("hidden");
                     const targetElement = document.querySelector(targetHash);
                     if (targetElement) {
-                        setTimeout(() => {
-                            targetElement.scrollIntoView({ behavior: "smooth" });
-                        }, 50);
+                        setTimeout(() => targetElement.scrollIntoView({ behavior: "smooth" }), 50);
+                    } else {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
                     }
                 }
             }
@@ -749,7 +1433,7 @@
                 switchView(window.location.hash || "#about");
             });
 
-            if (window.location.hash === "#publications" || window.location.hash === "#blog") {
+            if (['#publications', '#problems', '#blog'].includes(window.location.hash)) {
                 switchView(window.location.hash);
             }
         });
