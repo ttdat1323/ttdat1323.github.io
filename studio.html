@@ -20,13 +20,14 @@
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']],
-                processEscapes: true,
-                macros: { Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}', C: '\\mathbb{C}', N: '\\mathbb{N}', F: '\\mathbb{F}', lcm: '\\operatorname{lcm}' }
-            },
-            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-        };
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'ams',
+        macros: { Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}', C: '\\mathbb{C}', N: '\\mathbb{N}', F: '\\mathbb{F}', lcm: '\\operatorname{lcm}' }
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
@@ -615,6 +616,7 @@
             const box = document.getElementById('live-preview-body');
             box.innerHTML = (title ? `<h3 class="font-slab text-base font-bold text-slate-900 mb-3 pb-2 border-b border-slate-200">${escapeHtml(title)}</h3>` : '') + quickRender(content, currentTables);
             if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.texReset && window.MathJax.texReset();
                 window.MathJax.typesetClear && window.MathJax.typesetClear([box]);
                 window.MathJax.typesetPromise([box]).catch(() => {});
             }
