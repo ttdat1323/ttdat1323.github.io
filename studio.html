@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Studio | Private Editor</title>
+    <link rel="icon" type="image/jpeg" href="avatar.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { hyde: { sidebar: '#193747', accent: '#4fb1ba' } },
+                    fontFamily: { slab: ['"Roboto Slab"', 'serif'], sans: ['"Noto Sans"', 'sans-serif'], serif: ['Georgia', 'serif'], mono: ['ui-monospace', 'monospace'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                macros: { Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}', C: '\\mathbb{C}', N: '\\mathbb{N}', F: '\\mathbb{F}', lcm: '\\operatorname{lcm}' }
+            },
+            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+    <!-- TOP BAR -->
+    <header class="bg-hyde-sidebar text-white px-6 py-4 shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-feather-alt text-hyde-accent text-xl"></i>
+                <div>
+                    <h1 class="font-slab text-lg font-bold leading-tight">Content Studio (Private)</h1>
+                    <p class="text-[11px] text-slate-300">Chỉnh sửa trực tiếp 4 file JSON mà không cần đụng vào index.html</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+                    <i class="fas fa-external-link-alt mr-1.5"></i>Xem Web
+                </a>
+                <button onclick="toggleGhPanel()" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-xs font-bold transition">
+                    <i class="fab fa-github mr-1.5"></i>Cài GitHub Token
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+        <!-- GITHUB TOKEN SETTINGS -->
+        <div id="gh-panel" class="hidden mb-6 p-5 rounded-xl bg-white border border-indigo-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-slab text-sm font-bold text-indigo-700"><i class="fab fa-github mr-2"></i>Cài đặt Push 1 chạm lên GitHub (chỉ lưu trong trình duyệt máy bạn)</h2>
+                <button onclick="toggleGhPanel()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 mb-3">
+                <input id="gh-repo" type="text" placeholder="ttdat1323/ttdat1323.github.io" class="px-3 py-2 text-xs font-mono border rounded-lg">
+                <input id="gh-branch" type="text" placeholder="main" class="px-3 py-2 text-xs font-mono border rounded-lg">
+                <input id="gh-token" type="password" placeholder="github_pat_..." class="px-3 py-2 text-xs font-mono border rounded-lg">
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="saveGhConfig()" class="px-4 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg">Lưu Token</button>
+                <button onclick="localStorage.removeItem(GH_KEY); document.getElementById('gh-token').value=''; showToast('Đã xoá Token');" class="text-xs text-red-500 hover:underline">Xoá Token</button>
+            </div>
+        </div>
+
+        <!-- TOAST STATUS -->
+        <div id="toast" class="hidden mb-4 p-3.5 rounded-xl text-xs font-semibold border"></div>
+
+        <!-- CHỌN TRANG CẦN TẠO / SỬA BÀI VIẾT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 mb-6 flex flex-wrap gap-2">
+            <button onclick="switchTab('about')" id="tab-btn-about" class="studio-tab flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-xs font-bold transition bg-hyde-accent text-white">
+                <i class="fas fa-user mr-1.5"></i>About &amp; Research Interests (about.json)
+            </button>
+            <button onclick="switchTab('publications')" id="tab-btn-publications" class="studio-tab flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="fas fa-book-open mr-1.5"></i>Publications &amp; Projects (publications.json)
+            </button>
+            <button onclick="switchTab('problems')" id="tab-btn-problems" class="studio-tab flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="fas fa-lightbulb mr-1.5"></i>Problems (problems.json)
+            </button>
+            <button onclick="switchTab('blog')" id="tab-btn-blog" class="studio-tab flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="fas fa-pen-nib mr-1.5"></i>My Blog (blog.json)
+            </button>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- PANEL 1: ABOUT & RESEARCH INTERESTS (about.json)           -->
+        <!-- ========================================================== -->
+        <div id="panel-about" class="studio-panel space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div class="text-sm font-bold text-slate-700">Quản lý các mục trên trang About &amp; Research Interests</div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="newAboutSection()" class="px-3.5 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg"><i class="fas fa-plus mr-1.5"></i>Thêm mục mới</button>
+                    <button onclick="pushJson('about.json', STATE.about)" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg"><i class="fab fa-github mr-1.5"></i>Push about.json</button>
+                    <button onclick="downloadJson('about.json', STATE.about)" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg"><i class="fas fa-download mr-1.5"></i>Tải about.json</button>
+                </div>
+            </div>
+
+            <!-- Danh sách mục hiện có -->
+            <div id="about-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+            <!-- Form chỉnh sửa mục About -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 id="about-form-title" class="font-slab text-base font-bold text-hyde-accent">Thêm / Chỉnh sửa mục About</h3>
+
+                <div class="grid md:grid-cols-3 gap-3">
+                    <input id="ab-subtitle" type="text" placeholder="Nhãn nhỏ phía trên (VD: About Me)" oninput="renderAboutPreview()" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="ab-title" type="text" placeholder="Tiêu đề mục *" oninput="renderAboutPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
+                </div>
+
+                <!-- Chọn Icon, Font tiêu đề, Loại khung, Màu khung -->
+                <div class="grid md:grid-cols-4 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Icon trước tiêu đề</label>
+                        <select id="ab-icon" onchange="renderAboutPreview()" class="w-full px-2.5 py-2 text-xs border rounded-lg bg-white">
+                            <option value="">(Không dùng icon)</option>
+                            <option value="fa-user">👤 User (fa-user)</option>
+                            <option value="fa-compass">🧭 Research (fa-compass)</option>
+                            <option value="fa-user-graduate">🎓 Education (fa-user-graduate)</option>
+                            <option value="fa-briefcase">💼 Employment (fa-briefcase)</option>
+                            <option value="fa-chalkboard-teacher">🏫 Seminars (fa-chalkboard-teacher)</option>
+                            <option value="fa-book-reader">📖 Book / Translation (fa-book-reader)</option>
+                            <option value="fa-award">🏆 Awards (fa-award)</option>
+                            <option value="fa-envelope">✉️ Contact (fa-envelope)</option>
+                            <option value="fa-university">🏛️ University (fa-university)</option>
+                            <option value="fa-star">⭐ Highlight (fa-star)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Font chữ tiêu đề</label>
+                        <select id="ab-font" onchange="renderAboutPreview()" class="w-full px-2.5 py-2 text-xs border rounded-lg bg-white">
+                            <option value="slab">Roboto Slab (Mặc định)</option>
+                            <option value="sans">Noto Sans (Hiện đại)</option>
+                            <option value="serif">Georgia Serif (Học thuật)</option>
+                            <option value="mono">Monospace (Kỹ thuật)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Loại khung nội dung</label>
+                        <select id="ab-box-style" onchange="renderAboutPreview()" class="w-full px-2.5 py-2 text-xs border rounded-lg bg-white">
+                            <option value="none">Không khung (Trơn)</option>
+                            <option value="card">Khung bo góc đổ bóng (Card)</option>
+                            <option value="left-accent">Khung viền trái nổi bật</option>
+                            <option value="dashed">Khung viền nét đứt</option>
+                            <option value="minimal">Khung viền mảnh</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Màu khung &amp; Icon</label>
+                        <select id="ab-box-color" onchange="renderAboutPreview()" class="w-full px-2.5 py-2 text-xs border rounded-lg bg-white">
+                            <option value="teal">Teal (Màu chủ đạo)</option>
+                            <option value="slate">Xám trung tính (Slate)</option>
+                            <option value="blue">Xanh dương (Blue)</option>
+                            <option value="emerald">Xanh lá (Emerald)</option>
+                            <option value="violet">Tím (Violet)</option>
+                            <option value="amber">Vàng cam (Amber)</option>
+                            <option value="rose">Đỏ hồng (Rose)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input id="ab-tags" type="text" placeholder="Các thẻ nổi bật (VD: Algebraic Number Theory, Lattices, Arithmetic Dynamics)" oninput="renderAboutPreview()" class="w-full px-3 py-2 text-sm border rounded-lg">
+
+                <!-- Thanh công cụ định dạng cho About -->
+                <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                    <button type="button" onclick="wrapTarget('ab-content','**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded hover:bg-hyde-accent hover:text-white">B</button>
+                    <button type="button" onclick="wrapTarget('ab-content','*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded hover:bg-hyde-accent hover:text-white">I</button>
+                    <button type="button" onclick="wrapTarget('ab-content','~~','~~','gạch')" class="px-2.5 py-1 line-through bg-white border rounded hover:bg-hyde-accent hover:text-white">S</button>
+                    <button type="button" onclick="insertLinkPrompt('ab-content')" class="px-2.5 py-1 bg-white border rounded hover:bg-hyde-accent hover:text-white"><i class="fas fa-link mr-1"></i>Chèn Link</button>
+                    <button type="button" onclick="insertImagePrompt('ab-content')" class="px-2.5 py-1 bg-white border rounded hover:bg-hyde-accent hover:text-white"><i class="fas fa-image mr-1"></i>Chèn Hình</button>
+                    <button type="button" onclick="openTableModal('about', 'ab-content')" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Chèn Bảng</button>
+                    <button type="button" onclick="wrapTarget('ab-content','\n---\n','','')" class="px-2.5 py-1 bg-white border rounded hover:bg-hyde-accent hover:text-white"><i class="fas fa-minus mr-1"></i>Đường ngang</button>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <textarea id="ab-content" rows="9" placeholder="Nội dung mục About (hỗ trợ LaTeX, **đậm**, *nghiêng*, [link](url), ![ảnh](file.jpg), [[TABLE_1]])..." oninput="renderAboutPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                    <div id="ab-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[300px] text-sm"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="saveAboutSection()" class="px-4 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg shadow"><i class="fas fa-save mr-1.5"></i>Lưu mục này</button>
+                    <button onclick="newAboutSection()" class="px-3 py-2 text-xs text-slate-500 hover:text-red-500">Làm mới form</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- PANEL 2: PUBLICATIONS & PROJECTS (publications.json)       -->
+        <!-- ========================================================== -->
+        <div id="panel-publications" class="studio-panel hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchPubSubTab('journals')" id="pub-sub-journals" class="pub-sub px-3.5 py-2 rounded-lg text-xs font-bold bg-hyde-accent text-white">Journal Publications</button>
+                    <button onclick="switchPubSubTab('preprints')" id="pub-sub-preprints" class="pub-sub px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Preprints &amp; In Preparation</button>
+                    <button onclick="switchPubSubTab('projects')" id="pub-sub-projects" class="pub-sub px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Research Projects</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="pushJson('publications.json', STATE.publications)" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg"><i class="fab fa-github mr-1.5"></i>Push publications.json</button>
+                    <button onclick="downloadJson('publications.json', STATE.publications)" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg"><i class="fas fa-download mr-1.5"></i>Tải publications.json</button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+                <!-- Danh sách hiện có -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="pub-list-heading" class="font-slab text-base font-bold text-slate-800">Danh sách hiện có</h3>
+                        <button onclick="resetPubForm()" class="px-3 py-1 bg-hyde-accent/15 text-hyde-accent text-xs font-bold rounded-lg">+ Thêm mới</button>
+                    </div>
+                    <div id="pub-items-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Form nhập theo đúng chuẩn từng mục -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 id="pub-form-heading" class="font-slab text-base font-bold text-hyde-accent mb-4">Thêm / Sửa mục</h3>
+                    <div id="pub-dynamic-form" class="space-y-3"></div>
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="savePubItem()" class="px-4 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg shadow"><i class="fas fa-save mr-1.5"></i>Lưu vào danh sách</button>
+                        <button onclick="resetPubForm()" class="px-3 py-2 text-xs text-slate-500 hover:text-red-500">Huỷ / Làm mới</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- PANEL 3: PROBLEMS (problems.json)                          -->
+        <!-- ========================================================== -->
+        <div id="panel-problems" class="studio-panel hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div class="text-sm font-bold text-slate-700">Quản lý Open Problems (problems.json)</div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="newProblem()" class="px-3.5 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg"><i class="fas fa-plus mr-1.5"></i>Thêm bài toán mới</button>
+                    <button onclick="pushJson('problems.json', STATE.problems.filter(p => !p.isDraft))" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg"><i class="fab fa-github mr-1.5"></i>Push Public (problems.json)</button>
+                    <button onclick="downloadJson('problems.json', STATE.problems.filter(p => !p.isDraft))" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg"><i class="fas fa-download mr-1.5"></i>Tải problems.json</button>
+                </div>
+            </div>
+
+            <div id="prob-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 id="prob-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn Open Problem (LaTeX + Table + Rich Text)</h3>
+                <div class="grid md:grid-cols-4 gap-3">
+                    <input id="pr-title" type="text" placeholder="Tiêu đề bài toán *" oninput="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
+                    <select id="pr-status" onchange="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg">
+                        <option value="Open">Open</option><option value="Partially Solved">Partially Solved</option><option value="Conjecture">Conjecture</option><option value="Solved">Solved</option>
+                    </select>
+                    <input id="pr-date" type="date" class="px-3 py-2 text-sm border rounded-lg">
+                </div>
+                <div class="grid md:grid-cols-2 gap-3">
+                    <input id="pr-source" type="text" placeholder="Nguồn / Reference (VD: Jones–Levy, arXiv:2610.00893)" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="pr-tags" type="text" placeholder="Tags (phân tách bằng dấu phẩy)" class="px-3 py-2 text-sm border rounded-lg">
+                </div>
+                <input id="pr-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách (tuỳ chọn)" class="w-full px-3 py-2 text-sm border rounded-lg">
+
+                <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                    <button type="button" onclick="wrapTarget(lastProbTa,'**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'~~','~~','gạch')" class="px-2.5 py-1 line-through bg-white border rounded">S</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'[color=#dc2626]','[/color]','đỏ')" class="px-2 py-1 text-red-600 font-bold bg-white border rounded">A</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'[color=#2563eb]','[/color]','xanh')" class="px-2 py-1 text-blue-600 font-bold bg-white border rounded">A</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'$','$','x')" class="px-2 py-1 font-mono bg-white border rounded">$...$</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'\\begin{align*}\n','\n\\end{align*}','')" class="px-2 py-1 font-mono bg-white border rounded">align*</button>
+                    <button type="button" onclick="insertLinkPrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
+                    <button type="button" onclick="insertImagePrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Hình</button>
+                    <button type="button" onclick="openTableModal('problems', lastProbTa)" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
+                    <button type="button" onclick="wrapTarget(lastProbTa,'\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <div class="space-y-3">
+                        <textarea id="pr-statement" rows="8" placeholder="Problem Statement & Context (hỗ trợ \begin{conjecture}, \href, [[TABLE_1]])..." onfocus="lastProbTa='pr-statement'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                        <textarea id="pr-remarks" rows="5" placeholder="Known Results & Remarks (tuỳ chọn)..." onfocus="lastProbTa='pr-remarks'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                    </div>
+                    <div id="pr-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[420px] text-sm"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="saveProblem(true)" class="px-4 py-2 bg-amber-500 text-white text-xs font-bold rounded-lg"><i class="fas fa-eye-slash mr-1.5"></i>Lưu Private Draft</button>
+                    <button onclick="saveProblem(false)" class="px-4 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg"><i class="fas fa-globe mr-1.5"></i>Lưu Public</button>
+                    <button onclick="newProblem()" class="px-3 py-2 text-xs text-slate-500 hover:text-red-500">Làm mới</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- PANEL 4: MY BLOG (blog.json)                               -->
+        <!-- ========================================================== -->
+        <div id="panel-blog" class="studio-panel hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div class="text-sm font-bold text-slate-700">Quản lý bài viết My Blog (blog.json)</div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="newBlogPost()" class="px-3.5 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg"><i class="fas fa-plus mr-1.5"></i>Thêm bài Blog mới</button>
+                    <button onclick="pushJson('blog.json', STATE.blog.filter(b => !b.isDraft))" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg"><i class="fab fa-github mr-1.5"></i>Push Public (blog.json)</button>
+                    <button onclick="downloadJson('blog.json', STATE.blog.filter(b => !b.isDraft))" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg"><i class="fas fa-download mr-1.5"></i>Tải blog.json</button>
+                </div>
+            </div>
+
+            <div id="blog-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 id="blog-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn bài My Blog</h3>
+                <div class="grid md:grid-cols-4 gap-3">
+                    <input id="bl-title" type="text" placeholder="Tiêu đề bài viết *" oninput="renderBlogPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
+                    <input id="bl-date" type="text" placeholder="Ngày (VD: December 2026)" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="bl-year" type="text" placeholder="Năm (VD: 2026)" value="2026" class="px-3 py-2 text-sm border rounded-lg">
+                </div>
+                <div class="grid md:grid-cols-3 gap-3">
+                    <input id="bl-tags" type="text" placeholder="Tags (VD: Conference, UNSW Sydney)" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="bl-embed" type="text" placeholder="Link Google Drive PDF (/preview) - tuỳ chọn" class="px-3 py-2 text-sm border rounded-lg">
+                    <input id="bl-pdf" type="text" placeholder="File PDF local (VD: contest-solution.pdf) - tuỳ chọn" class="px-3 py-2 text-sm border rounded-lg">
+                </div>
+                <input id="bl-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách Blog..." class="w-full px-3 py-2 text-sm border rounded-lg">
+
+                <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                    <button type="button" onclick="wrapTarget('bl-content','**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
+                    <button type="button" onclick="wrapTarget('bl-content','*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
+                    <button type="button" onclick="wrapTarget('bl-content','~~','~~','gạch')" class="px-2.5 py-1 line-through bg-white border rounded">S</button>
+                    <button type="button" onclick="wrapTarget('bl-content','$','$','x')" class="px-2 py-1 font-mono bg-white border rounded">$...$</button>
+                    <button type="button" onclick="insertLinkPrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
+                    <button type="button" onclick="insertImagePrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Chèn Hình</button>
+                    <button type="button" onclick="openTableModal('blog', 'bl-content')" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
+                    <button type="button" onclick="wrapTarget('bl-content','\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <textarea id="bl-content" rows="9" placeholder="Nội dung bài viết Blog..." oninput="renderBlogPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                    <div id="bl-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[340px] text-sm"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="saveBlogPost(true)" class="px-4 py-2 bg-amber-500 text-white text-xs font-bold rounded-lg"><i class="fas fa-eye-slash mr-1.5"></i>Lưu Private Draft</button>
+                    <button onclick="saveBlogPost(false)" class="px-4 py-2 bg-hyde-accent text-white text-xs font-bold rounded-lg"><i class="fas fa-globe mr-1.5"></i>Lưu Public</button>
+                    <button onclick="newBlogPost()" class="px-3 py-2 text-xs text-slate-500 hover:text-red-500">Làm mới</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL TABLE BUILDER DÙNG CHUNG CHO ABOUT, PROBLEMS, BLOG -->
+    <div id="table-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-slab text-base font-bold text-indigo-700"><i class="fas fa-table mr-2"></i>Table Builder — Nhập số hàng × cột &amp; gán mã chèn</h3>
+                <button onclick="closeTableModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex flex-wrap items-end gap-3 mb-4">
+                <div><label class="block text-[11px] font-bold text-slate-500">Số hàng</label><input id="tm-rows" type="number" min="1" max="20" value="3" class="w-20 px-2 py-1.5 border rounded-lg text-sm"></div>
+                <div><label class="block text-[11px] font-bold text-slate-500">Số cột</label><input id="tm-cols" type="number" min="1" max="10" value="3" class="w-20 px-2 py-1.5 border rounded-lg text-sm"></div>
+                <div class="flex-1 min-w-[160px]"><label class="block text-[11px] font-bold text-slate-500">Tiêu đề bảng</label><input id="tm-caption" type="text" placeholder="Caption (tuỳ chọn)" class="w-full px-2.5 py-1.5 border rounded-lg text-sm"></div>
+                <label class="text-xs font-semibold pb-2 flex items-center gap-1"><input id="tm-header" type="checkbox" checked> Hàng 1 tiêu đề</label>
+                <button onclick="buildModalGrid()" class="px-3.5 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg">Tạo lưới</button>
+            </div>
+            <div class="overflow-x-auto mb-4"><table id="tm-grid" class="w-full border-collapse"></table></div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeTableModal()" class="px-3 py-2 text-xs text-slate-500">Đóng</button>
+                <button onclick="confirmInsertTable()" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg">Lưu &amp; Chèn mã [[TABLE_k]]</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GH_KEY = 'dat_tran_gh_sync_config';
+        const STATE = { about: [], publications: { journals: [], preprints: [], projects: [] }, problems: [], blog: [] };
+        const TABLES = { about: {}, problems: {}, blog: {} };
+        let editIdx = { about: -1, pub: -1, problems: -1, blog: -1 };
+        let activePubSub = 'journals';
+        let lastProbTa = 'pr-statement';
+        let activeTableCtx = { scope: 'about', targetId: 'ab-content' };
+
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = `mb-4 p-3.5 rounded-xl text-xs font-semibold border ${isError ? 'bg-red-50 border-red-300 text-red-700' : 'bg-emerald-50 border-emerald-300 text-emerald-700'}`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 6000);
+        }
+
+        function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function typeset(el) { if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(() => {}); }
+
+        function quickRender(text, tables) {
+            if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
+            let s = escapeHtml(text);
+            s = s.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
+                const t = (tables || {})[code];
+                if (!t) return `<code>[[${code}]]</code>`;
+                return `<table class="my-2 w-full border-collapse text-xs">${t.rows.map((r, i) => `<tr>${r.map(c => `<${i === 0 && t.hasHeader ? 'th' : 'td'} class="border border-slate-300 px-2 py-1 text-left">${escapeHtml(c)}</${i === 0 && t.hasHeader ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
+            });
+            s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<div class="my-2 text-xs text-indigo-600">[Hình ảnh: $2 ($1)]</div>');
+            s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)/g, (m, u1, l1, l2, u2) => `<a href="${u1 || u2}" target="_blank" class="text-hyde-accent underline font-semibold">${l1 || l2}</a>`);
+            s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+            s = s.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
+            s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+            s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+            s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
+            return s.replace(/\n/g, '<br>');
+        }
+
+        function wrapTarget(id, before, after, ph = '') {
+            const ta = document.getElementById(id);
+            const s = ta.selectionStart, e = ta.selectionEnd;
+            const sel = ta.value.substring(s, e) || ph;
+            ta.value = ta.value.substring(0, s) + before + sel + after + ta.value.substring(e);
+            ta.focus();
+            ta.dispatchEvent(new Event('input'));
+        }
+        function insertLinkPrompt(id) {
+            const url = prompt('Nhập đường dẫn URL (VD: https://arxiv.org/abs/2610.00893):');
+            if (!url) return;
+            const label = prompt('Nhập chữ hiển thị cho link:', 'Link') || url;
+            wrapTarget(id, `[${label}](${url})`, '', '');
+        }
+        function insertImagePrompt(id) {
+            const src = prompt('Nhập tên file ảnh trong repo hoặc URL (VD: NTDU_14_1.jpg):');
+            if (!src) return;
+            const cap = prompt('Nhập chú thích ảnh (tuỳ chọn):', '') || '';
+            wrapTarget(id, `\n![${cap}](${src})\n`, '', '');
+        }
+
+        /* --- TABLE MODAL --- */
+        function openTableModal(scope, targetId) {
+            activeTableCtx = { scope, targetId };
+            document.getElementById('table-modal').classList.remove('hidden');
+            buildModalGrid();
+        }
+        function closeTableModal() { document.getElementById('table-modal').classList.add('hidden'); }
+        function buildModalGrid() {
+            const r = Math.max(1, Math.min(20, parseInt(document.getElementById('tm-rows').value) || 3));
+            const c = Math.max(1, Math.min(10, parseInt(document.getElementById('tm-cols').value) || 3));
+            let html = '';
+            for (let i = 0; i < r; i++) {
+                html += '<tr>';
+                for (let j = 0; j < c; j++) {
+                    html += `<td class="p-1"><input data-r="${i}" data-c="${j}" placeholder="${i === 0 ? 'Header ' + (j + 1) : 'R' + (i + 1) + 'C' + (j + 1)}" class="tm-cell w-full min-w-[100px] px-2 py-1 text-xs font-mono border rounded"></td>`;
+                }
+                html += '</tr>';
+            }
+            document.getElementById('tm-grid').innerHTML = html;
+        }
+        function confirmInsertTable() {
+            const r = parseInt(document.getElementById('tm-rows').value) || 1;
+            const c = parseInt(document.getElementById('tm-cols').value) || 1;
+            const rows = Array.from({ length: r }, () => Array(c).fill(''));
+            document.querySelectorAll('#tm-grid .tm-cell').forEach(inp => rows[Number(inp.dataset.r)][Number(inp.dataset.c)] = inp.value);
+            const map = TABLES[activeTableCtx.scope];
+            let n = 1; while (map['TABLE_' + n]) n++;
+            const code = 'TABLE_' + n;
+            map[code] = { caption: document.getElementById('tm-caption').value.trim(), hasHeader: document.getElementById('tm-header').checked, rows };
+            wrapTarget(activeTableCtx.targetId, `\n[[${code}]]\n`, '', '');
+            closeTableModal();
+            showToast(`Đã tạo bảng và chèn mã [[${code}]]!`);
+        }
+
+        /* --- SWITCH TABS --- */
+        function switchTab(tab) {
+            document.querySelectorAll('.studio-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.studio-tab').forEach(b => {
+                b.className = 'studio-tab flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-xs font-bold transition ' +
+                    (b.id === 'tab-btn-' + tab ? 'bg-hyde-accent text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+            });
+        }
+
+        /* --- TAB 1: ABOUT --- */
+        function renderAboutList() {
+            document.getElementById('about-list').innerHTML = STATE.about.map((s, i) => `
+                <div class="p-3.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate"><i class="fas ${s.icon || 'fa-file-alt'} text-hyde-accent mr-1.5"></i>${escapeHtml(s.title)}</div>
+                        <div class="text-[11px] text-slate-400">Khung: ${s.boxStyle || 'none'} • Màu: ${s.boxColor || 'teal'}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0 text-xs">
+                        <button onclick="editAbout(${i})" class="text-hyde-accent font-bold">Sửa</button>
+                        <button onclick="STATE.about.splice(${i},1); renderAboutList();" class="text-red-500 font-bold">Xoá</button>
+                    </div>
+                </div>`).join('');
+        }
+        function newAboutSection() {
+            editIdx.about = -1; TABLES.about = {};
+            ['ab-subtitle', 'ab-title', 'ab-tags', 'ab-content'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('ab-icon').value = 'fa-user';
+            document.getElementById('ab-font').value = 'slab';
+            document.getElementById('ab-box-style').value = 'card';
+            document.getElementById('ab-box-color').value = 'teal';
+            renderAboutPreview();
+        }
+        function editAbout(i) {
+            const s = STATE.about[i]; editIdx.about = i;
+            TABLES.about = JSON.parse(JSON.stringify(s.tables || {}));
+            document.getElementById('ab-subtitle').value = s.subtitle || '';
+            document.getElementById('ab-title').value = s.title || '';
+            document.getElementById('ab-icon').value = s.icon || '';
+            document.getElementById('ab-font').value = s.titleFont || 'slab';
+            document.getElementById('ab-box-style').value = s.boxStyle || 'none';
+            document.getElementById('ab-box-color').value = s.boxColor || 'teal';
+            document.getElementById('ab-tags').value = (s.tags || []).join(', ');
+            document.getElementById('ab-content').value = s.content || '';
+            renderAboutPreview();
+        }
+        function renderAboutPreview() {
+            const el = document.getElementById('ab-preview');
+            const title = document.getElementById('ab-title').value || '(Tiêu đề)';
+            const icon = document.getElementById('ab-icon').value;
+            const font = { slab: 'font-slab', sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' }[document.getElementById('ab-font').value];
+            el.innerHTML = `<h4 class="${font} text-lg font-bold mb-2">${icon ? `<i class="fas ${icon} text-hyde-accent mr-2"></i>` : ''}${escapeHtml(title)}</h4><div>${quickRender(document.getElementById('ab-content').value, TABLES.about)}</div>`;
+            typeset(el);
+        }
+        function saveAboutSection() {
+            const title = document.getElementById('ab-title').value.trim();
+            if (!title) return showToast('Vui lòng nhập tiêu đề mục!', true);
+            const obj = {
+                id: editIdx.about >= 0 ? STATE.about[editIdx.about].id : 'sec-' + Date.now(),
+                subtitle: document.getElementById('ab-subtitle').value.trim(),
+                title,
+                icon: document.getElementById('ab-icon').value,
+                titleFont: document.getElementById('ab-font').value,
+                boxStyle: document.getElementById('ab-box-style').value,
+                boxColor: document.getElementById('ab-box-color').value,
+                tags: document.getElementById('ab-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+                content: document.getElementById('ab-content').value.trim(),
+                tables: JSON.parse(JSON.stringify(TABLES.about))
+            };
+            if (editIdx.about >= 0) STATE.about[editIdx.about] = obj; else STATE.about.push(obj);
+            renderAboutList();
+            showToast('Đã lưu mục vào danh sách About! Nhớ bấm Push about.json hoặc Tải about.json.');
+        }
+
+        /* --- TAB 2: PUBLICATIONS & PROJECTS --- */
+        function switchPubSubTab(sub) {
+            activePubSub = sub; editIdx.pub = -1;
+            document.querySelectorAll('.pub-sub').forEach(b => {
+                b.className = 'pub-sub px-3.5 py-2 rounded-lg text-xs font-bold ' + (b.id === 'pub-sub-' + sub ? 'bg-hyde-accent text-white' : 'bg-slate-100 text-slate-600');
+            });
+            renderPubList();
+            resetPubForm();
+        }
+        function renderPubList() {
+            const list = STATE.publications[activePubSub] || [];
+            document.getElementById('pub-items-list').innerHTML = list.length ? list.map((it, i) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900">${escapeHtml(it.title)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(it.journal || it.period || it.year || '')}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0 text-xs">
+                        <button onclick="editPubItem(${i})" class="text-hyde-accent font-bold">Sửa</button>
+                        <button onclick="STATE.publications[activePubSub].splice(${i},1); renderPubList();" class="text-red-500 font-bold">Xoá</button>
+                    </div>
+                </div>`).join('') : '<p class="text-xs text-slate-400">Chưa có mục nào.</p>';
+        }
+        function resetPubForm(prefill = null) {
+            if (!prefill) editIdx.pub = -1;
+            const f = document.getElementById('pub-dynamic-form');
+            const v = (k) => escapeHtml(prefill?.[k] || '').replace(/"/g, '&quot;');
+            if (activePubSub === 'journals') {
+                f.innerHTML = `
+                    <input id="pf-title" value="${v('title')}" placeholder="Tên bài báo *" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-authors" value="${v('authors')}" placeholder="Đồng tác giả (VD: With **Nam H. Le** and **Ha Tran**)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-journal" value="${v('journal')}" placeholder="Tên tạp chí (Journal Name) *" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="pf-details" value="${v('details')}" placeholder="Vol / Issue / Pages" class="px-3 py-2 text-sm border rounded-lg">
+                        <input id="pf-year" value="${v('year')}" placeholder="Năm xuất bản (VD: 2023)" class="px-3 py-2 text-sm border rounded-lg">
+                    </div>
+                    <input id="pf-link" value="${v('link')}" placeholder="Link bài báo / DOI (nếu đã public)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-pdf" value="${v('pdfLink')}" placeholder="Link PDF (tuỳ chọn)" class="w-full px-3 py-2 text-sm border rounded-lg">`;
+            } else if (activePubSub === 'preprints') {
+                f.innerHTML = `
+                    <input id="pf-title" value="${v('title')}" placeholder="Tên Preprint *" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-authors" value="${v('authors')}" placeholder="Đồng tác giả (VD: With **Alina Ostafe**)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-year" value="${v('year')}" placeholder="Thời gian / Trạng thái (VD: Preprint, October 2026)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-arxiv" value="${v('arxivLink')}" placeholder="Link arXiv (VD: https://arxiv.org/abs/2610.00893)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-arxiv-label" value="${v('arxivLabel')}" placeholder="Nhãn arXiv (VD: arXiv:2610.00893)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-pdf" value="${v('pdfLink')}" placeholder="Link PDF (VD: https://arxiv.org/pdf/2610.00893)" class="w-full px-3 py-2 text-sm border rounded-lg">`;
+            } else {
+                f.innerHTML = `
+                    <input id="pf-title" value="${v('title')}" placeholder="Tên Research Project *" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-period" value="${v('period')}" placeholder="Thời gian (VD: 2023 – Present)" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <input id="pf-collab" value="${v('collaborators')}" placeholder="Collaborators" class="w-full px-3 py-2 text-sm border rounded-lg">
+                    <textarea id="pf-desc" rows="3" placeholder="Mô tả ngắn (tuỳ chọn)" class="w-full px-3 py-2 text-sm border rounded-lg">${escapeHtml(prefill?.description || '')}</textarea>`;
+            }
+        }
+        function editPubItem(i) { editIdx.pub = i; resetPubForm(STATE.publications[activePubSub][i]); }
+        function savePubItem() {
+            const title = document.getElementById('pf-title').value.trim();
+            if (!title) return showToast('Vui lòng nhập tiêu đề!', true);
+            let obj = {};
+            if (activePubSub === 'journals') {
+                obj = { title, authors: document.getElementById('pf-authors').value.trim(), journal: document.getElementById('pf-journal').value.trim(), details: document.getElementById('pf-details').value.trim(), year: document.getElementById('pf-year').value.trim(), link: document.getElementById('pf-link').value.trim(), pdfLink: document.getElementById('pf-pdf').value.trim() };
+            } else if (activePubSub === 'preprints') {
+                obj = { title, authors: document.getElementById('pf-authors').value.trim(), year: document.getElementById('pf-year').value.trim(), arxivLink: document.getElementById('pf-arxiv').value.trim(), arxivLabel: document.getElementById('pf-arxiv-label').value.trim(), pdfLink: document.getElementById('pf-pdf').value.trim() };
+            } else {
+                obj = { title, period: document.getElementById('pf-period').value.trim(), collaborators: document.getElementById('pf-collab').value.trim(), description: document.getElementById('pf-desc').value.trim() };
+            }
+            if (editIdx.pub >= 0) STATE.publications[activePubSub][editIdx.pub] = obj; else STATE.publications[activePubSub].unshift(obj);
+            renderPubList(); resetPubForm();
+            showToast('Đã lưu vào danh sách! Nhớ bấm Push publications.json hoặc Tải publications.json.');
+        }
+
+        /* --- TAB 3: PROBLEMS --- */
+        function renderProbList() {
+            document.getElementById('prob-list').innerHTML = STATE.problems.map((p, i) => `
+                <div class="p-3.5 bg-white rounded-xl border ${p.isDraft ? 'border-amber-400 border-dashed' : 'border-slate-200'} flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(p.title)}</div>
+                        <div class="text-[11px] text-slate-400">${p.status} ${p.isDraft ? '• [Private Draft]' : '• Public'}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0 text-xs">
+                        <button onclick="editProblem(${i})" class="text-hyde-accent font-bold">Sửa</button>
+                        <button onclick="STATE.problems.splice(${i},1); renderProbList();" class="text-red-500 font-bold">Xoá</button>
+                    </div>
+                </div>`).join('');
+        }
+        function newProblem() {
+            editIdx.problems = -1; TABLES.problems = {};
+            ['pr-title', 'pr-source', 'pr-tags', 'pr-summary', 'pr-statement', 'pr-remarks'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('pr-date').value = new Date().toISOString().split('T')[0];
+            renderProbPreview();
+        }
+        function editProblem(i) {
+            const p = STATE.problems[i]; editIdx.problems = i;
+            TABLES.problems = JSON.parse(JSON.stringify(p.tables || {}));
+            document.getElementById('pr-title').value = p.title || '';
+            document.getElementById('pr-status').value = p.status || 'Open';
+            document.getElementById('pr-date').value = p.date || '';
+            document.getElementById('pr-source').value = p.source || '';
+            document.getElementById('pr-tags').value = (p.tags || []).join(', ');
+            document.getElementById('pr-summary').value = p.summary || '';
+            document.getElementById('pr-statement').value = p.statement || '';
+            document.getElementById('pr-remarks').value = p.remarks || '';
+            renderProbPreview();
+        }
+        function renderProbPreview() {
+            const el = document.getElementById('pr-preview');
+            el.innerHTML = `<h4 class="font-slab text-lg font-bold mb-2">${escapeHtml(document.getElementById('pr-title').value || '(Tiêu đề)')}</h4><div>${quickRender(document.getElementById('pr-statement').value, TABLES.problems)}</div>`;
+            typeset(el);
+        }
+        function saveProblem(isDraft) {
+            const title = document.getElementById('pr-title').value.trim();
+            if (!title) return showToast('Vui lòng nhập tiêu đề bài toán!', true);
+            const obj = {
+                id: editIdx.problems >= 0 ? STATE.problems[editIdx.problems].id : 'open-' + Date.now(),
+                title, status: document.getElementById('pr-status').value, date: document.getElementById('pr-date').value,
+                source: document.getElementById('pr-source').value.trim(),
+                tags: document.getElementById('pr-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+                summary: document.getElementById('pr-summary').value.trim(),
+                statement: document.getElementById('pr-statement').value.trim(),
+                remarks: document.getElementById('pr-remarks').value.trim(),
+                tables: JSON.parse(JSON.stringify(TABLES.problems)),
+                isDraft
+            };
+            if (editIdx.problems >= 0) STATE.problems[editIdx.problems] = obj; else STATE.problems.unshift(obj);
+            renderProbList();
+            showToast(isDraft ? 'Đã lưu Private Draft (sẽ không xuất ra bản Public).' : 'Đã lưu Public! Bấm Push Public hoặc Tải problems.json.');
+        }
+
+        /* --- TAB 4: BLOG --- */
+        function renderBlogListAdmin() {
+            document.getElementById('blog-list').innerHTML = STATE.blog.map((b, i) => `
+                <div class="p-3.5 bg-white rounded-xl border ${b.isDraft ? 'border-amber-400 border-dashed' : 'border-slate-200'} flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(b.title)}</div>
+                        <div class="text-[11px] text-slate-400">${escapeHtml(b.date || '')} ${b.isDraft ? '• [Draft]' : ''}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0 text-xs">
+                        <button onclick="editBlogPost(${i})" class="text-hyde-accent font-bold">Sửa</button>
+                        <button onclick="STATE.blog.splice(${i},1); renderBlogListAdmin();" class="text-red-500 font-bold">Xoá</button>
+                    </div>
+                </div>`).join('');
+        }
+        function newBlogPost() {
+            editIdx.blog = -1; TABLES.blog = {};
+            ['bl-title', 'bl-date', 'bl-tags', 'bl-embed', 'bl-pdf', 'bl-summary', 'bl-content'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('bl-year').value = '2026';
+            renderBlogPreview();
+        }
+        function editBlogPost(i) {
+            const b = STATE.blog[i]; editIdx.blog = i;
+            TABLES.blog = JSON.parse(JSON.stringify(b.tables || {}));
+            document.getElementById('bl-title').value = b.title || '';
+            document.getElementById('bl-date').value = b.date || '';
+            document.getElementById('bl-year').value = b.year || '2026';
+            document.getElementById('bl-tags').value = (b.tags || []).join(', ');
+            document.getElementById('bl-embed').value = b.embedUrl || '';
+            document.getElementById('bl-pdf').value = b.pdfFile || '';
+            document.getElementById('bl-summary').value = b.summary || '';
+            document.getElementById('bl-content').value = b.content || '';
+            renderBlogPreview();
+        }
+        function renderBlogPreview() {
+            const el = document.getElementById('bl-preview');
+            el.innerHTML = `<h4 class="font-slab text-lg font-bold mb-2">${escapeHtml(document.getElementById('bl-title').value || '(Tiêu đề)')}</h4><div>${quickRender(document.getElementById('bl-content').value, TABLES.blog)}</div>`;
+            typeset(el);
+        }
+        function saveBlogPost(isDraft) {
+            const title = document.getElementById('bl-title').value.trim();
+            if (!title) return showToast('Vui lòng nhập tiêu đề bài Blog!', true);
+            const prev = editIdx.blog >= 0 ? STATE.blog[editIdx.blog] : {};
+            const obj = {
+                id: prev.id || 'blog-' + Date.now(),
+                title,
+                date: document.getElementById('bl-date').value.trim(),
+                year: document.getElementById('bl-year').value.trim() || '2026',
+                tags: document.getElementById('bl-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+                summary: document.getElementById('bl-summary').value.trim(),
+                content: document.getElementById('bl-content').value.trim(),
+                embedUrl: document.getElementById('bl-embed').value.trim(),
+                pdfFile: document.getElementById('bl-pdf').value.trim(),
+                images: prev.images || [],
+                tables: JSON.parse(JSON.stringify(TABLES.blog)),
+                isDraft
+            };
+            if (editIdx.blog >= 0) STATE.blog[editIdx.blog] = obj; else STATE.blog.unshift(obj);
+            renderBlogListAdmin();
+            showToast(isDraft ? 'Đã lưu Private Draft.' : 'Đã lưu Public! Bấm Push blog.json hoặc Tải blog.json.');
+        }
+
+        /* --- GITHUB PUSH & DOWNLOAD JSON --- */
+        function toggleGhPanel() {
+            const p = document.getElementById('gh-panel');
+            p.classList.toggle('hidden');
+            const cfg = JSON.parse(localStorage.getItem(GH_KEY) || '{"repo":"ttdat1323/ttdat1323.github.io","branch":"main","token":""}');
+            document.getElementById('gh-repo').value = cfg.repo;
+            document.getElementById('gh-branch').value = cfg.branch;
+            document.getElementById('gh-token').value = cfg.token;
+        }
+        function saveGhConfig() {
+            localStorage.setItem(GH_KEY, JSON.stringify({
+                repo: document.getElementById('gh-repo').value.trim(),
+                branch: document.getElementById('gh-branch').value.trim() || 'main',
+                token: document.getElementById('gh-token').value.trim()
+            }));
+            showToast('Đã lưu GitHub Token trên trình duyệt máy bạn!');
+        }
+        function downloadJson(filename, data) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+            showToast(`Đã tải file ${filename}! Upload lên GitHub repo để cập nhật.`);
+        }
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin);
+        }
+        async function pushJson(filename, data) {
+            const cfg = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
+            if (!cfg.token || !cfg.repo) { toggleGhPanel(); return showToast('Vui lòng nhập GitHub Token trước khi Push!', true); }
+            try {
+                const url = `https://api.github.com/repos/${cfg.repo}/contents/${filename}`;
+                const headers = { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+                let sha;
+                const getRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch || 'main')}`, { headers });
+                if (getRes.ok) sha = (await getRes.json()).sha;
+                const body = { message: `Update ${filename} via Content Studio`, content: utf8ToBase64(JSON.stringify(data, null, 2)), branch: cfg.branch || 'main' };
+                if (sha) body.sha = sha;
+                const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+                if (!putRes.ok) throw new Error((await putRes.json()).message || putRes.status);
+                showToast(`Đã đẩy thành công ${filename} lên GitHub! Web sẽ cập nhật sau ~30 giây.`);
+            } catch (e) {
+                showToast(`Push thất bại: ${e.message}`, true);
+            }
+        }
+
+        /* --- INIT: TẢI DỮ LIỆU TỪ 4 FILE JSON HIỆN CÓ --- */
+        document.addEventListener('DOMContentLoaded', async () => {
+            const v = '?v=' + Date.now();
+            const load = async (f, fb) => { try { const r = await fetch(f + v); return r.ok ? await r.json() : fb; } catch { return fb; } };
+            STATE.about = await load('about.json', []);
+            STATE.publications = await load('publications.json', { journals: [], preprints: [], projects: [] });
+            STATE.problems = await load('problems.json', []);
+            STATE.blog = await load('blog.json', []);
+
+            renderAboutList(); newAboutSection();
+            switchPubSubTab('journals');
+            renderProbList(); newProblem();
+            renderBlogListAdmin(); newBlogPost();
+        });
+    </script>
+</body>
+</html>
