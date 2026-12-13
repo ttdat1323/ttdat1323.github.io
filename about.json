@@ -1,0 +1,38 @@
+[
+  {
+    "id": "about-me",
+    "subtitle": "About Me",
+    "title": "Dat T. Tran (Tran Tan Dat)",
+    "icon": "fa-user",
+    "titleFont": "slab",
+    "boxStyle": "none",
+    "boxColor": "teal",
+    "tags": ["Algebraic Number Theory", "Lattices", "Arithmetic Dynamics", "Cryptography & Coding Theory"],
+    "content": "My name is **Dat T. Tran**. I am currently a PhD student in the [School of Mathematics and Statistics](https://www.unsw.edu.au/science/our-schools/maths) at **UNSW Sydney**, under the supervision of [Professor Alina Ostafe](https://web.maths.unsw.edu.au/~alinaostafe/) and [Professor Igor Shparlinski](https://web.maths.unsw.edu.au/~igor/).\n\nPrior to joining UNSW Sydney, I earned my Master's degree in Algebra and Number Theory from VNUHCM – University of Science (2022) and my Bachelor's degree in Mathematics from Ho Chi Minh City University of Education (2019).\n\n- **Email:** ttdat1323@gmail.com\n- **Location:** Sydney, Australia / Ho Chi Minh City, Vietnam",
+    "tables": {}
+  },
+  {
+    "id": "education-employment",
+    "subtitle": "Academic Background",
+    "title": "Education & Employment",
+    "icon": "fa-user-graduate",
+    "titleFont": "slab",
+    "boxStyle": "left-accent",
+    "boxColor": "teal",
+    "tags": [],
+    "content": "**Education**\n- **Ph.D. in Mathematics** *(Current)* — UNSW Sydney, Australia. Supervisors: Prof. Alina Ostafe & Prof. Igor Shparlinski.\n- **M.Sc. in Algebra and Number Theory** *(2019 – June 2022)* — VNUHCM – University of Science. GPA: 9.16/10.0. Thesis: *Well-rounded ideal lattice of cyclic cubic fields*.\n- **B.S. in Mathematics** *(2015 – June 2019)* — Ho Chi Minh City University of Education. GPA: 3.34/4.0. Thesis: *Spectrum of homomorphism*.\n\n---\n\n**Employment**\n- **Sessional Instructor** *(2023 – Present)* — VNUHCM – University of Science.\n- **Data Analyst** *(2020 – 2021)* — Vietquant Investment Company.",
+    "tables": {}
+  },
+  {
+    "id": "seminars-translation",
+    "subtitle": "Academic Activities",
+    "title": "Seminars, Research Schools & Book Translation",
+    "icon": "fa-book-reader",
+    "titleFont": "slab",
+    "boxStyle": "card",
+    "boxColor": "slate",
+    "tags": [],
+    "content": "- **06/2024:** CIMPA School on Applied Number Theory, HCMUE.\n- **06/2023:** SEAMS School on Number Theory and Applications, IUH.\n- **02/2020:** CIMPA Research School on Group Actions in Arithmetic and Geometry, Yogyakarta, Indonesia.\n- **08/2017:** International School and Workshop on Commutative Algebra, TDTU.\n\n---\n\n**2019 – Introduction to Commutative Algebra (Vietnamese Translation)** *(M. F. Atiyah & I. G. Macdonald)*\nIn 2019, I translated *Introduction to Commutative Algebra* into Vietnamese. [View / Download PDF](Atiyah-Macdonald-VN.pdf)",
+    "tables": {}
+  }
+]
