@@ -43,14 +43,21 @@
                 </h1>
             </div>
 
-            <div class="flex bg-black/25 p-1 rounded-xl text-xs font-bold">
-                <button id="tab-problems" onclick="switchStudioTab('problems')" class="px-3.5 py-2 rounded-lg bg-hyde-accent text-white shadow transition">
+            <!-- 5 TAB ĐẦY ĐỦ -->
+            <div class="flex flex-wrap bg-black/25 p-1 rounded-xl text-xs font-bold gap-1">
+                <button id="tab-about" onclick="switchStudioTab('about')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white transition">
+                    <i class="fas fa-user mr-1"></i> About
+                </button>
+                <button id="tab-publications" onclick="switchStudioTab('publications')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white transition">
+                    <i class="fas fa-book-open mr-1"></i> Publications
+                </button>
+                <button id="tab-problems" onclick="switchStudioTab('problems')" class="px-3 py-2 rounded-lg bg-hyde-accent text-white shadow transition">
                     <i class="fas fa-lightbulb mr-1"></i> Problems
                 </button>
-                <button id="tab-elementary" onclick="switchStudioTab('elementary')" class="px-3.5 py-2 rounded-lg text-slate-300 hover:text-white transition">
+                <button id="tab-elementary" onclick="switchStudioTab('elementary')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white transition">
                     <i class="fas fa-square-root-alt mr-1"></i> Elementary Math
                 </button>
-                <button id="tab-blog" onclick="switchStudioTab('blog')" class="px-3.5 py-2 rounded-lg text-slate-300 hover:text-white transition">
+                <button id="tab-blog" onclick="switchStudioTab('blog')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white transition">
                     <i class="fas fa-pen-nib mr-1"></i> My Blog
                 </button>
             </div>
@@ -92,9 +99,12 @@
 
         <div id="studio-toast" class="hidden px-4 py-3 rounded-xl text-xs font-semibold border"></div>
 
-        <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- =========================================================
+             GIAO DIỆN CHUNG CHO: ABOUT, PROBLEMS, ELEMENTARY, BLOG
+             ========================================================= -->
+        <div id="standard-workspace" class="grid lg:grid-cols-12 gap-6 items-start">
 
-            <!-- CỘT TRÁI: DANH SÁCH BÀI VIẾT -->
+            <!-- CỘT TRÁI: DANH SÁCH -->
             <aside class="lg:col-span-4 bg-white rounded-2xl border border-lime-200 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 id="list-heading" class="font-slab text-sm font-bold text-slate-800">Danh sách Problems</h2>
@@ -104,7 +114,7 @@
                 </div>
 
                 <div class="flex items-center justify-between text-[11px] text-slate-500 bg-lime-50/70 px-3 py-2 rounded-lg">
-                    <span id="count-summary">0 Public • 0 Draft</span>
+                    <span id="count-summary">0 mục</span>
                     <button onclick="reloadFromGithub()" class="text-hyde-accent font-bold hover:underline"><i class="fas fa-sync-alt mr-1"></i>Nạp lại JSON</button>
                 </div>
 
@@ -115,7 +125,7 @@
             <section class="lg:col-span-8 bg-white rounded-2xl border border-lime-200 p-5 sm:p-6 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                     <div class="flex items-center gap-2">
-                        <span id="editor-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Đang soạn bài mới</span>
+                        <span id="editor-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Đang soạn mục mới</span>
                         <span id="draft-status-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><i class="fas fa-lock mr-1"></i>Private Draft (Ẩn trên web)</span>
                     </div>
                     <div class="flex items-center gap-2">
@@ -129,10 +139,46 @@
                 <div class="grid sm:grid-cols-2 gap-3 text-sm">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Tiêu đề (hỗ trợ LaTeX $...$)</label>
-                        <input id="f-title" type="text" oninput="updateLivePreview()" placeholder="Nhập tiêu đề bài toán hoặc bài viết..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        <input id="f-title" type="text" oninput="updateLivePreview()" placeholder="Nhập tiêu đề..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
-                    <div>
+                    <!-- DÀNH RIÊNG CHO ABOUT -->
+                    <div id="wrap-subtitle" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nhãn phụ phía trên tiêu đề (Subtitle)</label>
+                        <input id="f-subtitle" type="text" placeholder="VD: Biography, Research Focus..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                    </div>
+
+                    <div id="wrap-icon" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Icon FontAwesome (tuỳ chọn)</label>
+                        <input id="f-icon" type="text" placeholder="VD: fa-user-graduate, fa-atom, fa-university" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                    </div>
+
+                    <div id="wrap-box-style" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kiểu khung hiển thị (About)</label>
+                        <select id="f-box-style" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                            <option value="none">Không khung (Văn bản phẳng)</option>
+                            <option value="card">Card (Khung bo góc có bóng)</option>
+                            <option value="left-accent">Left Accent (Viền nhấn bên trái)</option>
+                            <option value="dashed">Dashed (Viền nét đứt)</option>
+                            <option value="minimal">Minimal (Viền mảnh)</option>
+                        </select>
+                    </div>
+
+                    <div id="wrap-box-color" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Màu sắc khung / icon (About)</label>
+                        <select id="f-box-color" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                            <option value="teal">Xanh lá mạ / Teal</option>
+                            <option value="slate">Trắng / Xám nhẹ</option>
+                            <option value="emerald">Xanh ngọc (Emerald)</option>
+                            <option value="blue">Xanh dương (Blue)</option>
+                            <option value="violet">Tím (Violet)</option>
+                            <option value="amber">Vàng cam (Amber)</option>
+                            <option value="rose">Đỏ hồng (Rose)</option>
+                        </select>
+                    </div>
+
+                    <!-- DÀNH CHO PROBLEMS / ELEMENTARY / BLOG -->
+                    <div id="wrap-date">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Ngày hiển thị</label>
                         <input id="f-date" type="text" placeholder="VD: December 14, 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
@@ -157,14 +203,30 @@
                         <input id="f-source" type="text" placeholder="VD: Shparlinski Notes, IMO 2026..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
+                    <div id="wrap-location" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Địa điểm (tuỳ chọn)</label>
+                        <input id="f-location" type="text" placeholder="VD: UNSW Sydney, Australia" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                    </div>
+
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Tags (cách nhau dấu phẩy)</label>
                         <input id="f-tags" type="text" placeholder="Number Theory, Character Sums" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
-                    <div class="sm:col-span-2">
+                    <div id="wrap-summary" class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Tóm tắt ngắn ngoài danh sách (tuỳ chọn)</label>
                         <input id="f-summary" type="text" placeholder="Để trống hệ thống sẽ tự trích đoạn đầu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                    </div>
+
+                    <div id="wrap-media" class="hidden sm:col-span-2 grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">File PDF đính kèm cũ (tuỳ chọn)</label>
+                            <input id="f-pdffile" type="text" placeholder="VD: contest-solution.pdf" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Google Drive / Slide Embed URL (tuỳ chọn)</label>
+                            <input id="f-embedurl" type="text" placeholder="https://drive.google.com/file/d/.../preview" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
                     </div>
                 </div>
 
@@ -205,31 +267,157 @@
                         <button type="button" onclick="saveCurrentEntry(false)" class="px-5 py-2.5 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                             <i class="fas fa-globe"></i> Lưu Public
                         </button>
-                        <button type="button" onclick="saveCurrentEntry(true)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                            <i class="fas fa-lock"></i> Lưu Private Draft (Chỉ mình xem)
+                        <button type="button" id="btn-save-draft" onclick="saveCurrentEntry(true)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i class="fas fa-lock"></i> Lưu Private Draft
                         </button>
                     </div>
                     <button type="button" id="btn-delete-entry" onclick="deleteCurrentEntry()" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">
-                        <i class="fas fa-trash-alt mr-1"></i> Xoá bài này
+                        <i class="fas fa-trash-alt mr-1"></i> Xoá mục này
                     </button>
                 </div>
             </section>
+        </div>
+
+        <!-- =========================================================
+             GIAO DIỆN RIÊNG CHO TAB PUBLICATIONS (journals / preprints / projects)
+             ========================================================= -->
+        <div id="publications-workspace" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-lime-200 shadow-sm">
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <button id="pub-sub-journals" onclick="switchPubSubTab('journals')" class="px-4 py-2 rounded-xl bg-hyde-accent text-white shadow">
+                        <i class="fas fa-book-open mr-1.5"></i> Journal Publications (<span id="cnt-journals">0</span>)
+                    </button>
+                    <button id="pub-sub-preprints" onclick="switchPubSubTab('preprints')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-lime-100">
+                        <i class="fas fa-file-alt mr-1.5"></i> Preprints (<span id="cnt-preprints">0</span>)
+                    </button>
+                    <button id="pub-sub-projects" onclick="switchPubSubTab('projects')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-lime-100">
+                        <i class="fas fa-project-diagram mr-1.5"></i> Research Projects (<span id="cnt-projects">0</span>)
+                    </button>
+                </div>
+                <button onclick="reloadFromGithub()" class="text-xs font-bold text-hyde-accent hover:underline">
+                    <i class="fas fa-sync-alt mr-1"></i> Nạp lại publications.json
+                </button>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                <!-- Danh sách bên trái -->
+                <aside class="lg:col-span-5 bg-white rounded-2xl border border-lime-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 id="pub-list-title" class="font-slab text-sm font-bold text-slate-800">Danh sách Journal Publications</h3>
+                        <button onclick="startNewPubItem()" class="px-3 py-1.5 rounded-lg bg-hyde-accent text-white text-xs font-bold hover:bg-lime-600 transition">
+                            <i class="fas fa-plus mr-1"></i> Thêm mới
+                        </button>
+                    </div>
+                    <div id="pub-items-list" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+                </aside>
+
+                <!-- Form chỉnh sửa bên phải -->
+                <section class="lg:col-span-7 bg-white rounded-2xl border border-lime-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                        <span id="pub-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Đang thêm mục mới</span>
+                        <button type="button" id="btn-delete-pub" onclick="deletePubItem()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200">
+                            <i class="fas fa-trash-alt mr-1"></i> Xoá mục này
+                        </button>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tên bài báo / Dự án (hỗ trợ LaTeX $...$)</label>
+                            <input id="p-title" type="text" placeholder="Nhập tiêu đề..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-authors" class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tác giả / Đồng tác giả</label>
+                            <input id="p-authors" type="text" placeholder="VD: D. T. Tran and A. Ostafe" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-journal">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tên Tạp chí (Journal)</label>
+                            <input id="p-journal" type="text" placeholder="VD: International Journal of Number Theory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-details">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Số tập / Trang (Details)</label>
+                            <input id="p-details" type="text" placeholder="VD: Vol. 18, No. 10, pp. 2145–2160" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-year">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Năm (Year)</label>
+                            <input id="p-year" type="text" placeholder="VD: 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-pdflink">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Link PDF (tuỳ chọn)</label>
+                            <input id="p-pdflink" type="text" placeholder="https://arxiv.org/pdf/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-link">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Link DOI / Tạp chí (tuỳ chọn)</label>
+                            <input id="p-link" type="text" placeholder="https://doi.org/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-arxivlink" class="hidden">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Link arXiv (tuỳ chọn)</label>
+                            <input id="p-arxivlink" type="text" placeholder="https://arxiv.org/abs/2610.00893" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-arxivlabel" class="hidden">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nhãn nút arXiv</label>
+                            <input id="p-arxivlabel" type="text" placeholder="VD: arXiv:2610.00893" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <!-- DÀNH RIÊNG CHO PROJECTS -->
+                        <div id="p-wrap-period" class="hidden">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Thời gian (Period)</label>
+                            <input id="p-period" type="text" placeholder="VD: 2025 – Present" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-collab" class="hidden">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Collaborators</label>
+                            <input id="p-collab" type="text" placeholder="VD: Prof. Igor E. Shparlinski, Prof. Alina Ostafe" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        </div>
+
+                        <div id="p-wrap-desc" class="hidden sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Mô tả dự án (Description)</label>
+                            <textarea id="p-desc" rows="5" placeholder="Mô tả nội dung nghiên cứu..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-hyde-accent"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex items-center gap-3">
+                        <button type="button" onclick="savePubItem()" class="px-5 py-2.5 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i class="fas fa-check"></i> Lưu vào danh sách Publications
+                        </button>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 
     <script>
         let currentTab = 'problems';
-        let store = { problems: [], elementary: [], blog: [] };
+        let pubSubTab = 'journals';
+        let store = {
+            about: [],
+            publications: { journals: [], preprints: [], projects: [] },
+            problems: [],
+            elementary: [],
+            blog: []
+        };
         let editingId = null;
+        let editingPubIndex = -1;
         let previewVisible = true;
 
         const FILE_MAP = {
+            about: 'about.json',
+            publications: 'publications.json',
             problems: 'problems.json',
             elementary: 'elementary.json',
             blog: 'blog.json'
         };
 
         const STORAGE_KEYS = {
+            about: 'studio_cache_about_v1',
+            publications: 'studio_cache_publications_v1',
             problems: 'studio_cache_problems_v1',
             elementary: 'studio_cache_elementary_v1',
             blog: 'studio_cache_blog_v1'
@@ -293,17 +481,14 @@
                 return `<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${quickRender(body.trim(), tables)}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`;
             });
 
-            // Heading hỗ trợ Table of Contents
             s = s.replace(/^###\s+(.+)$/gm, '<h5 class="font-slab text-sm font-bold text-slate-800 mt-4 mb-1.5">$1</h5>');
             s = s.replace(/^##\s+(.+)$/gm, '<h4 class="font-slab text-base font-bold text-hyde-accent mt-5 mb-2 border-b border-slate-200 pb-1">$1</h4>');
             s = s.replace(/^#\s+(.+)$/gm, '<h3 class="font-slab text-lg font-bold text-slate-900 mt-6 mb-2">$1</h3>');
 
-            // Chèn PDF dạng lật từng trang
             s = s.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
                 return `<div class="my-2 px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-700 font-semibold">[PDF Flipbook: ${(label || url).trim()}]</div>`;
             });
 
-            // Chèn bảng
             s = s.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const t = (tables || {})[code];
                 if (!t) return `<code>[[${code}]]</code>`;
@@ -318,7 +503,6 @@
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
 
-            // Xử lý từng block đoạn văn & enumerate (a), 1), i))
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
             return blocks.map(block => {
                 if (block.startsWith('<div') || block.startsWith('<details') || block.startsWith('<h') || block.startsWith('<table') || block.startsWith('<hr')) {
@@ -373,24 +557,54 @@
 
         function switchStudioTab(tab) {
             currentTab = tab;
-            ['problems', 'elementary', 'blog'].forEach(t => {
+            ['about', 'publications', 'problems', 'elementary', 'blog'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 const active = t === tab;
                 btn.className = active
-                    ? 'px-3.5 py-2 rounded-lg bg-hyde-accent text-white shadow transition'
-                    : 'px-3.5 py-2 rounded-lg text-slate-300 hover:text-white transition';
+                    ? 'px-3 py-2 rounded-lg bg-hyde-accent text-white shadow transition'
+                    : 'px-3 py-2 rounded-lg text-slate-300 hover:text-white transition';
             });
 
-            const titles = { problems: 'Danh sách Problems', elementary: 'Danh sách Elementary Math', blog: 'Danh sách My Blog' };
-            document.getElementById('list-heading').textContent = titles[tab];
             document.getElementById('dl-filename').textContent = FILE_MAP[tab];
 
+            const isPub = tab === 'publications';
+            document.getElementById('standard-workspace').classList.toggle('hidden', isPub);
+            document.getElementById('publications-workspace').classList.toggle('hidden', !isPub);
+
+            if (isPub) {
+                switchPubSubTab(pubSubTab);
+                return;
+            }
+
+            const titles = {
+                about: 'Danh sách Section (About)',
+                problems: 'Danh sách Problems',
+                elementary: 'Danh sách Elementary Math',
+                blog: 'Danh sách My Blog'
+            };
+            document.getElementById('list-heading').textContent = titles[tab];
+
+            const isAbout = tab === 'about';
             const isProb = tab === 'problems';
+            const isBlogOrElem = tab === 'blog' || tab === 'elementary';
+
+            // Ẩn/hiện các ô nhập liệu tương ứng từng tab
+            document.getElementById('wrap-subtitle').classList.toggle('hidden', !isAbout);
+            document.getElementById('wrap-icon').classList.toggle('hidden', !isAbout);
+            document.getElementById('wrap-box-style').classList.toggle('hidden', !isAbout);
+            document.getElementById('wrap-box-color').classList.toggle('hidden', !isAbout);
+
+            document.getElementById('wrap-date').classList.toggle('hidden', isAbout);
             document.getElementById('wrap-status').classList.toggle('hidden', !isProb);
             document.getElementById('wrap-source').classList.toggle('hidden', !isProb);
             document.getElementById('wrap-remarks').classList.toggle('hidden', !isProb);
-            document.getElementById('wrap-year').classList.toggle('hidden', isProb);
-            document.getElementById('content-label').textContent = isProb ? 'Phát biểu bài toán (Statement)' : 'Nội dung bài viết (LaTeX + Rich Text)';
+            document.getElementById('wrap-year').classList.toggle('hidden', !isBlogOrElem);
+            document.getElementById('wrap-location').classList.toggle('hidden', !isBlogOrElem);
+            document.getElementById('wrap-summary').classList.toggle('hidden', isAbout);
+            document.getElementById('wrap-media').classList.toggle('hidden', !isBlogOrElem);
+            document.getElementById('btn-save-draft').classList.toggle('hidden', isAbout);
+
+            document.getElementById('content-label').textContent = isProb ? 'Phát biểu bài toán (Statement)' : 'Nội dung (LaTeX + Rich Text)';
 
             renderEntriesList();
             startNewEntry();
@@ -398,41 +612,66 @@
 
         function renderEntriesList() {
             const list = store[currentTab] || [];
-            const pubCount = list.filter(x => !x.isDraft).length;
-            const draftCount = list.filter(x => x.isDraft).length;
-            document.getElementById('count-summary').textContent = `${pubCount} Public • ${draftCount} Draft`;
+            if (currentTab === 'about') {
+                document.getElementById('count-summary').textContent = `${list.length} Section trên trang chủ`;
+            } else {
+                const pubCount = list.filter(x => !x.isDraft).length;
+                const draftCount = list.filter(x => x.isDraft).length;
+                document.getElementById('count-summary').textContent = `${pubCount} Public • ${draftCount} Draft`;
+            }
 
             const container = document.getElementById('entries-list');
             if (!list.length) {
-                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có bài nào.</div>`;
+                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có mục nào.</div>`;
                 return;
             }
-            container.innerHTML = list.map(item => `
+            container.innerHTML = list.map((item, idx) => `
                 <div onclick="loadEntryToForm('${item.id}')" class="p-3 rounded-xl border cursor-pointer transition ${item.id === editingId ? 'border-hyde-accent bg-lime-50' : 'border-slate-200 hover:border-hyde-accent'}">
                     <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.isDraft ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
-                            ${item.isDraft ? '🔒 Draft' : '🌐 Public'}
-                        </span>
-                        <span class="text-[11px] text-slate-400">${escapeHtml(item.date || '')}</span>
+                        ${currentTab === 'about'
+                            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">Section #${idx + 1}</span>`
+                            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.isDraft ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${item.isDraft ? '🔒 Draft' : '🌐 Public'}</span>`
+                        }
+                        <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                            <button type="button" onclick="moveEntry(${idx}, -1)" title="Đưa lên" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↑</button>
+                            <button type="button" onclick="moveEntry(${idx}, 1)" title="Đưa xuống" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↓</button>
+                        </div>
                     </div>
                     <div class="font-bold text-xs text-slate-800 line-clamp-2">${escapeHtml(item.title || '(Không tiêu đề)')}</div>
+                    ${item.date ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(item.date)}</div>` : ''}
                 </div>
             `).join('');
+        }
+
+        function moveEntry(idx, dir) {
+            const list = store[currentTab];
+            const target = idx + dir;
+            if (target < 0 || target >= list.length) return;
+            [list[idx], list[target]] = [list[target], list[idx]];
+            localStorage.setItem(STORAGE_KEYS[currentTab], JSON.stringify(list));
+            renderEntriesList();
         }
 
         function startNewEntry() {
             editingId = null;
             document.getElementById('f-title').value = '';
+            document.getElementById('f-subtitle').value = '';
+            document.getElementById('f-icon').value = '';
+            document.getElementById('f-box-style').value = 'none';
+            document.getElementById('f-box-color').value = 'teal';
             document.getElementById('f-date').value = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
             document.getElementById('f-status').value = 'Open';
             document.getElementById('f-year').value = String(new Date().getFullYear());
             document.getElementById('f-source').value = '';
+            document.getElementById('f-location').value = '';
             document.getElementById('f-tags').value = '';
             document.getElementById('f-summary').value = '';
+            document.getElementById('f-pdffile').value = '';
+            document.getElementById('f-embedurl').value = '';
             document.getElementById('f-content').value = '';
             document.getElementById('f-remarks').value = '';
 
-            document.getElementById('editor-mode-badge').textContent = 'Đang soạn bài mới';
+            document.getElementById('editor-mode-badge').textContent = 'Đang soạn mục mới';
             document.getElementById('draft-status-badge').classList.add('hidden');
             document.getElementById('btn-delete-entry').classList.add('hidden');
             renderEntriesList();
@@ -444,17 +683,24 @@
             if (!item) return;
             editingId = id;
             document.getElementById('f-title').value = item.title || '';
+            document.getElementById('f-subtitle').value = item.subtitle || '';
+            document.getElementById('f-icon').value = item.icon || '';
+            document.getElementById('f-box-style').value = item.boxStyle || 'none';
+            document.getElementById('f-box-color').value = item.boxColor || 'teal';
             document.getElementById('f-date').value = item.date || '';
             document.getElementById('f-status').value = item.status || 'Open';
             document.getElementById('f-year').value = item.year || '2026';
             document.getElementById('f-source').value = item.source || '';
+            document.getElementById('f-location').value = item.location || '';
             document.getElementById('f-tags').value = (item.tags || []).join(', ');
             document.getElementById('f-summary').value = item.summary || '';
+            document.getElementById('f-pdffile').value = item.pdfFile || '';
+            document.getElementById('f-embedurl').value = item.embedUrl || '';
             document.getElementById('f-content').value = currentTab === 'problems' ? (item.statement || '') : (item.content || '');
             document.getElementById('f-remarks').value = item.remarks || '';
 
-            document.getElementById('editor-mode-badge').textContent = 'Đang sửa bài';
-            document.getElementById('draft-status-badge').classList.toggle('hidden', !item.isDraft);
+            document.getElementById('editor-mode-badge').textContent = 'Đang sửa mục';
+            document.getElementById('draft-status-badge').classList.toggle('hidden', currentTab === 'about' || !item.isDraft);
             document.getElementById('btn-delete-entry').classList.remove('hidden');
             renderEntriesList();
             updateLivePreview();
@@ -462,15 +708,29 @@
 
         function saveCurrentEntry(isDraft) {
             const title = document.getElementById('f-title').value.trim();
-            if (!title) { showToast('Vui lòng nhập tiêu đề bài viết!', 'err'); return; }
+            if (!title) { showToast('Vui lòng nhập tiêu đề!', 'err'); return; }
 
             const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
-            const prefix = currentTab === 'problems' ? 'prob-' : currentTab === 'elementary' ? 'elem-' : 'blog-';
+            const prefix = currentTab === 'about' ? 'sec-' : currentTab === 'problems' ? 'prob-' : currentTab === 'elementary' ? 'elem-' : 'blog-';
             const id = editingId || (prefix + Date.now());
             const existing = (store[currentTab] || []).find(x => x.id === id) || {};
 
             let entry;
-            if (currentTab === 'problems') {
+            if (currentTab === 'about') {
+                entry = {
+                    ...existing,
+                    id,
+                    title,
+                    subtitle: document.getElementById('f-subtitle').value.trim(),
+                    icon: document.getElementById('f-icon').value.trim(),
+                    titleFont: existing.titleFont || 'slab',
+                    boxStyle: document.getElementById('f-box-style').value,
+                    boxColor: document.getElementById('f-box-color').value,
+                    tags,
+                    content: document.getElementById('f-content').value,
+                    tables: existing.tables || {}
+                };
+            } else if (currentTab === 'problems') {
                 entry = {
                     ...existing,
                     id,
@@ -492,9 +752,12 @@
                     title,
                     date: document.getElementById('f-date').value.trim(),
                     year: document.getElementById('f-year').value.trim() || '2026',
+                    location: document.getElementById('f-location').value.trim(),
                     tags,
                     summary: document.getElementById('f-summary').value.trim(),
                     content: document.getElementById('f-content').value,
+                    pdfFile: document.getElementById('f-pdffile').value.trim(),
+                    embedUrl: document.getElementById('f-embedurl').value.trim(),
                     images: existing.images || [],
                     tables: existing.tables || {},
                     isDraft
@@ -503,12 +766,15 @@
 
             const idx = store[currentTab].findIndex(x => x.id === id);
             if (idx >= 0) store[currentTab][idx] = entry;
+            else if (currentTab === 'about') store[currentTab].push(entry);
             else store[currentTab].unshift(entry);
 
             localStorage.setItem(STORAGE_KEYS[currentTab], JSON.stringify(store[currentTab]));
             editingId = id;
             loadEntryToForm(id);
-            showToast(isDraft ? 'Đã lưu Private Draft (chỉ lưu trên trình duyệt, không đẩy lên web).' : 'Đã lưu Public! Bấm "Push Public" để cập nhật lên GitHub.');
+            showToast(isDraft && currentTab !== 'about'
+                ? 'Đã lưu Private Draft (chỉ lưu trên trình duyệt, không đẩy lên web).'
+                : `Đã lưu vào ${FILE_MAP[currentTab]}! Bấm "Push Public" để cập nhật lên GitHub.`);
         }
 
         function deleteCurrentEntry() {
@@ -516,13 +782,188 @@
             store[currentTab] = store[currentTab].filter(x => x.id !== editingId);
             localStorage.setItem(STORAGE_KEYS[currentTab], JSON.stringify(store[currentTab]));
             startNewEntry();
-            showToast('Đã xoá bài khỏi danh sách.');
+            showToast('Đã xoá mục khỏi danh sách.');
+        }
+
+        /* =========================================================
+           QUẢN LÝ PUBLICATIONS (journals / preprints / projects)
+           ========================================================= */
+        function switchPubSubTab(sub) {
+            pubSubTab = sub;
+            ['journals', 'preprints', 'projects'].forEach(k => {
+                const btn = document.getElementById(`pub-sub-${k}`);
+                btn.className = k === sub
+                    ? 'px-4 py-2 rounded-xl bg-hyde-accent text-white shadow'
+                    : 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-lime-100';
+            });
+
+            const labels = {
+                journals: 'Danh sách Journal Publications',
+                preprints: 'Danh sách Preprints',
+                projects: 'Danh sách Research Projects'
+            };
+            document.getElementById('pub-list-title').textContent = labels[sub];
+
+            const isProj = sub === 'projects';
+            const isJournal = sub === 'journals';
+            const isPreprint = sub === 'preprints';
+
+            document.getElementById('p-wrap-authors').classList.toggle('hidden', isProj);
+            document.getElementById('p-wrap-journal').classList.toggle('hidden', !isJournal);
+            document.getElementById('p-wrap-details').classList.toggle('hidden', !isJournal);
+            document.getElementById('p-wrap-year').classList.toggle('hidden', isProj);
+            document.getElementById('p-wrap-pdflink').classList.toggle('hidden', isProj);
+            document.getElementById('p-wrap-link').classList.toggle('hidden', !isJournal);
+            document.getElementById('p-wrap-arxivlink').classList.toggle('hidden', !isPreprint);
+            document.getElementById('p-wrap-arxivlabel').classList.toggle('hidden', !isPreprint);
+
+            document.getElementById('p-wrap-period').classList.toggle('hidden', !isProj);
+            document.getElementById('p-wrap-collab').classList.toggle('hidden', !isProj);
+            document.getElementById('p-wrap-desc').classList.toggle('hidden', !isProj);
+
+            renderPubItemsList();
+            startNewPubItem();
+        }
+
+        function updatePubCounts() {
+            const pub = store.publications || { journals: [], preprints: [], projects: [] };
+            document.getElementById('cnt-journals').textContent = (pub.journals || []).length;
+            document.getElementById('cnt-preprints').textContent = (pub.preprints || []).length;
+            document.getElementById('cnt-projects').textContent = (pub.projects || []).length;
+        }
+
+        function renderPubItemsList() {
+            updatePubCounts();
+            const list = (store.publications && store.publications[pubSubTab]) || [];
+            const container = document.getElementById('pub-items-list');
+            if (!list.length) {
+                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có mục nào.</div>`;
+                return;
+            }
+            container.innerHTML = list.map((item, idx) => `
+                <div onclick="loadPubItem(${idx})" class="p-3 rounded-xl border cursor-pointer transition ${idx === editingPubIndex ? 'border-hyde-accent bg-lime-50' : 'border-slate-200 hover:border-hyde-accent'}">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">#${idx + 1} ${item.year || item.period || ''}</span>
+                        <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                            <button type="button" onclick="movePubItem(${idx}, -1)" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↑</button>
+                            <button type="button" onclick="movePubItem(${idx}, 1)" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↓</button>
+                        </div>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 line-clamp-2">${escapeHtml(item.title || '')}</div>
+                    ${item.authors ? `<div class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.authors)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function movePubItem(idx, dir) {
+            const list = store.publications[pubSubTab];
+            const target = idx + dir;
+            if (target < 0 || target >= list.length) return;
+            [list[idx], list[target]] = [list[target], list[idx]];
+            localStorage.setItem(STORAGE_KEYS.publications, JSON.stringify(store.publications));
+            renderPubItemsList();
+        }
+
+        function startNewPubItem() {
+            editingPubIndex = -1;
+            ['p-title', 'p-authors', 'p-journal', 'p-details', 'p-year', 'p-pdflink', 'p-link', 'p-arxivlink', 'p-arxivlabel', 'p-period', 'p-collab', 'p-desc'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('pub-mode-badge').textContent = 'Đang thêm mục mới';
+            document.getElementById('btn-delete-pub').classList.add('hidden');
+            renderPubItemsList();
+        }
+
+        function loadPubItem(idx) {
+            const item = (store.publications[pubSubTab] || [])[idx];
+            if (!item) return;
+            editingPubIndex = idx;
+            document.getElementById('p-title').value = item.title || '';
+            document.getElementById('p-authors').value = item.authors || '';
+            document.getElementById('p-journal').value = item.journal || '';
+            document.getElementById('p-details').value = item.details || '';
+            document.getElementById('p-year').value = item.year || '';
+            document.getElementById('p-pdflink').value = item.pdfLink || '';
+            document.getElementById('p-link').value = item.link || '';
+            document.getElementById('p-arxivlink').value = item.arxivLink || '';
+            document.getElementById('p-arxivlabel').value = item.arxivLabel || '';
+            document.getElementById('p-period').value = item.period || '';
+            document.getElementById('p-collab').value = item.collaborators || '';
+            document.getElementById('p-desc').value = item.description || '';
+
+            document.getElementById('pub-mode-badge').textContent = `Đang sửa mục #${idx + 1}`;
+            document.getElementById('btn-delete-pub').classList.remove('hidden');
+            renderPubItemsList();
+        }
+
+        function savePubItem() {
+            const title = document.getElementById('p-title').value.trim();
+            if (!title) { showToast('Vui lòng nhập tiêu đề!', 'err'); return; }
+
+            let obj;
+            if (pubSubTab === 'journals') {
+                obj = {
+                    title,
+                    authors: document.getElementById('p-authors').value.trim(),
+                    journal: document.getElementById('p-journal').value.trim(),
+                    details: document.getElementById('p-details').value.trim(),
+                    year: document.getElementById('p-year').value.trim(),
+                    pdfLink: document.getElementById('p-pdflink').value.trim(),
+                    link: document.getElementById('p-link').value.trim()
+                };
+            } else if (pubSubTab === 'preprints') {
+                obj = {
+                    title,
+                    authors: document.getElementById('p-authors').value.trim(),
+                    year: document.getElementById('p-year').value.trim(),
+                    pdfLink: document.getElementById('p-pdflink').value.trim(),
+                    arxivLink: document.getElementById('p-arxivlink').value.trim(),
+                    arxivLabel: document.getElementById('p-arxivlabel').value.trim()
+                };
+            } else {
+                obj = {
+                    title,
+                    period: document.getElementById('p-period').value.trim(),
+                    collaborators: document.getElementById('p-collab').value.trim(),
+                    description: document.getElementById('p-desc').value.trim()
+                };
+            }
+
+            if (!store.publications[pubSubTab]) store.publications[pubSubTab] = [];
+            if (editingPubIndex >= 0) {
+                store.publications[pubSubTab][editingPubIndex] = obj;
+            } else {
+                store.publications[pubSubTab].unshift(obj);
+                editingPubIndex = 0;
+            }
+
+            localStorage.setItem(STORAGE_KEYS.publications, JSON.stringify(store.publications));
+            loadPubItem(editingPubIndex);
+            showToast('Đã lưu vào publications.json! Bấm "Push Public" để cập nhật lên GitHub.');
+        }
+
+        function deletePubItem() {
+            if (editingPubIndex < 0) return;
+            store.publications[pubSubTab].splice(editingPubIndex, 1);
+            localStorage.setItem(STORAGE_KEYS.publications, JSON.stringify(store.publications));
+            startNewPubItem();
+            showToast('Đã xoá mục khỏi Publications.');
+        }
+
+        /* =========================================================
+           EXPORT & PUSH GITHUB (CHO TẤT CẢ 5 FILE JSON)
+           ========================================================= */
+        function getExportDataForCurrentTab() {
+            if (currentTab === 'about' || currentTab === 'publications') {
+                return store[currentTab];
+            }
+            return (store[currentTab] || []).filter(x => !x.isDraft);
         }
 
         function downloadActiveJson() {
             const filename = FILE_MAP[currentTab];
-            const publicItems = (store[currentTab] || []).filter(x => !x.isDraft);
-            const blob = new Blob([JSON.stringify(publicItems, null, 2)], { type: 'application/json' });
+            const payload = getExportDataForCurrentTab();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = filename;
@@ -557,7 +998,7 @@
             }
 
             const filename = FILE_MAP[currentTab];
-            const publicItems = (store[currentTab] || []).filter(x => !x.isDraft);
+            const payload = getExportDataForCurrentTab();
             const btn = document.getElementById('btn-push-gh');
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang Push...';
@@ -573,7 +1014,7 @@
                     sha = info.sha;
                 }
 
-                const jsonStr = JSON.stringify(publicItems, null, 2);
+                const jsonStr = JSON.stringify(payload, null, 2);
                 const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
                 const putBody = { message: `Update ${filename} via Content Studio`, content: encoded, branch };
                 if (sha) putBody.sha = sha;
@@ -589,7 +1030,7 @@
                 });
 
                 if (!putRes.ok) throw new Error(`GitHub API ${putRes.status}`);
-                showToast(`Đã Push thành công ${filename} (${publicItems.length} bài Public) lên GitHub!`);
+                showToast(`Đã Push thành công ${filename} lên GitHub!`);
             } catch (err) {
                 showToast(`Lỗi Push GitHub: ${err.message}`, 'err');
             } finally {
@@ -600,19 +1041,27 @@
 
         async function reloadFromGithub() {
             const v = '?v=' + Date.now();
-            for (const key of ['problems', 'elementary', 'blog']) {
+            for (const key of ['about', 'publications', 'problems', 'elementary', 'blog']) {
                 try {
                     const r = await fetch(FILE_MAP[key] + v);
                     if (r.ok) {
                         const remote = await r.json();
-                        const localDrafts = (store[key] || []).filter(x => x.isDraft);
-                        store[key] = [...localDrafts, ...remote];
+                        if (key === 'about' || key === 'publications') {
+                            store[key] = remote;
+                        } else {
+                            const localDrafts = (store[key] || []).filter(x => x.isDraft);
+                            store[key] = [...localDrafts, ...remote];
+                        }
                         localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(store[key]));
                     }
                 } catch {}
             }
-            renderEntriesList();
-            showToast('Đã đồng bộ dữ liệu mới nhất từ file JSON!');
+            if (currentTab === 'publications') {
+                renderPubItemsList();
+            } else {
+                renderEntriesList();
+            }
+            showToast('Đã đồng bộ dữ liệu mới nhất từ các file JSON!');
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -620,7 +1069,7 @@
             document.getElementById('gh-branch').value = localStorage.getItem('gh_branch') || 'main';
             document.getElementById('gh-token').value = localStorage.getItem('gh_token') || '';
 
-            for (const key of ['problems', 'elementary', 'blog']) {
+            for (const key of ['about', 'publications', 'problems', 'elementary', 'blog']) {
                 const cached = localStorage.getItem(STORAGE_KEYS[key]);
                 if (cached) {
                     try { store[key] = JSON.parse(cached); } catch {}
