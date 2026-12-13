@@ -231,7 +231,7 @@
                 </div>
 
                 <!-- THANH CÔNG CỤ CHÈN NHANH -->
-                <div class="space-y-1.5">
+                <div class="space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label id="content-label" class="text-xs font-bold text-slate-700">Nội dung chính (LaTeX + Rich Text)</label>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
@@ -240,9 +240,70 @@
                             <button type="button" onclick="insertSnippet('enum-alpha')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ a) b) c)</button>
                             <button type="button" onclick="insertSnippet('enum-num')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ 1) 2) 3)</button>
                             <button type="button" onclick="insertSnippet('enum-roman')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ i) ii) iii)</button>
+                            <button type="button" onclick="toggleTableBuilder()" class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100"><i class="fas fa-table mr-1"></i>+ Tạo Bảng</button>
+                            <button type="button" onclick="toggleImageBuilder()" class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-300 hover:bg-purple-100"><i class="fas fa-image mr-1"></i>+ Chèn Hình</button>
                             <button type="button" onclick="insertSnippet('heading')" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">+ Heading TOC</button>
                             <button type="button" onclick="insertSnippet('pdf')" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">+ PDF Lật trang</button>
                         </div>
+                    </div>
+
+                    <!-- KHUNG TẠO BẢNG TRỰC QUAN -->
+                    <div id="table-builder-panel" class="hidden p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-slab font-bold text-amber-900"><i class="fas fa-table mr-1.5"></i>Trình tạo Bảng (chèn mã <code>[[TABLE_k]]</code>)</span>
+                            <button type="button" onclick="toggleTableBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="grid sm:grid-cols-4 gap-2 items-end">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Số dòng</label>
+                                <input id="tb-rows" type="number" min="1" max="30" value="3" onchange="rebuildTableGrid()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Số cột</label>
+                                <input id="tb-cols" type="number" min="1" max="12" value="3" onchange="rebuildTableGrid()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block font-bold text-slate-600 mb-1">Chú thích bảng (Caption - tuỳ chọn)</label>
+                                <input id="tb-caption" type="text" placeholder="VD: Bảng tổng hợp kết quả..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                            <input id="tb-has-header" type="checkbox" checked class="rounded text-hyde-accent"> Dòng đầu tiên là tiêu đề cột (Header)
+                        </label>
+                        <div id="tb-grid-container" class="overflow-x-auto bg-white p-2 rounded-lg border border-amber-200"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div id="existing-tables-chips" class="flex flex-wrap gap-1.5"></div>
+                            <button type="button" onclick="insertGeneratedTable()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm">
+                                <i class="fas fa-plus-circle mr-1"></i> Chèn Bảng vào bài
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KHUNG CHÈN HÌNH ẢNH -->
+                    <div id="image-builder-panel" class="hidden p-4 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-slab font-bold text-purple-900"><i class="fas fa-image mr-1.5"></i>Chèn Hình ảnh (File trên GitHub hoặc Link ảnh)</span>
+                            <button type="button" onclick="toggleImageBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Tên file ảnh hoặc URL</label>
+                                <input id="img-src" type="text" placeholder="VD: NTDU_14_1.jpg hoặc https://..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Chú thích hình (Caption - tuỳ chọn)</label>
+                                <input id="img-cap" type="text" placeholder="Mô tả hình ảnh..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="insertInlineImage()" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm">
+                                <i class="fas fa-code mr-1"></i> Chèn vào vị trí con trỏ (![caption](url))
+                            </button>
+                            <button type="button" id="btn-add-gallery-img" onclick="addGalleryImage()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-300 font-bold">
+                                <i class="fas fa-images mr-1"></i> Thêm vào Gallery cuối bài
+                            </button>
+                        </div>
+                        <div id="gallery-images-list" class="flex flex-wrap gap-2"></div>
                     </div>
 
                     <div id="split-editor-grid" class="grid md:grid-cols-2 gap-4">
@@ -300,7 +361,6 @@
             </div>
 
             <div class="grid lg:grid-cols-12 gap-6 items-start">
-                <!-- Danh sách bên trái -->
                 <aside class="lg:col-span-5 bg-white rounded-2xl border border-lime-200 p-4 shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 id="pub-list-title" class="font-slab text-sm font-bold text-slate-800">Danh sách Journal Publications</h3>
@@ -311,7 +371,6 @@
                     <div id="pub-items-list" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
                 </aside>
 
-                <!-- Form chỉnh sửa bên phải -->
                 <section class="lg:col-span-7 bg-white rounded-2xl border border-lime-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                         <span id="pub-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Đang thêm mục mới</span>
@@ -366,7 +425,6 @@
                             <input id="p-arxivlabel" type="text" placeholder="VD: arXiv:2610.00893" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                         </div>
 
-                        <!-- DÀNH RIÊNG CHO PROJECTS -->
                         <div id="p-wrap-period" class="hidden">
                             <label class="block text-xs font-bold text-slate-600 mb-1">Thời gian (Period)</label>
                             <input id="p-period" type="text" placeholder="VD: 2025 – Present" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
@@ -406,6 +464,8 @@
         let editingId = null;
         let editingPubIndex = -1;
         let previewVisible = true;
+        let currentTables = {};
+        let currentImages = [];
 
         const FILE_MAP = {
             about: 'about.json',
@@ -489,13 +549,19 @@
                 return `<div class="my-2 px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-700 font-semibold">[PDF Flipbook: ${(label || url).trim()}]</div>`;
             });
 
+            // Hiển thị Bảng [[TABLE_k]] ngay trong Live Preview
             s = s.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const t = (tables || {})[code];
-                if (!t) return `<code>[[${code}]]</code>`;
-                return `<table class="my-2 w-full border-collapse text-xs">${t.rows.map((r, i) => `<tr>${r.map(c => `<${i === 0 && t.hasHeader ? 'th' : 'td'} class="border border-slate-300 px-2 py-1 text-left">${escapeHtml(c)}</${i === 0 && t.hasHeader ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
+                if (!t || !Array.isArray(t.rows)) return `<code class="text-rose-600">[[${code}]]</code>`;
+                const cap = t.caption ? `<div class="text-[11px] italic text-slate-500 mb-1">${escapeHtml(t.caption)}</div>` : '';
+                return `<div class="my-2.5 overflow-x-auto">${cap}<table class="w-full border-collapse text-xs bg-white">${t.rows.map((r, i) => `<tr>${r.map(c => `<${i === 0 && t.hasHeader ? 'th' : 'td'} class="border border-slate-300 px-2.5 py-1.5 text-left ${i === 0 && t.hasHeader ? 'bg-lime-100/70 font-bold' : ''}">${escapeHtml(c)}</${i === 0 && t.hasHeader ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table></div>`;
             });
 
-            s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<div class="my-2 text-xs text-indigo-600">[Hình ảnh: $2 ($1)]</div>');
+            // Hiển thị Hình ảnh ![caption](url) ngay trong Live Preview
+            s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, cap, url) => {
+                return `<figure class="my-2.5 rounded-lg overflow-hidden border border-slate-200 bg-white p-2 text-center"><img src="${url}" alt="${cap}" class="max-h-48 mx-auto rounded object-contain" onerror="this.style.display='none'"><figcaption class="text-[11px] text-slate-500 mt-1">🖼️ ${cap || url}</figcaption></figure>`;
+            });
+
             s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)/g, (m, u1, l1, l2, u2) => `<a href="${u1 || u2}" target="_blank" class="text-hyde-accent underline font-semibold">${l1 || l2}</a>`);
             s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
             s = s.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
@@ -505,7 +571,7 @@
 
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
             return blocks.map(block => {
-                if (block.startsWith('<div') || block.startsWith('<details') || block.startsWith('<h') || block.startsWith('<table') || block.startsWith('<hr')) {
+                if (block.startsWith('<div') || block.startsWith('<details') || block.startsWith('<h') || block.startsWith('<table') || block.startsWith('<hr') || block.startsWith('<figure')) {
                     return block;
                 }
                 const lines = block.split('\n');
@@ -522,7 +588,7 @@
             const title = document.getElementById('f-title').value.trim();
             const content = document.getElementById('f-content').value;
             const box = document.getElementById('live-preview-body');
-            box.innerHTML = (title ? `<h3 class="font-slab text-base font-bold text-slate-900 mb-3 pb-2 border-b border-slate-200">${escapeHtml(title)}</h3>` : '') + quickRender(content, {});
+            box.innerHTML = (title ? `<h3 class="font-slab text-base font-bold text-slate-900 mb-3 pb-2 border-b border-slate-200">${escapeHtml(title)}</h3>` : '') + quickRender(content, currentTables);
             if (window.MathJax && window.MathJax.typesetPromise) {
                 window.MathJax.typesetClear && window.MathJax.typesetClear([box]);
                 window.MathJax.typesetPromise([box]).catch(() => {});
@@ -536,8 +602,16 @@
             document.getElementById('preview-toggle-label').textContent = previewVisible ? 'Ẩn Preview' : 'Hiện Preview';
         }
 
-        function insertSnippet(type) {
+        function insertAtCursor(snippet) {
             const ta = document.getElementById('f-content');
+            const start = ta.selectionStart;
+            ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(ta.selectionEnd);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + snippet.length;
+            updateLivePreview();
+        }
+
+        function insertSnippet(type) {
             const snippets = {
                 problem: `\n\\begin{problem}[1]\nPhát biểu bài toán...\n\\end{problem}\n`,
                 solution: `\n\\begin{solution}[Show Proof / Solution]\nNội dung chứng minh hoặc lời giải...\n\\end{solution}\n`,
@@ -547,14 +621,118 @@
                 heading: `\n## Tên đề mục lớn\n`,
                 pdf: `\n[[PDF_PAGES: ten-file.pdf | Tên tài liệu]]\n`
             };
-            const snip = snippets[type] || '';
-            const start = ta.selectionStart;
-            ta.value = ta.value.slice(0, start) + snip + ta.value.slice(ta.selectionEnd);
-            ta.focus();
-            ta.selectionStart = ta.selectionEnd = start + snip.length;
-            updateLivePreview();
+            insertAtCursor(snippets[type] || '');
         }
 
+        /* =========================================================
+           TRÌNH TẠO BẢNG ([[TABLE_k]])
+           ========================================================= */
+        function toggleTableBuilder() {
+            const panel = document.getElementById('table-builder-panel');
+            const willShow = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (willShow) {
+                rebuildTableGrid();
+                renderExistingTablesChips();
+            }
+        }
+
+        function rebuildTableGrid() {
+            const rows = Math.max(1, Math.min(30, parseInt(document.getElementById('tb-rows').value || '3', 10)));
+            const cols = Math.max(1, Math.min(12, parseInt(document.getElementById('tb-cols').value || '3', 10)));
+            const container = document.getElementById('tb-grid-container');
+            let html = '<table class="w-full border-collapse"><tbody>';
+            for (let r = 0; r < rows; r++) {
+                html += '<tr>';
+                for (let c = 0; c < cols; c++) {
+                    const ph = r === 0 ? `Cột ${c + 1}` : `Ô (${r},${c + 1})`;
+                    html += `<td class="p-1 border border-slate-200"><input data-r="${r}" data-c="${c}" type="text" placeholder="${ph}" class="tb-cell w-full px-2 py-1 text-xs rounded border border-slate-200 focus:outline-none focus:border-amber-500"></td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function renderExistingTablesChips() {
+            const box = document.getElementById('existing-tables-chips');
+            const keys = Object.keys(currentTables || {});
+            if (!keys.length) { box.innerHTML = ''; return; }
+            box.innerHTML = keys.map(k => `
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-amber-300 text-[11px] font-mono">
+                    <button type="button" onclick="insertAtCursor('\\n[[${k}]]\\n')" title="Chèn lại mã này" class="text-amber-800 font-bold hover:underline">${k}</button>
+                    <button type="button" onclick="delete currentTables['${k}']; renderExistingTablesChips(); updateLivePreview();" class="text-rose-500 hover:text-rose-700 ml-1">×</button>
+                </span>
+            `).join('');
+        }
+
+        function insertGeneratedTable() {
+            const rows = Math.max(1, parseInt(document.getElementById('tb-rows').value || '3', 10));
+            const cols = Math.max(1, parseInt(document.getElementById('tb-cols').value || '3', 10));
+            const grid = Array.from({ length: rows }, () => Array(cols).fill(''));
+            document.querySelectorAll('#tb-grid-container .tb-cell').forEach(inp => {
+                const r = Number(inp.dataset.r);
+                const c = Number(inp.dataset.c);
+                grid[r][c] = inp.value.trim();
+            });
+
+            let idx = 1;
+            while (currentTables[`TABLE_${idx}`]) idx++;
+            const code = `TABLE_${idx}`;
+            currentTables[code] = {
+                caption: document.getElementById('tb-caption').value.trim(),
+                hasHeader: document.getElementById('tb-has-header').checked,
+                rows: grid
+            };
+
+            insertAtCursor(`\n[[${code}]]\n`);
+            renderExistingTablesChips();
+            showToast(`Đã tạo và chèn [[${code}]] vào bài!`);
+        }
+
+        /* =========================================================
+           TRÌNH CHÈN HÌNH ẢNH (![cap](url) & Gallery images)
+           ========================================================= */
+        function toggleImageBuilder() {
+            document.getElementById('image-builder-panel').classList.toggle('hidden');
+            renderGalleryImagesList();
+        }
+
+        function insertInlineImage() {
+            const src = document.getElementById('img-src').value.trim();
+            if (!src) { showToast('Vui lòng nhập tên file ảnh hoặc URL!', 'err'); return; }
+            const cap = document.getElementById('img-cap').value.trim();
+            insertAtCursor(`\n![${cap}](${src})\n`);
+            document.getElementById('img-src').value = '';
+            document.getElementById('img-cap').value = '';
+        }
+
+        function addGalleryImage() {
+            const src = document.getElementById('img-src').value.trim();
+            if (!src) { showToast('Vui lòng nhập tên file ảnh hoặc URL!', 'err'); return; }
+            const cap = document.getElementById('img-cap').value.trim();
+            currentImages.push({ src, caption: cap });
+            document.getElementById('img-src').value = '';
+            document.getElementById('img-cap').value = '';
+            renderGalleryImagesList();
+            showToast('Đã thêm ảnh vào Gallery cuối bài!');
+        }
+
+        function renderGalleryImagesList() {
+            const box = document.getElementById('gallery-images-list');
+            if (!currentImages.length) { box.innerHTML = ''; return; }
+            box.innerHTML = currentImages.map((img, i) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-purple-300 text-[11px]">
+                    <i class="fas fa-image text-purple-600"></i>
+                    <span class="font-mono">${escapeHtml(img.src)}</span>
+                    <button type="button" onclick="currentImages.splice(${i}, 1); renderGalleryImagesList();" class="text-rose-500 font-bold hover:text-rose-700">×</button>
+                </span>
+            `).join('');
+        }
+
+        /* =========================================================
+           CHUYỂN TAB & CRUD
+           ========================================================= */
         function switchStudioTab(tab) {
             currentTab = tab;
             ['about', 'publications', 'problems', 'elementary', 'blog'].forEach(t => {
@@ -588,7 +766,6 @@
             const isProb = tab === 'problems';
             const isBlogOrElem = tab === 'blog' || tab === 'elementary';
 
-            // Ẩn/hiện các ô nhập liệu tương ứng từng tab
             document.getElementById('wrap-subtitle').classList.toggle('hidden', !isAbout);
             document.getElementById('wrap-icon').classList.toggle('hidden', !isAbout);
             document.getElementById('wrap-box-style').classList.toggle('hidden', !isAbout);
@@ -603,6 +780,7 @@
             document.getElementById('wrap-summary').classList.toggle('hidden', isAbout);
             document.getElementById('wrap-media').classList.toggle('hidden', !isBlogOrElem);
             document.getElementById('btn-save-draft').classList.toggle('hidden', isAbout);
+            document.getElementById('btn-add-gallery-img').classList.toggle('hidden', !isBlogOrElem);
 
             document.getElementById('content-label').textContent = isProb ? 'Phát biểu bài toán (Statement)' : 'Nội dung (LaTeX + Rich Text)';
 
@@ -654,6 +832,8 @@
 
         function startNewEntry() {
             editingId = null;
+            currentTables = {};
+            currentImages = [];
             document.getElementById('f-title').value = '';
             document.getElementById('f-subtitle').value = '';
             document.getElementById('f-icon').value = '';
@@ -674,6 +854,8 @@
             document.getElementById('editor-mode-badge').textContent = 'Đang soạn mục mới';
             document.getElementById('draft-status-badge').classList.add('hidden');
             document.getElementById('btn-delete-entry').classList.add('hidden');
+            renderExistingTablesChips();
+            renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
         }
@@ -682,6 +864,9 @@
             const item = (store[currentTab] || []).find(x => x.id === id);
             if (!item) return;
             editingId = id;
+            currentTables = JSON.parse(JSON.stringify(item.tables || {}));
+            currentImages = JSON.parse(JSON.stringify(item.images || []));
+
             document.getElementById('f-title').value = item.title || '';
             document.getElementById('f-subtitle').value = item.subtitle || '';
             document.getElementById('f-icon').value = item.icon || '';
@@ -702,6 +887,8 @@
             document.getElementById('editor-mode-badge').textContent = 'Đang sửa mục';
             document.getElementById('draft-status-badge').classList.toggle('hidden', currentTab === 'about' || !item.isDraft);
             document.getElementById('btn-delete-entry').classList.remove('hidden');
+            renderExistingTablesChips();
+            renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
         }
@@ -728,7 +915,7 @@
                     boxColor: document.getElementById('f-box-color').value,
                     tags,
                     content: document.getElementById('f-content').value,
-                    tables: existing.tables || {}
+                    tables: currentTables
                 };
             } else if (currentTab === 'problems') {
                 entry = {
@@ -742,7 +929,7 @@
                     summary: document.getElementById('f-summary').value.trim(),
                     statement: document.getElementById('f-content').value,
                     remarks: document.getElementById('f-remarks').value,
-                    tables: existing.tables || {},
+                    tables: currentTables,
                     isDraft
                 };
             } else {
@@ -758,8 +945,8 @@
                     content: document.getElementById('f-content').value,
                     pdfFile: document.getElementById('f-pdffile').value.trim(),
                     embedUrl: document.getElementById('f-embedurl').value.trim(),
-                    images: existing.images || [],
-                    tables: existing.tables || {},
+                    images: currentImages,
+                    tables: currentTables,
                     isDraft
                 };
             }
