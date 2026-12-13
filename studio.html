@@ -642,18 +642,33 @@
             updateLivePreview();
         }
 
-        function insertSnippet(type) {
-            const snippets = {
-                problem: `\n\\begin{problem}[1]\nPhát biểu bài toán...\n\\end{problem}\n`,
-                solution: `\n\\begin{solution}[Show Proof / Solution]\nNội dung chứng minh hoặc lời giải...\n\\end{solution}\n`,
-                'enum-alpha': `\na) Ý thứ nhất...\nb) Ý thứ hai...\nc) Ý thứ ba...\n`,
-                'enum-num': `\n1) Trường hợp 1...\n2) Trường hợp 2...\n3) Trường hợp 3...\n`,
-                'enum-roman': `\ni) Bước thứ nhất...\nii) Bước thứ hai...\niii) Bước thứ ba...\n`,
-                heading: `\n## Tên đề mục lớn\n`,
-                pdf: `\n[[PDF_PAGES: ten-file.pdf | Tên tài liệu]]\n`
-            };
-            insertAtCursor(snippets[type] || '');
-        }
+       function insertSnippet(type) {
+    if (type === 'problem') {
+        const ta = document.getElementById('f-content');
+        const currentText = ta ? ta.value : '';
+        // Đếm số khối \begin{problem} đã có (hoặc lấy số lớn nhất trong \begin{problem}[k])
+        const matches = [...currentText.matchAll(/\\begin\{problem\}(?:\[(\d+)\])?/gi)];
+        let nextNum = matches.length + 1;
+        matches.forEach(m => {
+            if (m[1]) {
+                const n = parseInt(m[1], 10);
+                if (!isNaN(n) && n >= nextNum) nextNum = n + 1;
+            }
+        });
+        insertAtCursor(`\n\\begin{problem}[${nextNum}]\nPhát biểu bài toán...\n\\end{problem}\n`);
+        return;
+    }
+
+    const snippets = {
+        solution: `\n\\begin{solution}[Show Proof / Solution]\nNội dung chứng minh hoặc lời giải...\n\\end{solution}\n`,
+        'enum-alpha': `\na) Ý thứ nhất...\nb) Ý thứ hai...\nc) Ý thứ ba...\n`,
+        'enum-num': `\n1) Trường hợp 1...\n2) Trường hợp 2...\n3) Trường hợp 3...\n`,
+        'enum-roman': `\ni) Bước thứ nhất...\nii) Bước thứ hai...\niii) Bước thứ ba...\n`,
+        heading: `\n## Tên đề mục lớn\n`,
+        pdf: `\n[[PDF_PAGES: ten-file.pdf | Tên tài liệu]]\n`
+    };
+    insertAtCursor(snippets[type] || '');
+}
 
         /* =========================================================
            TRÌNH TẠO BẢNG ([[TABLE_k]])
