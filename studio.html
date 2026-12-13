@@ -18,7 +18,6 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- PDF.js để render toàn bộ trang PDF thành canvas liền mạch -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
@@ -246,7 +245,7 @@
             <div id="prob-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 id="prob-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn Open Problem (LaTeX + PDF Pages + TOC + Table)</h3>
+                <h3 id="prob-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn Open Problem (LaTeX + Ẩn Chứng minh + PDF Pages + TOC + Table)</h3>
                 <div class="grid md:grid-cols-4 gap-3">
                     <input id="pr-title" type="text" placeholder="Tiêu đề bài toán *" oninput="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
                     <select id="pr-status" onchange="renderProbPreview()" class="px-3 py-2 text-sm border rounded-lg">
@@ -260,7 +259,7 @@
                 </div>
                 <input id="pr-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách (tuỳ chọn)" class="w-full px-3 py-2 text-sm border rounded-lg">
 
-                <!-- Thanh công cụ định dạng cho Problems (Đã thêm nút Chèn Mục & Chèn PDF) -->
+                <!-- Thanh công cụ định dạng cho Problems -->
                 <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <button type="button" onclick="wrapTarget(lastProbTa,'**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
@@ -272,13 +271,14 @@
                     <button type="button" onclick="insertLinkPrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
                     <button type="button" onclick="insertImagePrompt(lastProbTa)" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Hình</button>
                     <button type="button" onclick="insertPdfPagesPrompt(lastProbTa)" class="px-2.5 py-1 bg-rose-600 text-white font-bold rounded hover:bg-rose-700"><i class="fas fa-file-pdf mr-1"></i>Chèn PDF (All Pages)</button>
+                    <button type="button" onclick="insertHiddenProof(lastProbTa)" class="px-2.5 py-1 bg-teal-600 text-white font-bold rounded hover:bg-teal-700"><i class="fas fa-eye-slash mr-1"></i>Ẩn Chứng minh</button>
                     <button type="button" onclick="openTableModal('problems', lastProbTa)" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
                     <button type="button" onclick="wrapTarget(lastProbTa,'\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
                 </div>
 
                 <div class="grid lg:grid-cols-2 gap-5">
                     <div class="space-y-3">
-                        <textarea id="pr-statement" rows="8" placeholder="Problem Statement & Context (hỗ trợ ## Mục lục, [[PDF_PAGES: file.pdf]], [[TABLE_1]])..." onfocus="lastProbTa='pr-statement'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                        <textarea id="pr-statement" rows="8" placeholder="Problem Statement & Context (bấm 'Ẩn Chứng minh' khi muốn giấu lời giải, dùng \begin{proof} nếu muốn hiện sẵn)..." onfocus="lastProbTa='pr-statement'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
                         <textarea id="pr-remarks" rows="5" placeholder="Known Results & Remarks (tuỳ chọn)..." onfocus="lastProbTa='pr-remarks'" oninput="renderProbPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
                     </div>
                     <div id="pr-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[480px] text-sm"></div>
@@ -308,7 +308,7 @@
             <div id="blog-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 id="blog-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn bài My Blog (Hỗ trợ Chèn toàn bộ trang PDF &amp; Treo TOC)</h3>
+                <h3 id="blog-form-title" class="font-slab text-base font-bold text-hyde-accent">Soạn bài My Blog (Hỗ trợ Ẩn Chứng minh, Chèn toàn bộ trang PDF &amp; Treo TOC)</h3>
                 <div class="grid md:grid-cols-4 gap-3">
                     <input id="bl-title" type="text" placeholder="Tiêu đề bài viết *" oninput="renderBlogPreview()" class="px-3 py-2 text-sm border rounded-lg md:col-span-2">
                     <input id="bl-date" type="text" placeholder="Ngày (VD: December 2026)" class="px-3 py-2 text-sm border rounded-lg">
@@ -319,7 +319,7 @@
                     <input id="bl-summary" type="text" placeholder="Tóm tắt ngắn hiển thị ngoài danh sách Blog..." class="px-3 py-2 text-sm border rounded-lg">
                 </div>
 
-                <!-- Thanh công cụ định dạng cho Blog (Đã thêm nút Chèn Mục TOC & Chèn PDF) -->
+                <!-- Thanh công cụ định dạng cho Blog -->
                 <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <button type="button" onclick="wrapTarget('bl-content','**','**','đậm')" class="px-2.5 py-1 font-bold bg-white border rounded">B</button>
                     <button type="button" onclick="wrapTarget('bl-content','*','*','nghiêng')" class="px-2.5 py-1 italic font-serif bg-white border rounded">I</button>
@@ -329,12 +329,13 @@
                     <button type="button" onclick="insertLinkPrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-link mr-1"></i>Link</button>
                     <button type="button" onclick="insertImagePrompt('bl-content')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-image mr-1"></i>Chèn Hình</button>
                     <button type="button" onclick="insertPdfPagesPrompt('bl-content')" class="px-2.5 py-1 bg-rose-600 text-white font-bold rounded hover:bg-rose-700"><i class="fas fa-file-pdf mr-1"></i>Chèn PDF (All Pages)</button>
+                    <button type="button" onclick="insertHiddenProof('bl-content')" class="px-2.5 py-1 bg-teal-600 text-white font-bold rounded hover:bg-teal-700"><i class="fas fa-eye-slash mr-1"></i>Ẩn Chứng minh</button>
                     <button type="button" onclick="openTableModal('blog', 'bl-content')" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded"><i class="fas fa-table mr-1"></i>Kẻ Bảng</button>
                     <button type="button" onclick="wrapTarget('bl-content','\n---\n','','')" class="px-2.5 py-1 bg-white border rounded"><i class="fas fa-minus mr-1"></i>Line</button>
                 </div>
 
                 <div class="grid lg:grid-cols-2 gap-5">
-                    <textarea id="bl-content" rows="10" placeholder="Nội dung bài viết Blog (Dùng ## Tiêu đề để tạo mục lục TOC, bấm 'Chèn PDF' để hiển thị toàn bộ các trang PDF thành hình liền mạch)..." oninput="renderBlogPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
+                    <textarea id="bl-content" rows="10" placeholder="Nội dung bài viết Blog (Dùng ## Tiêu đề cho TOC, bấm 'Ẩn Chứng minh' để tạo hộp ẩn/hiện lời giải, bấm 'Chèn PDF' để hiển thị toàn bộ trang PDF)..." oninput="renderBlogPreview()" class="w-full p-3 text-sm font-mono border rounded-xl"></textarea>
                     <div id="bl-preview" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 overflow-y-auto max-h-[480px] text-sm"></div>
                 </div>
 
@@ -432,12 +433,19 @@
         function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
             let s = escapeHtml(text);
+
+            // Ẩn chứng minh / lời giải trong Preview
+            s = s.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
+                const lbl = (title || 'Show Proof / Solution').trim();
+                return `<details class="my-3 rounded-xl border border-teal-300 bg-teal-50/40 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-teal-700 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-teal-200 bg-white">${body.trim()}</div></details>`;
+            });
+
             // Heading hỗ trợ Table of Contents
             s = s.replace(/^###\s+(.+)$/gm, '<h5 class="toc-heading font-slab text-sm font-bold text-slate-800 mt-4 mb-1.5" data-toc-level="3">$1</h5>');
             s = s.replace(/^##\s+(.+)$/gm, '<h4 class="toc-heading font-slab text-base font-bold text-hyde-sidebar mt-5 mb-2 border-b border-slate-200 pb-1" data-toc-level="2">$1</h4>');
             s = s.replace(/^#\s+(.+)$/gm, '<h3 class="toc-heading font-slab text-lg font-bold text-hyde-sidebar mt-6 mb-2" data-toc-level="1">$1</h3>');
 
-            // Chèn toàn bộ các trang PDF thành stream ảnh (không hiện khung viewer PDF)
+            // Chèn toàn bộ các trang PDF thành stream ảnh
             s = s.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
                 const cleanUrl = url.trim();
                 const cleanLabel = (label || cleanUrl).trim();
@@ -486,6 +494,12 @@
             const label = prompt('Nhập nhãn hiển thị trong Table of Contents (VD: Full Solution):', src.replace(/\.pdf$/i, '')) || src;
             wrapTarget(id, `\n[[PDF_PAGES: ${src.trim()} | ${label.trim()}]]\n`, '', '');
             showToast(`Đã chèn toàn bộ trang của ${src.trim()} vào nội dung!`);
+        }
+        function insertHiddenProof(id) {
+            const label = prompt('Nhập tiêu đề nút bấm (VD: Show Proof, Hint, Xem lời giải):', 'Show Proof / Solution');
+            if (label === null) return;
+            const title = label.trim() || 'Show Proof / Solution';
+            wrapTarget(id, `\n\\begin{solution}[${title}]\n`, `\n\\end{solution}\n`, 'Viết nội dung chứng minh hoặc lời giải ở đây...');
         }
 
         /* --- TABLE MODAL --- */
@@ -757,7 +771,6 @@
             document.getElementById('bl-year').value = b.year || '2026';
             document.getElementById('bl-tags').value = (b.tags || []).join(', ');
             document.getElementById('bl-summary').value = b.summary || '';
-            // Nếu bài cũ có pdfFile thì tự động gợi ý chuyển thành [[PDF_PAGES: ...]] nếu chưa có trong content
             let content = b.content || '';
             if (b.pdfFile && !content.includes('[[PDF_PAGES:')) {
                 content = content + (content ? '\n\n' : '') + `[[PDF_PAGES: ${b.pdfFile} | Document]]`;
