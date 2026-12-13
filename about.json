@@ -7,75 +7,79 @@
     "titleFont": "slab",
     "boxStyle": "none",
     "boxColor": "teal",
-    "tags": ["Algebraic Number Theory", "Lattices", "Arithmetic Dynamics", "Cryptography & Coding Theory"],
+    "tags": [
+      "Algebraic Number Theory",
+      "Lattices",
+      "Arithmetic Dynamics",
+      "Cryptography & Coding Theory"
+    ],
     "content": "My name is **Dat T. Tran**. I am currently a PhD student in the [School of Mathematics and Statistics](https://www.unsw.edu.au/science/our-schools/maths) at **UNSW Sydney**, under the supervision of [Professor Alina Ostafe](https://web.maths.unsw.edu.au/~alinaostafe/) and [Professor Igor Shparlinski](https://web.maths.unsw.edu.au/~igor/).\n\nPrior to joining UNSW Sydney, I earned my Master's degree in Algebra and Number Theory from VNUHCM – University of Science (2022) and my Bachelor's degree in Mathematics from Ho Chi Minh City University of Education (2019).\n\n- **Email:** ttdat1323@gmail.com\n- **Location:** Sydney, Australia / Ho Chi Minh City, Vietnam",
     "tables": {}
   },
-{
-  "id": "education-employment",
-  "subtitle": "Academic Background",
-  "title": "Education & Employment",
-  "icon": "fa-user-graduate",
-  "titleFont": "slab",
-  "boxStyle": "left-accent",
-  "boxColor": "teal",
-  "tags": [],
-  "content": "**Education**\n\n[[TABLE_1]]\n\n---\n\n**Employment**\n\n[[TABLE_2]]",
-  "tables": {
-    "TABLE_1": {
-      "caption": "",
-      "hasHeader": true,
-      "rows": [
-        [
-          "Time",
-          "Degree & Institution",
-          "Supervisors",
-          "Notes"
-        ],
-        [
-          "**Current**",
-          "**Ph.D. in Mathematics**\n*UNSW Sydney, Australia*",
-          "Prof. Alina Ostafe & Prof. Igor Shparlinski",
-          "-"
-        ],
-        [
-          "**2019 - June 2022**",
-          "**M.Sc. in Algebra and Number Theory**\n*VNUHCM - University of Science*",
-          "Dr. Ha Tran, Dr. Le Van Luyen",
-          "**GPA:** 9.16/10.0 with the thesis on\n*Well-rounded ideal lattice of cyclic cubic fields*"
-        ],
-        [
-          "**2015 - June 2019**",
-          "**B.S. in Mathematics**\n*Ho Chi Minh City University of Education*",
-          "Prof. My Vinh Quang",
-          "**GPA:** 3.34/4.0 with the dissertation on \n*Spectrum of homomorphism*"
+  {
+    "id": "education-employment",
+    "subtitle": "Academic Background",
+    "title": "Education & Employment",
+    "icon": "fa-user-graduate",
+    "titleFont": "slab",
+    "boxStyle": "left-accent",
+    "boxColor": "teal",
+    "tags": [],
+    "content": "**Education**\n\n[[TABLE_1]]\n\n---\n\n**Employment**\n\n[[TABLE_2]]",
+    "tables": {
+      "TABLE_1": {
+        "caption": "",
+        "hasHeader": true,
+        "rows": [
+          [
+            "Time",
+            "Degree & Institution",
+            "Supervisors",
+            "Notes"
+          ],
+          [
+            "**Current**",
+            "**Ph.D. in Mathematics**\n*UNSW Sydney, Australia*",
+            "Prof. Alina Ostafe & Prof. Igor Shparlinski",
+            "-"
+          ],
+          [
+            "**2019 - June 2022**",
+            "**M.Sc. in Algebra and Number Theory**\n*VNUHCM - University of Science*",
+            "Dr. Ha Tran, Dr. Le Van Luyen",
+            "**GPA:** 9.16/10.0 with the thesis on\n*Well-rounded ideal lattice of cyclic cubic fields*"
+          ],
+          [
+            "**2015 - June 2019**",
+            "**B.S. in Mathematics**\n*Ho Chi Minh City University of Education*",
+            "Prof. My Vinh Quang",
+            "**GPA:** 3.34/4.0 with the dissertation on \n*Spectrum of homomorphism*"
+          ]
         ]
-      ]
-    },
-    "TABLE_2": {
-      "caption": "",
-      "hasHeader": true,
-      "rows": [
-        [
-          "Time",
-          "Role & Institution",
-          "Location & Details"
-        ],
-        [
-          "**2023 - Present**",
-          "**Sessional Instructor**\n*VNUHCM - University of Science*",
-          "**Location:** Ho Chi Minh City, Vietnam"
-        ],
-        [
-          "**2020 - 2021**",
-          "**Data Analyst**\n*Vietquant Investment Company*",
-          "**Location:** Vietnam"
+      },
+      "TABLE_2": {
+        "caption": "",
+        "hasHeader": true,
+        "rows": [
+          [
+            "Time",
+            "Role & Institution",
+            "Location & Details"
+          ],
+          [
+            "**2023 - Present**",
+            "**Sessional Instructor**\n*VNUHCM - University of Science*",
+            "**Location:** Ho Chi Minh City, Vietnam"
+          ],
+          [
+            "**2020 - 2021**",
+            "**Data Analyst**\n*Vietquant Investment Company*",
+            "**Location:** Vietnam"
+          ]
         ]
-      ]
+      }
     }
-  }
-}
-,
+  },
   {
     "id": "seminars-translation",
     "subtitle": "Academic Activities",
