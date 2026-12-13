@@ -510,17 +510,17 @@
             return null;
         }
 
-        function quickRender(text, tables) {
+     function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
             let s = escapeHtml(text);
 
-            // Ẩn chứng minh / lời giải trong Preview
+            // 1. Ẩn chứng minh / lời giải trong Preview
             s = s.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
                 const lbl = (title || 'Show Proof / Solution').trim();
                 return `<details class="my-3 rounded-xl border border-lime-400 bg-lime-100/50 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-lime-800 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-lime-300 bg-white">${quickRender(body.trim(), tables)}</div></details>`;
             });
 
-            // Hiển thị khung cho problem, definition, theorem, lemma, remark, proof...
+            // 2. Hiển thị khung cho problem, definition, theorem, lemma, remark, proof...
             s = s.replace(/\\begin\{(definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{\1\}/gi, (m, env, title, body) => {
                 const key = env.toLowerCase();
                 const lbl = env.charAt(0).toUpperCase() + env.slice(1) + (title ? ` (${title.trim()})` : '') + '.';
@@ -541,6 +541,20 @@
                 return `<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${quickRender(body.trim(), tables)}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`;
             });
 
+            // 3. Bảo vệ toàn bộ công thức toán (align*, $$, $, \[...\]) khỏi Markdown (*, <, >)
+            const mathTokens = [];
+            const storeMath = (m) => {
+                const restored = m.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+                const k = `@@MT_${mathTokens.length}@@`;
+                mathTokens.push(restored);
+                return k;
+            };
+            s = s.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, storeMath);
+            s = s.replace(/\$\$[\s\S]*?\$\$/g, storeMath);
+            s = s.replace(/\\\[[\s\S]*?\\\]/g, storeMath);
+            s = s.replace(/\\\([\s\S]*?\\\)/g, storeMath);
+            s = s.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
+
             s = s.replace(/^###\s+(.+)$/gm, '<h5 class="font-slab text-sm font-bold text-slate-800 mt-4 mb-1.5">$1</h5>');
             s = s.replace(/^##\s+(.+)$/gm, '<h4 class="font-slab text-base font-bold text-hyde-accent mt-5 mb-2 border-b border-slate-200 pb-1">$1</h4>');
             s = s.replace(/^#\s+(.+)$/gm, '<h3 class="font-slab text-lg font-bold text-slate-900 mt-6 mb-2">$1</h3>');
@@ -549,7 +563,6 @@
                 return `<div class="my-2 px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-700 font-semibold">[PDF Flipbook: ${(label || url).trim()}]</div>`;
             });
 
-            // Hiển thị Bảng [[TABLE_k]] ngay trong Live Preview
             s = s.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const t = (tables || {})[code];
                 if (!t || !Array.isArray(t.rows)) return `<code class="text-rose-600">[[${code}]]</code>`;
@@ -557,7 +570,6 @@
                 return `<div class="my-2.5 overflow-x-auto">${cap}<table class="w-full border-collapse text-xs bg-white">${t.rows.map((r, i) => `<tr>${r.map(c => `<${i === 0 && t.hasHeader ? 'th' : 'td'} class="border border-slate-300 px-2.5 py-1.5 text-left ${i === 0 && t.hasHeader ? 'bg-lime-100/70 font-bold' : ''}">${escapeHtml(c)}</${i === 0 && t.hasHeader ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table></div>`;
             });
 
-            // Hiển thị Hình ảnh ![caption](url) ngay trong Live Preview
             s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, cap, url) => {
                 return `<figure class="my-2.5 rounded-lg overflow-hidden border border-slate-200 bg-white p-2 text-center"><img src="${url}" alt="${cap}" class="max-h-48 mx-auto rounded object-contain" onerror="this.style.display='none'"><figcaption class="text-[11px] text-slate-500 mt-1">🖼️ ${cap || url}</figcaption></figure>`;
             });
@@ -568,6 +580,9 @@
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
+
+            // 4. Trả lại công thức toán nguyên vẹn
+            mathTokens.forEach((t, i) => s = s.replace(`@@MT_${i}@@`, () => t));
 
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
             return blocks.map(block => {
@@ -583,7 +598,6 @@
                 return `<p class="mb-2.5">${lines.join('<br>')}</p>`;
             }).join('');
         }
-
         function updateLivePreview() {
             const title = document.getElementById('f-title').value.trim();
             const content = document.getElementById('f-content').value;
