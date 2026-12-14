@@ -17,17 +17,44 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .box-notebook {
+            background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(101, 163, 13, 0.14) 28px);
+            background-color: #ffffff;
+        }
+        .box-corner-bracket {
+            position: relative;
+        }
+        .box-corner-bracket::before,
+        .box-corner-bracket::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: currentColor;
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        .box-corner-bracket::before {
+            top: 6px; left: 6px;
+            border-top: 2px solid; border-left: 2px solid;
+        }
+        .box-corner-bracket::after {
+            bottom: 6px; right: 6px;
+            border-bottom: 2px solid; border-right: 2px solid;
+        }
+    </style>
     <script>
         window.MathJax = {
             tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']],
-        displayMath: [['$$', '$$'], ['\\[', '\\]']],
-        processEscapes: true,
-        tags: 'ams',
-        macros: { Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}', C: '\\mathbb{C}', N: '\\mathbb{N}', F: '\\mathbb{F}', lcm: '\\operatorname{lcm}' }
-    },
-    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-};
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                tags: 'ams',
+                macros: { Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}', C: '\\mathbb{C}', N: '\\mathbb{N}', F: '\\mathbb{F}', lcm: '\\operatorname{lcm}' }
+            },
+            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+        };
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
@@ -158,20 +185,29 @@
                         <label class="block text-xs font-bold text-slate-600 mb-1">Kiểu khung hiển thị (About)</label>
                         <select id="f-box-style" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                             <option value="none">Không khung (Văn bản phẳng)</option>
-                            <option value="card">Card (Khung bo góc có bóng)</option>
+                            <option value="card">Card (Khung bo góc có bóng nhẹ)</option>
                             <option value="left-accent">Left Accent (Viền nhấn bên trái)</option>
+                            <option value="top-accent">Top Accent (Viền nhấn phía trên)</option>
+                            <option value="double">Double Border (Viền đôi cổ điển)</option>
                             <option value="dashed">Dashed (Viền nét đứt)</option>
-                            <option value="minimal">Minimal (Viền mảnh)</option>
+                            <option value="dotted">Dotted (Viền chấm bi)</option>
+                            <option value="minimal">Minimal (Viền mảnh tối giản)</option>
+                            <option value="glass">Glassmorphism (Kính mờ hiện đại)</option>
+                            <option value="gradient">Soft Gradient (Nền chuyển sắc dịu)</option>
+                            <option value="shadow-float">Floating Elevated (Khung nổi bóng đậm)</option>
+                            <option value="notebook">Notebook Paper (Khung giấy vở kẻ ngang)</option>
+                            <option value="corner-bracket">Corner Brackets (Khung góc toán học)</option>
                         </select>
                     </div>
 
                     <div id="wrap-box-color" class="hidden">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Màu sắc khung / icon (About)</label>
                         <select id="f-box-color" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
-                            <option value="teal">Xanh lá mạ / Teal</option>
+                            <option value="teal">Xanh lá mạ / Accent</option>
                             <option value="slate">Trắng / Xám nhẹ</option>
                             <option value="emerald">Xanh ngọc (Emerald)</option>
                             <option value="blue">Xanh dương (Blue)</option>
+                            <option value="indigo">Chàm (Indigo)</option>
                             <option value="violet">Tím (Violet)</option>
                             <option value="amber">Vàng cam (Amber)</option>
                             <option value="rose">Đỏ hồng (Rose)</option>
@@ -214,6 +250,30 @@
                         <input id="f-tags" type="text" placeholder="Number Theory, Character Sums" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
+                    <!-- HIỆU ỨNG NỀN ĐỘNG CHÌM -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1"><i class="fas fa-magic text-hyde-accent mr-1"></i>Hiệu ứng nền động chìm</label>
+                        <select id="f-effect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                            <option value="none">Không có hiệu ứng (Nền tĩnh)</option>
+                            <optgroup label="Toán học &amp; Thiên nhiên">
+                                <option value="network">🕸️ Mạng lưới Đồ thị / Constellation</option>
+                                <option value="fractal">🌿 Cây Fractal đệ quy động</option>
+                                <option value="wind">🍃 Gió nhẹ &amp; Hạt sáng bay</option>
+                                <option value="rain">🌧️ Mưa rơi mờ tĩnh lặng</option>
+                                <option value="autumn">🍁 Mùa thu (Lá phong rơi)</option>
+                                <option value="sakura">🌸 Hoa anh đào (Sakura)</option>
+                                <option value="starry">✨ Bầu trời sao &amp; Sao băng</option>
+                            </optgroup>
+                            <optgroup label="Chủ đề lễ hội &amp; Ý nghĩa trong năm">
+                                <option value="valentine">💖 Valentine (Trái tim bay nhẹ)</option>
+                                <option value="christmas">❄️ Christmas / Giáng sinh (Tuyết rơi)</option>
+                                <option value="tet">🌼 Tết / Xuân (Hoa mai &amp; Hoa đào)</option>
+                                <option value="peace">🕊️ Hòa bình (Chim bồ câu &amp; Cánh trắng)</option>
+                                <option value="fireworks">🎆 Năm mới / Pháo hoa dịu nhẹ</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
                     <div id="wrap-summary" class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Tóm tắt ngắn ngoài danh sách (tuỳ chọn)</label>
                         <input id="f-summary" type="text" placeholder="Để trống hệ thống sẽ tự trích đoạn đầu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
@@ -238,13 +298,63 @@
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                             <button type="button" onclick="insertSnippet('problem')" class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">+ Problem</button>
                             <button type="button" onclick="insertSnippet('solution')" class="px-2.5 py-1 rounded-md bg-lime-100 text-lime-800 border border-lime-300 hover:bg-lime-200">+ Ẩn/Hiện Proof</button>
+                            <button type="button" onclick="toggleBoxBuilder()" class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 border border-teal-300 hover:bg-teal-100"><i class="fas fa-vector-square mr-1"></i>+ Chèn Khung</button>
                             <button type="button" onclick="insertSnippet('enum-alpha')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ a) b) c)</button>
                             <button type="button" onclick="insertSnippet('enum-num')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ 1) 2) 3)</button>
                             <button type="button" onclick="insertSnippet('enum-roman')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">+ i) ii) iii)</button>
                             <button type="button" onclick="toggleTableBuilder()" class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100"><i class="fas fa-table mr-1"></i>+ Tạo Bảng</button>
-                            <button type="button" onclick="toggleImageBuilder()" class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-300 hover:bg-purple-100"><i class="fas fa-image mr-1"></i>+ Chèn Hình</button>
+                            <button type="button" onclick="toggleImageBuilder()" class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-300 hover:bg-purple-100"><i class="fas fa-images mr-1"></i>+ Chèn Hình</button>
                             <button type="button" onclick="insertSnippet('heading')" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">+ Heading TOC</button>
                             <button type="button" onclick="insertSnippet('pdf')" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">+ PDF Lật trang</button>
+                        </div>
+                    </div>
+
+                    <!-- KHUNG TẠO KHUNG NHẤN TRONG BÀI ([[BOX:...]]) -->
+                    <div id="box-builder-panel" class="hidden p-4 rounded-xl bg-teal-50/70 border border-teal-200 space-y-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-slab font-bold text-teal-900"><i class="fas fa-vector-square mr-1.5"></i>Chèn Khung Trang Trí / Ghi Chú vào bài</span>
+                            <button type="button" onclick="toggleBoxBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Kiểu khung</label>
+                                <select id="bx-style" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                                    <option value="card">Card (Bo góc bóng nhẹ)</option>
+                                    <option value="left-accent">Left Accent (Viền trái)</option>
+                                    <option value="top-accent">Top Accent (Viền trên)</option>
+                                    <option value="double">Double Border (Viền đôi)</option>
+                                    <option value="dashed">Dashed (Viền nét đứt)</option>
+                                    <option value="dotted">Dotted (Viền chấm bi)</option>
+                                    <option value="minimal">Minimal (Viền mảnh)</option>
+                                    <option value="glass">Glassmorphism (Kính mờ)</option>
+                                    <option value="gradient">Soft Gradient (Chuyển sắc)</option>
+                                    <option value="shadow-float">Floating Shadow (Bóng nổi)</option>
+                                    <option value="notebook">Notebook Paper (Giấy vở)</option>
+                                    <option value="corner-bracket">Corner Brackets (Góc toán học)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Màu sắc</label>
+                                <select id="bx-color" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                                    <option value="teal">Xanh lá mạ (Accent)</option>
+                                    <option value="slate">Xám trung tính (Slate)</option>
+                                    <option value="emerald">Xanh ngọc (Emerald)</option>
+                                    <option value="blue">Xanh dương (Blue)</option>
+                                    <option value="indigo">Chàm (Indigo)</option>
+                                    <option value="violet">Tím (Violet)</option>
+                                    <option value="amber">Vàng cam (Amber)</option>
+                                    <option value="rose">Đỏ hồng (Rose)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Tiêu đề khung (tuỳ chọn)</label>
+                                <input id="bx-title" type="text" placeholder="VD: Key Idea, Note, Lưu ý..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="insertCustomBox()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm">
+                                <i class="fas fa-plus-circle mr-1"></i> Chèn Khung vào vị trí con trỏ
+                            </button>
                         </div>
                     </div>
 
@@ -280,29 +390,69 @@
                         </div>
                     </div>
 
-                    <!-- KHUNG CHÈN HÌNH ẢNH -->
+                    <!-- KHUNG CHÈN HÌNH ẢNH NÂNG CAO (CHỌN SỐ HÌNH / HÀNG NGANG + TỰ CANH CHỈNH) -->
                     <div id="image-builder-panel" class="hidden p-4 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3 text-xs">
                         <div class="flex items-center justify-between">
-                            <span class="font-slab font-bold text-purple-900"><i class="fas fa-image mr-1.5"></i>Chèn Hình ảnh (File trên GitHub hoặc Link ảnh)</span>
+                            <span class="font-slab font-bold text-purple-900"><i class="fas fa-images mr-1.5"></i>Chèn Hình ảnh &amp; Canh chỉnh Hàng ngang tự cân đối</span>
                             <button type="button" onclick="toggleImageBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
                         </div>
+
                         <div class="grid sm:grid-cols-2 gap-2.5">
                             <div>
+                                <label class="block font-bold text-slate-600 mb-1">Số hình trên 1 hàng ngang</label>
+                                <select id="img-cols" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                                    <option value="auto">Tự động cân đối (Auto theo số hình)</option>
+                                    <option value="1">1 hình / hàng (Căn giữa lớn)</option>
+                                    <option value="2">2 hình / hàng (Cân đối 2 cột)</option>
+                                    <option value="3">3 hình / hàng (Cân đối 3 cột)</option>
+                                    <option value="4">4 hình / hàng (Cân đối 4 cột)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Kiểu canh khung ảnh</label>
+                                <select id="img-fit" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                                    <option value="cover">Đều khung cân đối (tỷ lệ 4:3, đẹp hàng ngang)</option>
+                                    <option value="contain">Giữ nguyên tỷ lệ gốc (không cắt mép ảnh)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-12 gap-2 items-end">
+                            <div class="sm:col-span-5">
                                 <label class="block font-bold text-slate-600 mb-1">Tên file ảnh hoặc URL</label>
                                 <input id="img-src" type="text" placeholder="VD: NTDU_14_1.jpg hoặc https://..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono">
                             </div>
-                            <div>
+                            <div class="sm:col-span-5">
                                 <label class="block font-bold text-slate-600 mb-1">Chú thích hình (Caption - tuỳ chọn)</label>
                                 <input id="img-cap" type="text" placeholder="Mô tả hình ảnh..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
                             </div>
+                            <div class="sm:col-span-2">
+                                <button type="button" onclick="queueGridImage()" class="w-full px-2.5 py-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 font-bold">
+                                    + Thêm ảnh
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="insertInlineImage()" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm">
-                                <i class="fas fa-code mr-1"></i> Chèn vào vị trí con trỏ (![caption](url))
+
+                        <!-- DANH SÁCH ẢNH ĐANG XẾP HÀNG ĐỂ CHÈN -->
+                        <div id="queued-grid-images" class="space-y-1.5"></div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-purple-200/70">
+                            <button type="button" onclick="insertImageGrid()" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm">
+                                <i class="fas fa-th mr-1"></i> Chèn Hàng/Lưới ảnh vào bài
                             </button>
                             <button type="button" id="btn-add-gallery-img" onclick="addGalleryImage()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-300 font-bold">
                                 <i class="fas fa-images mr-1"></i> Thêm vào Gallery cuối bài
                             </button>
+                            <div id="wrap-gallery-cols" class="hidden inline-flex items-center gap-1.5 ml-auto">
+                                <span class="text-[11px] font-bold text-slate-600">Gallery cuối bài:</span>
+                                <select id="f-gallery-cols" class="px-2 py-1 rounded-lg border border-purple-300 bg-white text-[11px] font-bold">
+                                    <option value="auto">Tự cân đối</option>
+                                    <option value="1">1 hình/hàng</option>
+                                    <option value="2">2 hình/hàng</option>
+                                    <option value="3">3 hình/hàng</option>
+                                    <option value="4">4 hình/hàng</option>
+                                </select>
+                            </div>
                         </div>
                         <div id="gallery-images-list" class="flex flex-wrap gap-2"></div>
                     </div>
@@ -467,6 +617,7 @@
         let previewVisible = true;
         let currentTables = {};
         let currentImages = [];
+        let queuedImages = [];
 
         const FILE_MAP = {
             about: 'about.json',
@@ -496,6 +647,76 @@
             return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        /* =========================================================
+           BẢNG MÀU & KIỂU KHUNG ĐA DẠNG (DÙNG CHUNG CHO LIVE PREVIEW)
+           ========================================================= */
+        const BOX_COLOR_PREVIEW = {
+            slate:   { border: 'border-slate-300', bg: 'bg-white', left: 'border-l-slate-500', top: 'border-t-slate-500', grad: 'from-slate-50 to-white', title: 'text-slate-800', bracket: 'text-slate-500' },
+            teal:    { border: 'border-lime-300', bg: 'bg-lime-50/60', left: 'border-l-hyde-accent', top: 'border-t-hyde-accent', grad: 'from-lime-50 to-emerald-50/50', title: 'text-hyde-accent', bracket: 'text-hyde-accent' },
+            emerald: { border: 'border-emerald-300', bg: 'bg-emerald-50/60', left: 'border-l-emerald-500', top: 'border-t-emerald-500', grad: 'from-emerald-50 to-teal-50/40', title: 'text-emerald-700', bracket: 'text-emerald-600' },
+            blue:    { border: 'border-blue-300', bg: 'bg-blue-50/60', left: 'border-l-blue-500', top: 'border-t-blue-500', grad: 'from-blue-50 to-sky-50/40', title: 'text-blue-700', bracket: 'text-blue-600' },
+            indigo:  { border: 'border-indigo-300', bg: 'bg-indigo-50/60', left: 'border-l-indigo-500', top: 'border-t-indigo-500', grad: 'from-indigo-50 to-violet-50/40', title: 'text-indigo-700', bracket: 'text-indigo-600' },
+            violet:  { border: 'border-violet-300', bg: 'bg-violet-50/60', left: 'border-l-violet-500', top: 'border-t-violet-500', grad: 'from-violet-50 to-purple-50/40', title: 'text-violet-700', bracket: 'text-violet-600' },
+            amber:   { border: 'border-amber-300', bg: 'bg-amber-50/60', left: 'border-l-amber-500', top: 'border-t-amber-500', grad: 'from-amber-50 to-yellow-50/40', title: 'text-amber-700', bracket: 'text-amber-600' },
+            rose:    { border: 'border-rose-300', bg: 'bg-rose-50/60', left: 'border-l-rose-500', top: 'border-t-rose-500', grad: 'from-rose-50 to-pink-50/40', title: 'text-rose-700', bracket: 'text-rose-600' }
+        };
+
+        function getPreviewBoxClasses(style, color) {
+            const c = BOX_COLOR_PREVIEW[color] || BOX_COLOR_PREVIEW.teal;
+            switch (style) {
+                case 'card': return `p-4 rounded-xl border shadow-sm ${c.border} ${c.bg}`;
+                case 'left-accent': return `p-4 rounded-r-xl border border-l-4 ${c.border} ${c.left} ${c.bg}`;
+                case 'top-accent': return `p-4 rounded-b-xl border border-t-4 ${c.border} ${c.top} ${c.bg}`;
+                case 'double': return `p-4 rounded-xl border-4 border-double ${c.border} ${c.bg}`;
+                case 'dashed': return `p-4 rounded-xl border-2 border-dashed ${c.border} ${c.bg}`;
+                case 'dotted': return `p-4 rounded-xl border-2 border-dotted ${c.border} ${c.bg}`;
+                case 'minimal': return `p-3.5 rounded-lg border ${c.border} bg-white/80`;
+                case 'glass': return `p-4 rounded-2xl border border-white/80 bg-white/75 backdrop-blur shadow-md`;
+                case 'gradient': return `p-4 rounded-xl border ${c.border} bg-gradient-to-br ${c.grad} shadow-sm`;
+                case 'shadow-float': return `p-4 rounded-2xl border ${c.border} bg-white shadow-lg`;
+                case 'notebook': return `p-4 rounded-xl border ${c.border} box-notebook shadow-sm`;
+                case 'corner-bracket': return `p-5 rounded-lg border ${c.border} bg-white/90 box-corner-bracket ${c.bracket}`;
+                default: return `p-4 rounded-xl border ${c.border} ${c.bg}`;
+            }
+        }
+
+        function renderBalancedImgGridPreview(rawSpec) {
+            const parts = rawSpec.split('|').map(p => p.trim());
+            let cols = 'auto', fit = 'cover', itemsStr = '';
+            parts.forEach(p => {
+                if (/^cols=/i.test(p)) cols = p.split('=')[1].trim().toLowerCase();
+                else if (/^fit=/i.test(p)) fit = p.split('=')[1].trim().toLowerCase();
+                else itemsStr = itemsStr ? `${itemsStr} | ${p}` : p;
+            });
+            const items = itemsStr.split(';;').map(x => x.trim()).filter(Boolean).map(entry => {
+                const [src, ...capParts] = entry.split('::');
+                return { src: (src || '').trim(), caption: capParts.join('::').trim() };
+            }).filter(x => x.src);
+
+            if (!items.length) return '';
+            let effectiveCols = cols === 'auto'
+                ? (items.length === 1 ? 1 : items.length === 2 ? 2 : items.length === 4 ? 2 : 3)
+                : Math.max(1, Math.min(4, parseInt(cols, 10) || 2));
+
+            const widthClass = effectiveCols === 1
+                ? 'w-full max-w-md'
+                : effectiveCols === 2
+                    ? 'w-full sm:w-[calc(50%-0.5rem)]'
+                    : effectiveCols === 3
+                        ? 'w-full sm:w-[calc(33.333%-0.6rem)]'
+                        : 'w-full sm:w-[calc(50%-0.5rem)] md:w-[calc(25%-0.6rem)]';
+
+            const imgClass = fit === 'contain'
+                ? 'w-full h-36 object-contain bg-slate-50 rounded'
+                : 'w-full aspect-[4/3] object-cover rounded';
+
+            return `<div class="my-3 flex flex-wrap justify-center gap-2.5">${items.map(it => `
+                <figure class="${widthClass} rounded-lg overflow-hidden border border-slate-200 bg-white p-1.5 text-center shadow-sm">
+                    <img src="${escapeHtml(it.src)}" alt="${escapeHtml(it.caption)}" class="${imgClass}" onerror="this.style.display='none'">
+                    <figcaption class="text-[10px] text-slate-500 mt-1 truncate">🖼️ ${escapeHtml(it.caption || it.src)}</figcaption>
+                </figure>`).join('')}</div>`;
+        }
+
         function parseEnumLinesPreview(lines) {
             const patterns = [
                 /^([ivxlcdm]+\))\s+([\s\S]+)$/i,
@@ -511,7 +732,7 @@
             return null;
         }
 
-   function quickRender(text, tables) {
+        function quickRender(text, tables) {
             if (!text) return '<span class="text-slate-400 italic">Trống...</span>';
 
             let raw = text;
@@ -522,13 +743,23 @@
                 return k;
             };
 
-            // 1. Xử lý khối ẩn/hiện \begin{solution} TRƯỚC và khóa lại bằng @@BLK_i@@
+            // 1. Khung tuỳ chỉnh [[BOX:style|color|title]]...[[/BOX]]
+            raw = raw.replace(/\[\[BOX:([^\]]*)\]\]([\s\S]*?)\[\[\/BOX\]\]/gi, (m, meta, body) => {
+                const [st = 'card', col = 'teal', ...titleParts] = meta.split('|').map(x => x.trim());
+                const title = titleParts.join('|').trim();
+                const c = BOX_COLOR_PREVIEW[col] || BOX_COLOR_PREVIEW.teal;
+                const cls = getPreviewBoxClasses(st, col);
+                const titleHtml = title ? `<div class="font-slab font-bold text-sm ${c.title} mb-1.5">${escapeHtml(title)}</div>` : '';
+                return storeBlock(`<div class="my-3 ${cls}">${titleHtml}<div class="text-slate-800">${quickRender(body.trim(), tables)}</div></div>`);
+            });
+
+            // 2. Xử lý khối ẩn/hiện \begin{solution} TRƯỚC và khóa lại bằng @@BLK_i@@
             raw = raw.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, title, body) => {
                 const lbl = escapeHtml((title || 'Show Proof / Solution').trim());
                 return storeBlock(`<details class="my-3 rounded-xl border border-lime-400 bg-lime-100/50 overflow-hidden"><summary class="cursor-pointer px-3.5 py-2 font-bold text-lime-800 select-none">▶ ${lbl}</summary><div class="px-3.5 py-2.5 border-t border-lime-300 bg-white">${quickRender(body.trim(), tables)}</div></details>`);
             });
 
-            // 2. Xử lý các khối khung (problem, definition, theorem, proof...) và khóa lại bằng @@BLK_i@@
+            // 3. Xử lý các khối khung (problem, definition, theorem, proof...) và khóa lại bằng @@BLK_i@@
             raw = raw.replace(/\\begin\{(definition|problem|exercise|theorem|lemma|proposition|corollary|conjecture|question|remark|proof)\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{\1\}/gi, (m, env, title, body) => {
                 const key = env.toLowerCase();
                 const lbl = escapeHtml(env.charAt(0).toUpperCase() + env.slice(1) + (title ? ` (${title.trim()})` : '') + '.');
@@ -549,7 +780,10 @@
                 return storeBlock(`<div class="my-3 px-3.5 py-2.5 rounded-r-xl border-l-4 ${cls}"><div class="font-bold text-slate-900 mb-1">${lbl}</div><div>${quickRender(body.trim(), tables)}</div>${key === 'proof' ? '<div class="text-right text-slate-400 mt-1">$\\square$</div>' : ''}</div>`);
             });
 
-            // 3. Tách và bảo vệ toàn bộ công thức toán (align*, align, $$, $, \[...\])
+            // 4. Lưới ảnh cân đối [[IMG_GRID:...]]
+            raw = raw.replace(/\[\[IMG_GRID:([\s\S]*?)\]\]/gi, (m, spec) => storeBlock(renderBalancedImgGridPreview(spec)));
+
+            // 5. Tách và bảo vệ toàn bộ công thức toán (align*, align, $$, $, \[...\])
             const mathTokens = [];
             const storeMath = (m) => {
                 const k = `@@MT_${mathTokens.length}@@`;
@@ -586,11 +820,12 @@
             s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)/g, (m, u1, l1, l2, u2) => `<a href="${u1 || u2}" target="_blank" class="text-hyde-accent underline font-semibold">${l1 || l2}</a>`);
             s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
             s = s.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
+            s = s.replace(/\*\*\*([\s\S]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
 
-            // 4. Trả lại công thức toán nguyên vẹn
+            // 6. Trả lại công thức toán nguyên vẹn
             s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
 
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
@@ -609,11 +844,10 @@
                 return `<p class="mb-2.5">${lines.join('<br>')}</p>`;
             }).join('');
 
-            // 5. Trả lại các khối solution / problem lồng nhau (nếu nằm chung đoạn)
             blockTokens.forEach((html, i) => finalHtml = finalHtml.replace(`@@BLK_${i}@@`, () => html));
             return finalHtml;
         }
-        
+
         function updateLivePreview() {
             const title = document.getElementById('f-title').value.trim();
             const content = document.getElementById('f-content').value;
@@ -642,33 +876,48 @@
             updateLivePreview();
         }
 
-       function insertSnippet(type) {
-    if (type === 'problem') {
-        const ta = document.getElementById('f-content');
-        const currentText = ta ? ta.value : '';
-        // Đếm số khối \begin{problem} đã có (hoặc lấy số lớn nhất trong \begin{problem}[k])
-        const matches = [...currentText.matchAll(/\\begin\{problem\}(?:\[(\d+)\])?/gi)];
-        let nextNum = matches.length + 1;
-        matches.forEach(m => {
-            if (m[1]) {
-                const n = parseInt(m[1], 10);
-                if (!isNaN(n) && n >= nextNum) nextNum = n + 1;
+        function insertSnippet(type) {
+            if (type === 'problem') {
+                const ta = document.getElementById('f-content');
+                const currentText = ta ? ta.value : '';
+                const matches = [...currentText.matchAll(/\\begin\{problem\}(?:\[(\d+)\])?/gi)];
+                let nextNum = matches.length + 1;
+                matches.forEach(m => {
+                    if (m[1]) {
+                        const n = parseInt(m[1], 10);
+                        if (!isNaN(n) && n >= nextNum) nextNum = n + 1;
+                    }
+                });
+                insertAtCursor(`\n\\begin{problem}[${nextNum}]\nPhát biểu bài toán...\n\\end{problem}\n`);
+                return;
             }
-        });
-        insertAtCursor(`\n\\begin{problem}[${nextNum}]\nPhát biểu bài toán...\n\\end{problem}\n`);
-        return;
-    }
 
-    const snippets = {
-        solution: `\n\\begin{solution}[Show Proof / Solution]\nNội dung chứng minh hoặc lời giải...\n\\end{solution}\n`,
-        'enum-alpha': `\na) Ý thứ nhất...\nb) Ý thứ hai...\nc) Ý thứ ba...\n`,
-        'enum-num': `\n1) Trường hợp 1...\n2) Trường hợp 2...\n3) Trường hợp 3...\n`,
-        'enum-roman': `\ni) Bước thứ nhất...\nii) Bước thứ hai...\niii) Bước thứ ba...\n`,
-        heading: `\n## Tên đề mục lớn\n`,
-        pdf: `\n[[PDF_PAGES: ten-file.pdf | Tên tài liệu]]\n`
-    };
-    insertAtCursor(snippets[type] || '');
-}
+            const snippets = {
+                solution: `\n\\begin{solution}[Show Proof / Solution]\nNội dung chứng minh hoặc lời giải...\n\\end{solution}\n`,
+                'enum-alpha': `\na) Ý thứ nhất...\nb) Ý thứ hai...\nc) Ý thứ ba...\n`,
+                'enum-num': `\n1) Trường hợp 1...\n2) Trường hợp 2...\n3) Trường hợp 3...\n`,
+                'enum-roman': `\ni) Bước thứ nhất...\nii) Bước thứ hai...\niii) Bước thứ ba...\n`,
+                heading: `\n## Tên đề mục lớn\n`,
+                pdf: `\n[[PDF_PAGES: ten-file.pdf | Tên tài liệu]]\n`
+            };
+            insertAtCursor(snippets[type] || '');
+        }
+
+        /* =========================================================
+           TRÌNH TẠO KHUNG TRANG TRÍ ([[BOX:style|color|title]])
+           ========================================================= */
+        function toggleBoxBuilder() {
+            document.getElementById('box-builder-panel').classList.toggle('hidden');
+        }
+
+        function insertCustomBox() {
+            const st = document.getElementById('bx-style').value;
+            const col = document.getElementById('bx-color').value;
+            const title = document.getElementById('bx-title').value.trim();
+            const header = title ? `${st}|${col}|${title}` : `${st}|${col}`;
+            insertAtCursor(`\n[[BOX:${header}]]\nNội dung trong khung...\n[[/BOX]]\n`);
+            document.getElementById('bx-title').value = '';
+        }
 
         /* =========================================================
            TRÌNH TẠO BẢNG ([[TABLE_k]])
@@ -737,20 +986,67 @@
         }
 
         /* =========================================================
-           TRÌNH CHÈN HÌNH ẢNH (![cap](url) & Gallery images)
+           TRÌNH CHÈN HÌNH ẢNH NÂNG CAO (CHỌN SỐ HÌNH / HÀNG + GALLERY)
            ========================================================= */
         function toggleImageBuilder() {
             document.getElementById('image-builder-panel').classList.toggle('hidden');
+            renderQueuedGridImages();
             renderGalleryImagesList();
         }
 
-        function insertInlineImage() {
+        function queueGridImage() {
             const src = document.getElementById('img-src').value.trim();
             if (!src) { showToast('Vui lòng nhập tên file ảnh hoặc URL!', 'err'); return; }
             const cap = document.getElementById('img-cap').value.trim();
-            insertAtCursor(`\n![${cap}](${src})\n`);
+            queuedImages.push({ src, caption: cap });
             document.getElementById('img-src').value = '';
             document.getElementById('img-cap').value = '';
+            renderQueuedGridImages();
+        }
+
+        function renderQueuedGridImages() {
+            const box = document.getElementById('queued-grid-images');
+            if (!queuedImages.length) {
+                box.innerHTML = '<div class="text-[11px] text-slate-400 italic">Mẹo: Nhập 1 ảnh rồi bấm thẳng "Chèn Hàng/Lưới ảnh", hoặc bấm "+ Thêm ảnh" nhiều lần để gom thành 1 hàng ngang tự cân đối.</div>';
+                return;
+            }
+            box.innerHTML = `<div class="text-[11px] font-bold text-purple-800">Danh sách ảnh sẽ xếp thành hàng (${queuedImages.length} hình):</div>` +
+                `<div class="flex flex-wrap gap-1.5">` +
+                queuedImages.map((img, i) => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-purple-300 text-[11px]">
+                        <span class="font-bold text-purple-600">#${i + 1}</span>
+                        <span class="font-mono">${escapeHtml(img.src)}</span>
+                        ${img.caption ? `<span class="text-slate-400 italic">(${escapeHtml(img.caption)})</span>` : ''}
+                        <button type="button" onclick="queuedImages.splice(${i}, 1); renderQueuedGridImages();" class="text-rose-500 font-bold hover:text-rose-700">×</button>
+                    </span>
+                `).join('') + `</div>`;
+        }
+
+        function insertImageGrid() {
+            const pendingSrc = document.getElementById('img-src').value.trim();
+            const pendingCap = document.getElementById('img-cap').value.trim();
+            if (pendingSrc) {
+                queuedImages.push({ src: pendingSrc, caption: pendingCap });
+                document.getElementById('img-src').value = '';
+                document.getElementById('img-cap').value = '';
+            }
+            if (!queuedImages.length) {
+                showToast('Vui lòng nhập ít nhất 1 ảnh trước khi chèn!', 'err');
+                return;
+            }
+            const cols = document.getElementById('img-cols').value;
+            const fit = document.getElementById('img-fit').value;
+
+            if (queuedImages.length === 1 && cols === '1' && fit === 'contain') {
+                const it = queuedImages[0];
+                insertAtCursor(`\n![${it.caption}](${it.src})\n`);
+            } else {
+                const itemsStr = queuedImages.map(it => it.caption ? `${it.src} :: ${it.caption}` : it.src).join(' ;; ');
+                insertAtCursor(`\n[[IMG_GRID: cols=${cols} | fit=${fit} | ${itemsStr}]]\n`);
+            }
+            queuedImages = [];
+            renderQueuedGridImages();
+            showToast('Đã chèn lưới hình ảnh cân đối vào bài!');
         }
 
         function addGalleryImage() {
@@ -827,6 +1123,7 @@
             document.getElementById('wrap-media').classList.toggle('hidden', !isBlogOrElem);
             document.getElementById('btn-save-draft').classList.toggle('hidden', isAbout);
             document.getElementById('btn-add-gallery-img').classList.toggle('hidden', !isBlogOrElem);
+            document.getElementById('wrap-gallery-cols').classList.toggle('hidden', !isBlogOrElem);
 
             document.getElementById('content-label').textContent = isProb ? 'Phát biểu bài toán (Statement)' : 'Nội dung (LaTeX + Rich Text)';
 
@@ -857,6 +1154,7 @@
                             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.isDraft ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${item.isDraft ? '🔒 Draft' : '🌐 Public'}</span>`
                         }
                         <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                            ${item.bgEffect && item.bgEffect !== 'none' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold">${escapeHtml(item.bgEffect)}</span>` : ''}
                             <button type="button" onclick="moveEntry(${idx}, -1)" title="Đưa lên" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↑</button>
                             <button type="button" onclick="moveEntry(${idx}, 1)" title="Đưa xuống" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-lime-200">↓</button>
                         </div>
@@ -880,6 +1178,7 @@
             editingId = null;
             currentTables = {};
             currentImages = [];
+            queuedImages = [];
             document.getElementById('f-title').value = '';
             document.getElementById('f-subtitle').value = '';
             document.getElementById('f-icon').value = '';
@@ -891,6 +1190,8 @@
             document.getElementById('f-source').value = '';
             document.getElementById('f-location').value = '';
             document.getElementById('f-tags').value = '';
+            document.getElementById('f-effect').value = 'none';
+            document.getElementById('f-gallery-cols').value = 'auto';
             document.getElementById('f-summary').value = '';
             document.getElementById('f-pdffile').value = '';
             document.getElementById('f-embedurl').value = '';
@@ -901,6 +1202,7 @@
             document.getElementById('draft-status-badge').classList.add('hidden');
             document.getElementById('btn-delete-entry').classList.add('hidden');
             renderExistingTablesChips();
+            renderQueuedGridImages();
             renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
@@ -912,6 +1214,7 @@
             editingId = id;
             currentTables = JSON.parse(JSON.stringify(item.tables || {}));
             currentImages = JSON.parse(JSON.stringify(item.images || []));
+            queuedImages = [];
 
             document.getElementById('f-title').value = item.title || '';
             document.getElementById('f-subtitle').value = item.subtitle || '';
@@ -924,6 +1227,8 @@
             document.getElementById('f-source').value = item.source || '';
             document.getElementById('f-location').value = item.location || '';
             document.getElementById('f-tags').value = (item.tags || []).join(', ');
+            document.getElementById('f-effect').value = item.bgEffect || 'none';
+            document.getElementById('f-gallery-cols').value = item.galleryCols || 'auto';
             document.getElementById('f-summary').value = item.summary || '';
             document.getElementById('f-pdffile').value = item.pdfFile || '';
             document.getElementById('f-embedurl').value = item.embedUrl || '';
@@ -934,6 +1239,7 @@
             document.getElementById('draft-status-badge').classList.toggle('hidden', currentTab === 'about' || !item.isDraft);
             document.getElementById('btn-delete-entry').classList.remove('hidden');
             renderExistingTablesChips();
+            renderQueuedGridImages();
             renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
@@ -944,6 +1250,7 @@
             if (!title) { showToast('Vui lòng nhập tiêu đề!', 'err'); return; }
 
             const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+            const bgEffect = document.getElementById('f-effect').value || 'none';
             const prefix = currentTab === 'about' ? 'sec-' : currentTab === 'problems' ? 'prob-' : currentTab === 'elementary' ? 'elem-' : 'blog-';
             const id = editingId || (prefix + Date.now());
             const existing = (store[currentTab] || []).find(x => x.id === id) || {};
@@ -959,6 +1266,7 @@
                     titleFont: existing.titleFont || 'slab',
                     boxStyle: document.getElementById('f-box-style').value,
                     boxColor: document.getElementById('f-box-color').value,
+                    bgEffect,
                     tags,
                     content: document.getElementById('f-content').value,
                     tables: currentTables
@@ -971,6 +1279,7 @@
                     status: document.getElementById('f-status').value,
                     date: document.getElementById('f-date').value.trim(),
                     source: document.getElementById('f-source').value.trim(),
+                    bgEffect,
                     tags,
                     summary: document.getElementById('f-summary').value.trim(),
                     statement: document.getElementById('f-content').value,
@@ -986,6 +1295,8 @@
                     date: document.getElementById('f-date').value.trim(),
                     year: document.getElementById('f-year').value.trim() || '2026',
                     location: document.getElementById('f-location').value.trim(),
+                    bgEffect,
+                    galleryCols: document.getElementById('f-gallery-cols').value || 'auto',
                     tags,
                     summary: document.getElementById('f-summary').value.trim(),
                     content: document.getElementById('f-content').value,
