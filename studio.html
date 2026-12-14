@@ -250,10 +250,10 @@
                         <input id="f-tags" type="text" placeholder="Number Theory, Character Sums" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
-                    <!-- HIỆU ỨNG NỀN ĐỘNG CHÌM -->
+                    <!-- HIỆU ỨNG NỀN ĐỘNG CHÌM (CHẠY THỬ NGAY TRONG LIVE PREVIEW) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1"><i class="fas fa-magic text-hyde-accent mr-1"></i>Hiệu ứng nền động chìm</label>
-                        <select id="f-effect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
+                        <label class="block text-xs font-bold text-slate-600 mb-1"><i class="fas fa-magic text-hyde-accent mr-1"></i>Hiệu ứng nền động chìm (xem thử ngay)</label>
+                        <select id="f-effect" onchange="setPreviewAmbientEffect(this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                             <option value="none">Không có hiệu ứng (Nền tĩnh)</option>
                             <optgroup label="Toán học &amp; Thiên nhiên">
                                 <option value="network">🕸️ Mạng lưới Đồ thị / Constellation</option>
@@ -433,7 +433,6 @@
                             </div>
                         </div>
 
-                        <!-- DANH SÁCH ẢNH ĐANG XẾP HÀNG ĐỂ CHÈN -->
                         <div id="queued-grid-images" class="space-y-1.5"></div>
 
                         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-purple-200/70">
@@ -457,12 +456,19 @@
                         <div id="gallery-images-list" class="flex flex-wrap gap-2"></div>
                     </div>
 
+                    <!-- SOẠN THẢO + LIVE PREVIEW CÓ LỚP CANVAS HIỆU ỨNG -->
                     <div id="split-editor-grid" class="grid md:grid-cols-2 gap-4">
                         <textarea id="f-content" rows="16" oninput="updateLivePreview()" placeholder="Gõ nội dung LaTeX tại đây..." class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs leading-relaxed focus:outline-none focus:border-hyde-accent"></textarea>
 
-                        <div id="live-preview-pane" class="p-4 rounded-xl border border-lime-200 bg-lime-50/40 overflow-y-auto max-h-[430px] text-sm leading-relaxed">
-                            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2 pb-1 border-b border-slate-200">Live Preview</div>
-                            <div id="live-preview-body"></div>
+                        <div id="live-preview-pane" class="relative rounded-xl border border-lime-200 bg-lime-50/40 overflow-hidden h-[430px]">
+                            <canvas id="preview-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-80"></canvas>
+                            <div class="relative z-10 p-4 h-full overflow-y-auto text-sm leading-relaxed">
+                                <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-2 pb-1 border-b border-slate-200">
+                                    <span>Live Preview</span>
+                                    <span id="preview-effect-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 normal-case font-semibold"></span>
+                                </div>
+                                <div id="live-preview-body"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -646,6 +652,295 @@
         function escapeHtml(str) {
             return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
+
+        /* =========================================================
+           BỘ HIỆU ỨNG ĐỘNG CHẠY THỬ NGAY TRONG KHUNG LIVE PREVIEW
+           ========================================================= */
+        (function initPreviewAmbientEngine() {
+            const EFFECT_LABELS = {
+                network: '🕸️ Đồ thị / Network',
+                fractal: '🌿 Fractal',
+                wind: '🍃 Gió nhẹ',
+                rain: '🌧️ Mưa nhẹ',
+                valentine: '💖 Valentine',
+                christmas: '❄️ Christmas',
+                tet: '🌼 Tết / Xuân',
+                peace: '🕊️ Hòa bình',
+                autumn: '🍁 Mùa thu',
+                sakura: '🌸 Sakura',
+                fireworks: '🎆 Pháo hoa',
+                starry: '✨ Bầu trời sao'
+            };
+
+            let animId = null;
+            let currentEffect = 'none';
+            let particles = [];
+            let bursts = [];
+            let tick = 0;
+
+            function getCanvasAndCtx() {
+                const canvas = document.getElementById('preview-bg-canvas');
+                const pane = document.getElementById('live-preview-pane');
+                if (!canvas || !pane) return {};
+                return { canvas, pane, ctx: canvas.getContext('2d') };
+            }
+
+            function syncCanvasSize() {
+                const { canvas, pane } = getCanvasAndCtx();
+                if (!canvas || !pane) return false;
+                const w = pane.clientWidth;
+                const h = pane.clientHeight;
+                if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+                    canvas.width = w;
+                    canvas.height = h;
+                    return true;
+                }
+                return w > 0 && h > 0;
+            }
+
+            function initParticles(type) {
+                particles = [];
+                bursts = [];
+                const { canvas } = getCanvasAndCtx();
+                if (!canvas) return;
+                const w = canvas.width || 400;
+                const h = canvas.height || 430;
+
+                if (type === 'network') {
+                    const count = 24;
+                    for (let i = 0; i < count; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+                            r: 1.4 + Math.random() * 1.8
+                        });
+                    }
+                } else if (type === 'wind') {
+                    for (let i = 0; i < 20; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: 0.7 + Math.random() * 1.2, amp: 8 + Math.random() * 14,
+                            freq: 0.015 + Math.random() * 0.015, phase: Math.random() * Math.PI * 2,
+                            r: 1.4 + Math.random() * 1.8
+                        });
+                    }
+                } else if (type === 'rain') {
+                    for (let i = 0; i < 40; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vy: 4 + Math.random() * 3.5, len: 9 + Math.random() * 10
+                        });
+                    }
+                } else if (type === 'valentine') {
+                    for (let i = 0; i < 16; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vy: -(0.45 + Math.random() * 0.75), sway: Math.random() * Math.PI * 2,
+                            size: 6 + Math.random() * 7, alpha: 0.25 + Math.random() * 0.25
+                        });
+                    }
+                } else if (type === 'christmas') {
+                    for (let i = 0; i < 36; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vy: 0.55 + Math.random() * 1.1, sway: Math.random() * Math.PI * 2,
+                            r: 1.4 + Math.random() * 2.4
+                        });
+                    }
+                } else if (type === 'tet' || type === 'sakura' || type === 'autumn') {
+                    for (let i = 0; i < 20; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: 0.25 + Math.random() * 0.6, vy: 0.55 + Math.random() * 0.95,
+                            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.035,
+                            size: 4.5 + Math.random() * 5,
+                            variant: Math.random() > 0.5 ? 1 : 0
+                        });
+                    }
+                } else if (type === 'peace') {
+                    for (let i = 0; i < 10; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: 0.45 + Math.random() * 0.7, vy: (Math.random() - 0.5) * 0.2,
+                            wing: Math.random() * Math.PI * 2, size: 7 + Math.random() * 5
+                        });
+                    }
+                } else if (type === 'starry') {
+                    for (let i = 0; i < 40; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            r: 0.8 + Math.random() * 1.6, phase: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+            }
+
+            function drawHeart(ctx, x, y, s, alpha) {
+                ctx.save(); ctx.translate(x, y); ctx.fillStyle = `rgba(244, 63, 94, ${alpha})`;
+                ctx.beginPath(); ctx.moveTo(0, s * 0.3);
+                ctx.bezierCurveTo(-s * 0.5, -s * 0.3, -s, s * 0.2, 0, s);
+                ctx.bezierCurveTo(s, s * 0.2, s * 0.5, -s * 0.3, 0, s * 0.3);
+                ctx.fill(); ctx.restore();
+            }
+
+            function drawPetal(ctx, x, y, s, rot, color) {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
+                ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+
+            function drawDove(ctx, x, y, s, flap) {
+                ctx.save(); ctx.translate(x, y);
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-s, -flap * s * 0.5);
+                ctx.quadraticCurveTo(-s * 0.3, -s * 0.4, 0, 0);
+                ctx.quadraticCurveTo(s * 0.3, -s * 0.4, s, -flap * s * 0.5);
+                ctx.stroke(); ctx.restore();
+            }
+
+            function drawFractalBranch(ctx, x, y, len, angle, depth, sway) {
+                if (depth === 0) return;
+                const x2 = x + Math.cos(angle) * len, y2 = y + Math.sin(angle) * len;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(101, 163, 13, ${0.10 + depth * 0.03})`;
+                ctx.lineWidth = depth * 0.45; ctx.stroke();
+                drawFractalBranch(ctx, x2, y2, len * 0.74, angle - 0.36 + sway, depth - 1, sway);
+                drawFractalBranch(ctx, x2, y2, len * 0.74, angle + 0.36 + sway, depth - 1, sway);
+            }
+
+            function spawnFirework(w, h) {
+                const cx = w * (0.2 + Math.random() * 0.6), cy = h * (0.2 + Math.random() * 0.45);
+                const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+                const col = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 16; i++) {
+                    const a = (Math.PI * 2 * i) / 16, sp = 0.7 + Math.random() * 1.4;
+                    bursts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+                }
+            }
+
+            function loop() {
+                const { canvas, ctx } = getCanvasAndCtx();
+                if (!canvas || !ctx) return;
+                const w = canvas.width, h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+                tick += 0.016;
+
+                if (currentEffect === 'network') {
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i]; p.x += p.vx; p.y += p.vy;
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(100, 116, 139, 0.5)'; ctx.fill();
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const q = particles[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+                            if (d < 105) {
+                                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+                                ctx.strokeStyle = `rgba(100, 116, 139, ${(1 - d / 105) * 0.35})`; ctx.lineWidth = 0.85; ctx.stroke();
+                            }
+                        }
+                    }
+                } else if (currentEffect === 'fractal') {
+                    drawFractalBranch(ctx, w * 0.82, h, Math.min(w, h) * 0.21, -Math.PI / 2, 7, Math.sin(tick) * 0.08);
+                } else if (currentEffect === 'wind') {
+                    particles.forEach(p => {
+                        p.x += p.vx; const y = p.y + Math.sin(p.x * p.freq + p.phase) * p.amp;
+                        if (p.x > w + 15) { p.x = -15; p.y = Math.random() * h; }
+                        ctx.beginPath(); ctx.ellipse(p.x, y, p.r * 1.8, p.r * 0.9, Math.sin(tick + p.phase) * 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(101, 163, 13, 0.36)'; ctx.fill();
+                    });
+                } else if (currentEffect === 'rain') {
+                    ctx.strokeStyle = 'rgba(100, 116, 139, 0.3)'; ctx.lineWidth = 1;
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x -= p.vy * 0.15;
+                        if (p.y > h) { p.y = -15; p.x = Math.random() * w; }
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + p.len); ctx.stroke();
+                    });
+                } else if (currentEffect === 'valentine') {
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x += Math.sin(tick + p.sway) * 0.4;
+                        if (p.y < -15) { p.y = h + 15; p.x = Math.random() * w; }
+                        drawHeart(ctx, p.x, p.y, p.size, p.alpha);
+                    });
+                } else if (currentEffect === 'christmas') {
+                    ctx.fillStyle = 'rgba(100, 116, 139, 0.48)';
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x += Math.sin(tick + p.sway) * 0.45;
+                        if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                } else if (currentEffect === 'tet' || currentEffect === 'sakura' || currentEffect === 'autumn') {
+                    particles.forEach(p => {
+                        p.x += p.vx + Math.sin(tick + p.rot) * 0.25; p.y += p.vy; p.rot += p.vrot;
+                        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+                        if (p.x > w + 12) p.x = -12;
+                        const col = currentEffect === 'tet'
+                            ? (p.variant ? 'rgba(234, 179, 8, 0.5)' : 'rgba(244, 63, 94, 0.38)')
+                            : currentEffect === 'sakura'
+                                ? 'rgba(244, 114, 182, 0.42)'
+                                : (p.variant ? 'rgba(234, 88, 12, 0.42)' : 'rgba(217, 119, 6, 0.42)');
+                        drawPetal(ctx, p.x, p.y, p.size, p.rot, col);
+                    });
+                } else if (currentEffect === 'peace') {
+                    particles.forEach(p => {
+                        p.x += p.vx; p.y += p.vy + Math.sin(tick + p.wing) * 0.2;
+                        if (p.x > w + 20) { p.x = -20; p.y = Math.random() * h; }
+                        drawDove(ctx, p.x, p.y, p.size, Math.sin(tick * 4 + p.wing));
+                    });
+                } else if (currentEffect === 'fireworks') {
+                    if (Math.random() < 0.03) spawnFirework(w, h);
+                    bursts = bursts.filter(b => b.life > 0.02);
+                    bursts.forEach(b => {
+                        b.x += b.vx; b.y += b.vy; b.vy += 0.015; b.life *= 0.965;
+                        ctx.globalAlpha = b.life * 0.65; ctx.fillStyle = b.col;
+                        ctx.beginPath(); ctx.arc(b.x, b.y, 1.8, 0, Math.PI * 2); ctx.fill();
+                        ctx.globalAlpha = 1;
+                    });
+                } else if (currentEffect === 'starry') {
+                    particles.forEach(p => {
+                        const a = 0.2 + 0.4 * (0.5 + 0.5 * Math.sin(tick * 2 + p.phase));
+                        ctx.fillStyle = `rgba(100, 116, 139, ${a})`;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                }
+
+                if (currentEffect !== 'none') animId = requestAnimationFrame(loop);
+            }
+
+            window.setPreviewAmbientEffect = function (type) {
+                currentEffect = type || 'none';
+                const badge = document.getElementById('preview-effect-badge');
+                if (badge) {
+                    if (currentEffect === 'none') {
+                        badge.classList.add('hidden');
+                        badge.textContent = '';
+                    } else {
+                        badge.classList.remove('hidden');
+                        badge.textContent = EFFECT_LABELS[currentEffect] || currentEffect;
+                    }
+                }
+                if (animId) cancelAnimationFrame(animId);
+                const { canvas, ctx } = getCanvasAndCtx();
+                if (!canvas || !ctx) return;
+                syncCanvasSize();
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (currentEffect !== 'none' && previewVisible) {
+                    initParticles(currentEffect);
+                    loop();
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const pane = document.getElementById('live-preview-pane');
+                if (pane && window.ResizeObserver) {
+                    new ResizeObserver(() => {
+                        if (syncCanvasSize() && currentEffect !== 'none') {
+                            initParticles(currentEffect);
+                        }
+                    }).observe(pane);
+                }
+            });
+        })();
 
         /* =========================================================
            BẢNG MÀU & KIỂU KHUNG ĐA DẠNG (DÙNG CHUNG CHO LIVE PREVIEW)
@@ -865,6 +1160,11 @@
             document.getElementById('live-preview-pane').classList.toggle('hidden', !previewVisible);
             document.getElementById('split-editor-grid').classList.toggle('md:grid-cols-2', previewVisible);
             document.getElementById('preview-toggle-label').textContent = previewVisible ? 'Ẩn Preview' : 'Hiện Preview';
+            if (previewVisible) {
+                setTimeout(() => setPreviewAmbientEffect(document.getElementById('f-effect').value || 'none'), 50);
+            } else {
+                setPreviewAmbientEffect('none');
+            }
         }
 
         function insertAtCursor(snippet) {
@@ -1092,6 +1392,7 @@
             document.getElementById('publications-workspace').classList.toggle('hidden', !isPub);
 
             if (isPub) {
+                setPreviewAmbientEffect('none');
                 switchPubSubTab(pubSubTab);
                 return;
             }
@@ -1206,6 +1507,7 @@
             renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
+            setPreviewAmbientEffect('none');
         }
 
         function loadEntryToForm(id) {
@@ -1243,6 +1545,7 @@
             renderGalleryImagesList();
             renderEntriesList();
             updateLivePreview();
+            setPreviewAmbientEffect(item.bgEffect || 'none');
         }
 
         function saveCurrentEntry(isDraft) {
