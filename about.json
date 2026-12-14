@@ -89,7 +89,7 @@
     "boxStyle": "card",
     "boxColor": "slate",
     "tags": [],
-    "content": "\n\n\n[[TABLE_1]]\n\n---\n# Book translation\n \n2019: ****Introduction to Commutative Algebra** (Vietnamese Translation) (Authors: M. F. Atiyah & I. G. Macdonald)\n\nIn 2019, I translated *Introduction to Commutative Algebra* into Vietnamese. [View / Download PDF](Atiyah-Macdonald-VN.pdf)",
+    "content": "\n\n\n\n[[TABLE_1]]\n\n---\n# Book translation\n \n2019: ****Introduction to Commutative Algebra** \n(Vietnamese Translation) (Authors: M. F. Atiyah & I. G. Macdonald)\n\nIn 2019, I translated *Introduction to Commutative Algebra* into Vietnamese. [View / Download PDF](Atiyah-Macdonald-VN.pdf)",
     "tables": {
       "TABLE_1": {
         "caption": "",
@@ -108,7 +108,7 @@
             "SEAMS School on Number Theory and Applications, IUH."
           ],
           [
-            "*2021-Current**",
+            "**2021-Current**",
             "**Number Theory Webminar**"
           ],
           [
