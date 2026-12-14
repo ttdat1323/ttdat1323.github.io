@@ -83,13 +83,44 @@
   {
     "id": "seminars-translation",
     "subtitle": "Academic Activities",
-    "title": "Seminars, Research Schools & Book Translation",
+    "title": "Seminars, Research Schools",
     "icon": "fa-book-reader",
     "titleFont": "slab",
     "boxStyle": "card",
     "boxColor": "slate",
     "tags": [],
-    "content": "- **06/2024:** CIMPA School on Applied Number Theory, HCMUE.\n- **06/2023:** SEAMS School on Number Theory and Applications, IUH.\n- **02/2020:** CIMPA Research School on Group Actions in Arithmetic and Geometry, Yogyakarta, Indonesia.\n- **08/2017:** International School and Workshop on Commutative Algebra, TDTU.\n\n---\n\n**2019 – Introduction to Commutative Algebra (Vietnamese Translation)** *(M. F. Atiyah & I. G. Macdonald)*\nIn 2019, I translated *Introduction to Commutative Algebra* into Vietnamese. [View / Download PDF](Atiyah-Macdonald-VN.pdf)",
-    "tables": {}
+    "content": "\n\n\n[[TABLE_1]]\n\n---\n# Book translation\n \n2019: ****Introduction to Commutative Algebra** (Vietnamese Translation) (Authors: M. F. Atiyah & I. G. Macdonald)\n\nIn 2019, I translated *Introduction to Commutative Algebra* into Vietnamese. [View / Download PDF](Atiyah-Macdonald-VN.pdf)",
+    "tables": {
+      "TABLE_1": {
+        "caption": "",
+        "hasHeader": true,
+        "rows": [
+          [
+            "**6/2026-Current**",
+            "**UNSW Number Theory Seminar**"
+          ],
+          [
+            "**06/2024**",
+            "CIMPA School on Applied Number Theory, HCMUE"
+          ],
+          [
+            "**06/2023**",
+            "SEAMS School on Number Theory and Applications, IUH."
+          ],
+          [
+            "*2021-Current**",
+            "**Number Theory Webminar**"
+          ],
+          [
+            "**02/2020**",
+            "CIMPA Research School on Group Actions in Arithmetic and Geometry, Yogyakarta, Indonesia."
+          ],
+          [
+            "**08/2017**",
+            "International School and Workshop on Commutative Algebra, TDTU."
+          ]
+        ]
+      }
+    }
   }
 ]
