@@ -27,6 +27,29 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Roboto+Slab:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .box-notebook {
+            background-image: repeating-linear-gradient(transparent, transparent 29px, rgba(101, 163, 13, 0.14) 30px);
+            background-color: #ffffff;
+        }
+        .dark .box-notebook {
+            background-image: repeating-linear-gradient(transparent, transparent 29px, rgba(148, 163, 184, 0.14) 30px);
+            background-color: #21262d;
+        }
+        .box-corner-bracket { position: relative; }
+        .box-corner-bracket::before,
+        .box-corner-bracket::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: currentColor;
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        .box-corner-bracket::before { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; }
+        .box-corner-bracket::after { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
+    </style>
 
     <script>
         window.MathJax = {
@@ -44,7 +67,30 @@
 </head>
 <body class="bg-lime-50 dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
 
-    <div class="flex flex-col md:flex-row min-h-screen">
+    <!-- CANVAS HIỆU ỨNG ĐỘNG CHÌM -->
+    <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65 transition-opacity duration-500"></canvas>
+
+    <!-- NÚT CHỌN HIỆU ỨNG NHANH CHO NGƯỜI ĐỌC -->
+    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-lime-300 dark:border-slate-600 shadow-md rounded-full px-3 py-1.5 text-xs">
+        <i class="fas fa-magic text-hyde-accent"></i>
+        <select id="reader-effect-select" onchange="setAmbientEffect(this.value, true)" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+            <option value="none">Nền tĩnh</option>
+            <option value="network">Đồ thị (Network)</option>
+            <option value="fractal">Fractal</option>
+            <option value="wind">Gió nhẹ</option>
+            <option value="rain">Mưa nhẹ</option>
+            <option value="valentine">💖 Valentine</option>
+            <option value="christmas">❄️ Christmas</option>
+            <option value="tet">🌼 Tết / Xuân</option>
+            <option value="peace">🕊️ Hòa bình</option>
+            <option value="autumn">🍁 Mùa thu</option>
+            <option value="sakura">🌸 Sakura</option>
+            <option value="fireworks">🎆 Pháo hoa</option>
+            <option value="starry">✨ Bầu trời sao</option>
+        </select>
+    </div>
+
+    <div class="flex flex-col md:flex-row min-h-screen relative z-10">
         <!-- LEFT SIDEBAR -->
         <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-2xl z-20 transition-all duration-300"
                style="background-image: linear-gradient(rgba(31, 53, 24, 0.90), rgba(31, 53, 24, 0.96)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
@@ -135,14 +181,14 @@
                 Welcome to my personal website! Wish you have a nice time!!!!
             </p>
 
-            <!-- TAB 1: ABOUT & RESEARCH INTERESTS (ĐỌC TỪ about.json) -->
+            <!-- TAB 1: ABOUT & RESEARCH INTERESTS -->
             <div id="main-view">
                 <div id="about-dynamic-container" class="space-y-12">
                     <div class="text-sm text-slate-400"><i class="fas fa-spinner fa-spin mr-2"></i>Loading content...</div>
                 </div>
             </div>
 
-            <!-- TAB 2: PUBLICATIONS & PROJECTS (ĐỌC TỪ publications.json) -->
+            <!-- TAB 2: PUBLICATIONS & PROJECTS -->
             <div id="publications-view" class="hidden">
                 <div class="flex items-center justify-between mb-2">
                     <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Academic Output</p>
@@ -158,7 +204,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: OPEN PROBLEMS (ĐỌC TỪ problems.json) -->
+            <!-- TAB 3: OPEN PROBLEMS -->
             <div id="problems-view" class="hidden">
                 <div id="problems-list-view">
                     <div class="flex items-center justify-between mb-2">
@@ -195,7 +241,6 @@
                     <div id="problems-list" class="space-y-5"></div>
                 </div>
 
-                <!-- TRANG CHI TIẾT BÀI TOÁN + TREO MỤC LỤC NỘI DUNG (TOC) & ALL PROBLEMS -->
                 <div id="problem-detail-view" class="hidden">
                     <div class="flex items-center justify-between mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         <button onclick="closeProblemDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
@@ -228,7 +273,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: ELEMENTARY MATH (ĐỌC TỪ elementary.json) -->
+            <!-- TAB 4: ELEMENTARY MATH -->
             <div id="elementary-view" class="hidden pt-2">
                 <div id="elementary-list-view">
                     <div class="flex items-center justify-between mb-2">
@@ -244,7 +289,6 @@
                     <div id="elementary-dynamic-list" class="space-y-10"></div>
                 </div>
 
-                <!-- TRANG CHI TIẾT ELEMENTARY MATH + TREO TABLE OF CONTENTS -->
                 <div id="elementary-detail-view" class="hidden">
                     <div class="mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         <button onclick="closeElementaryDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
@@ -263,7 +307,7 @@
                 </div>
             </div>
 
-            <!-- TAB 5: MY BLOG (ĐỌC TỪ blog.json) -->
+            <!-- TAB 5: MY BLOG -->
             <div id="blog-view" class="hidden pt-2">
                 <div id="blog-list-view">
                     <div class="flex items-center justify-between mb-2">
@@ -278,7 +322,6 @@
                     <div id="blog-dynamic-list" class="space-y-10"></div>
                 </div>
 
-                <!-- TRANG CHI TIẾT BLOG + TREO TABLE OF CONTENTS -->
                 <div id="blog-detail-view" class="hidden">
                     <div class="mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         <button onclick="closeBlogDetail()" class="inline-flex items-center text-sm font-semibold text-hyde-accent hover:underline">
@@ -327,10 +370,218 @@
 
         function typesetMath(el) {
             if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.texReset && window.MathJax.texReset();
                 window.MathJax.typesetClear && window.MathJax.typesetClear([el]);
                 window.MathJax.typesetPromise([el]).catch(() => {});
             }
         }
+
+        /* =========================================================
+           BỘ HIỆU ỨNG NỀN ĐỘNG CHÌM (12 CHỦ ĐỀ)
+           ========================================================= */
+        (function initAmbientEngine() {
+            const canvas = document.getElementById('ambient-bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let animId = null, currentEffect = 'none', particles = [], bursts = [], tick = 0;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function initParticles(type) {
+                particles = []; bursts = [];
+                const w = canvas.width, h = canvas.height;
+                if (type === 'network') {
+                    const count = Math.min(55, Math.floor((w * h) / 22000));
+                    for (let i = 0; i < count; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: 1.5 + Math.random() * 2.2 });
+                    }
+                } else if (type === 'wind') {
+                    for (let i = 0; i < 38; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vx: 0.8 + Math.random() * 1.4, amp: 12 + Math.random() * 20, freq: 0.01 + Math.random() * 0.015, phase: Math.random() * Math.PI * 2, r: 1.5 + Math.random() * 2 });
+                    }
+                } else if (type === 'rain') {
+                    for (let i = 0; i < 75; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vy: 4.5 + Math.random() * 4, len: 10 + Math.random() * 14 });
+                    }
+                } else if (type === 'valentine') {
+                    for (let i = 0; i < 28; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vy: -(0.5 + Math.random() * 0.9), sway: Math.random() * Math.PI * 2, size: 7 + Math.random() * 9, alpha: 0.18 + Math.random() * 0.25 });
+                    }
+                } else if (type === 'christmas') {
+                    for (let i = 0; i < 65; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vy: 0.6 + Math.random() * 1.2, sway: Math.random() * Math.PI * 2, r: 1.5 + Math.random() * 3 });
+                    }
+                } else if (type === 'tet' || type === 'sakura' || type === 'autumn') {
+                    const count = 34;
+                    for (let i = 0; i < count; i++) {
+                        particles.push({
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: 0.3 + Math.random() * 0.7, vy: 0.6 + Math.random() * 1.1,
+                            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.03,
+                            size: 5 + Math.random() * 6,
+                            variant: Math.random() > 0.5 ? 1 : 0
+                        });
+                    }
+                } else if (type === 'peace') {
+                    for (let i = 0; i < 16; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, vx: 0.5 + Math.random() * 0.8, vy: (Math.random() - 0.5) * 0.25, wing: Math.random() * Math.PI * 2, size: 8 + Math.random() * 7 });
+                    }
+                } else if (type === 'starry') {
+                    for (let i = 0; i < 70; i++) {
+                        particles.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.8, phase: Math.random() * Math.PI * 2 });
+                    }
+                }
+            }
+
+            function drawHeart(x, y, s, alpha) {
+                ctx.save(); ctx.translate(x, y); ctx.fillStyle = `rgba(244, 63, 94, ${alpha})`;
+                ctx.beginPath(); ctx.moveTo(0, s * 0.3);
+                ctx.bezierCurveTo(-s * 0.5, -s * 0.3, -s, s * 0.2, 0, s);
+                ctx.bezierCurveTo(s, s * 0.2, s * 0.5, -s * 0.3, 0, s * 0.3);
+                ctx.fill(); ctx.restore();
+            }
+
+            function drawPetal(x, y, s, rot, color) {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
+                ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+
+            function drawDove(x, y, s, flap) {
+                ctx.save(); ctx.translate(x, y);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-s, -flap * s * 0.5);
+                ctx.quadraticCurveTo(-s * 0.3, -s * 0.4, 0, 0);
+                ctx.quadraticCurveTo(s * 0.3, -s * 0.4, s, -flap * s * 0.5);
+                ctx.stroke(); ctx.restore();
+            }
+
+            function drawFractalBranch(x, y, len, angle, depth, sway) {
+                if (depth === 0) return;
+                const x2 = x + Math.cos(angle) * len, y2 = y + Math.sin(angle) * len;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(101, 163, 13, ${0.06 + depth * 0.025})`;
+                ctx.lineWidth = depth * 0.5; ctx.stroke();
+                drawFractalBranch(x2, y2, len * 0.74, angle - 0.36 + sway, depth - 1, sway);
+                drawFractalBranch(x2, y2, len * 0.74, angle + 0.36 + sway, depth - 1, sway);
+            }
+
+            function spawnFirework(w, h) {
+                const cx = w * (0.15 + Math.random() * 0.7), cy = h * (0.15 + Math.random() * 0.5);
+                const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+                const col = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 20; i++) {
+                    const a = (Math.PI * 2 * i) / 20, sp = 0.8 + Math.random() * 1.8;
+                    bursts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+                }
+            }
+
+            function loop() {
+                const w = canvas.width, h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+                tick += 0.015;
+
+                if (currentEffect === 'network') {
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i]; p.x += p.vx; p.y += p.vy;
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(100, 116, 139, 0.45)'; ctx.fill();
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const q = particles[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+                            if (d < 155) {
+                                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+                                ctx.strokeStyle = `rgba(100, 116, 139, ${(1 - d / 155) * 0.28})`; ctx.lineWidth = 0.9; ctx.stroke();
+                            }
+                        }
+                    }
+                } else if (currentEffect === 'fractal') {
+                    drawFractalBranch(w * 0.86, h, Math.min(w, h) * 0.16, -Math.PI / 2, 7, Math.sin(tick) * 0.08);
+                } else if (currentEffect === 'wind') {
+                    particles.forEach(p => {
+                        p.x += p.vx; const y = p.y + Math.sin(p.x * p.freq + p.phase) * p.amp;
+                        if (p.x > w + 20) { p.x = -20; p.y = Math.random() * h; }
+                        ctx.beginPath(); ctx.ellipse(p.x, y, p.r * 1.8, p.r * 0.9, Math.sin(tick + p.phase) * 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(101, 163, 13, 0.28)'; ctx.fill();
+                    });
+                } else if (currentEffect === 'rain') {
+                    ctx.strokeStyle = 'rgba(100, 116, 139, 0.24)'; ctx.lineWidth = 1;
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x -= p.vy * 0.15;
+                        if (p.y > h) { p.y = -20; p.x = Math.random() * w; }
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + p.len); ctx.stroke();
+                    });
+                } else if (currentEffect === 'valentine') {
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x += Math.sin(tick + p.sway) * 0.4;
+                        if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+                        drawHeart(p.x, p.y, p.size, p.alpha);
+                    });
+                } else if (currentEffect === 'christmas') {
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                    particles.forEach(p => {
+                        p.y += p.vy; p.x += Math.sin(tick + p.sway) * 0.5;
+                        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                } else if (currentEffect === 'tet' || currentEffect === 'sakura' || currentEffect === 'autumn') {
+                    particles.forEach(p => {
+                        p.x += p.vx + Math.sin(tick + p.rot) * 0.3; p.y += p.vy; p.rot += p.vrot;
+                        if (p.y > h + 15) { p.y = -15; p.x = Math.random() * w; }
+                        if (p.x > w + 15) p.x = -15;
+                        const col = currentEffect === 'tet'
+                            ? (p.variant ? 'rgba(234, 179, 8, 0.42)' : 'rgba(244, 63, 94, 0.32)')
+                            : currentEffect === 'sakura'
+                                ? 'rgba(244, 114, 182, 0.35)'
+                                : (p.variant ? 'rgba(234, 88, 12, 0.34)' : 'rgba(217, 119, 6, 0.34)');
+                        drawPetal(p.x, p.y, p.size, p.rot, col);
+                    });
+                } else if (currentEffect === 'peace') {
+                    particles.forEach(p => {
+                        p.x += p.vx; p.y += p.vy + Math.sin(tick + p.wing) * 0.2;
+                        if (p.x > w + 25) { p.x = -25; p.y = Math.random() * h; }
+                        drawDove(p.x, p.y, p.size, Math.sin(tick * 4 + p.wing));
+                    });
+                } else if (currentEffect === 'fireworks') {
+                    if (Math.random() < 0.025) spawnFirework(w, h);
+                    bursts = bursts.filter(b => b.life > 0.02);
+                    bursts.forEach(b => {
+                        b.x += b.vx; b.y += b.vy; b.vy += 0.015; b.life *= 0.97;
+                        ctx.globalAlpha = b.life * 0.55; ctx.fillStyle = b.col;
+                        ctx.beginPath(); ctx.arc(b.x, b.y, 2, 0, Math.PI * 2); ctx.fill();
+                        ctx.globalAlpha = 1;
+                    });
+                } else if (currentEffect === 'starry') {
+                    particles.forEach(p => {
+                        const a = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(tick * 2 + p.phase));
+                        ctx.fillStyle = `rgba(100, 116, 139, ${a})`;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                }
+
+                if (currentEffect !== 'none') animId = requestAnimationFrame(loop);
+            }
+
+            window.setAmbientEffect = function (type, isManual = false) {
+                currentEffect = type || 'none';
+                const sel = document.getElementById('reader-effect-select');
+                if (sel && sel.value !== currentEffect) sel.value = currentEffect;
+                if (isManual) sessionStorage.setItem('reader_effect_override', currentEffect);
+                if (animId) cancelAnimationFrame(animId);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (currentEffect !== 'none') { initParticles(currentEffect); loop(); }
+            };
+
+            window.applyPageAmbientEffect = function (pageEffect) {
+                const override = sessionStorage.getItem('reader_effect_override');
+                window.setAmbientEffect(override !== null ? override : (pageEffect || 'none'), false);
+            };
+        })();
 
         /* =========================================================
            ĐỒNG HỒ MÚI GIỜ + LƯỢT VIEWS + ẨN/HIỆN SIDEBAR
@@ -341,21 +592,11 @@
             if (!select || !clockEl) return;
             const tz = select.value;
             localStorage.setItem('preferred_tz', tz);
-            const formatted = new Intl.DateTimeFormat('en-AU', {
-                timeZone: tz,
-                weekday: 'short',
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true,
-                timeZoneName: 'short'
+            clockEl.textContent = new Intl.DateTimeFormat('en-AU', {
+                timeZone: tz, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZoneName: 'short'
             }).format(new Date());
-            clockEl.textContent = formatted;
         }
-
         (function initClock() {
             const savedTz = localStorage.getItem('preferred_tz');
             const select = document.getElementById('tz-select');
@@ -374,12 +615,8 @@
                 if (data && typeof data.count === 'number') {
                     el.textContent = data.count.toLocaleString();
                     sessionStorage.setItem('visited_site', '1');
-                } else {
-                    el.textContent = '1';
-                }
-            } catch {
-                el.textContent = '—';
-            }
+                } else el.textContent = '1';
+            } catch { el.textContent = '—'; }
         })();
 
         function toggleSidebar() {
@@ -387,36 +624,29 @@
             const main = document.getElementById('main-content');
             const txt = document.getElementById('sidebar-toggle-text');
             if (!sidebar || !main) return;
-
             const isHidden = sidebar.classList.toggle('hidden');
             main.classList.toggle('md:ml-80', !isHidden);
             main.classList.toggle('lg:ml-96', !isHidden);
             main.classList.toggle('mx-auto', isHidden);
             main.classList.toggle('max-w-7xl', isHidden);
             main.classList.toggle('max-w-6xl', !isHidden);
-
             if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
         }
 
         /* =========================================================
-           RENDER TOÀN BỘ TRANG PDF THÀNH HÌNH LIỀN MẠCH + DỰNG TOC TREO
+           PDF FLIPBOOK + STICKY TOC
            ========================================================= */
         async function hydratePdfStreams(rootEl) {
             const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
             for (const box of streams) {
                 if (box.dataset.loaded === '1') continue;
                 box.dataset.loaded = '1';
-                const pdfUrl = box.dataset.pdfUrl;
-                const label = box.dataset.pdfLabel || pdfUrl;
-
+                const pdfUrl = box.dataset.pdfUrl, label = box.dataset.pdfLabel || pdfUrl;
                 box.innerHTML = `<div class="p-4 text-xs text-slate-400 italic"><i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading document...</div>`;
-
                 try {
                     const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
                     const totalPages = pdf.numPages;
-                    let currentPage = 1;
-                    let isRendering = false;
-                    let pendingPage = null;
+                    let currentPage = 1, isRendering = false, pendingPage = null;
 
                     box.innerHTML = '';
                     const viewer = document.createElement('div');
@@ -427,38 +657,22 @@
                     const toolbar = document.createElement('div');
                     toolbar.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-lime-50/70 dark:bg-slate-800/80 border-b border-lime-200 dark:border-slate-700 text-xs';
                     toolbar.innerHTML = `
-                        <div class="font-slab font-bold text-slate-700 dark:text-slate-200 truncate">
-                            <i class="fas fa-book-open text-hyde-accent mr-1.5"></i>${escapeHtml(label)}
-                        </div>
+                        <div class="font-slab font-bold text-slate-700 dark:text-slate-200 truncate"><i class="fas fa-book-open text-hyde-accent mr-1.5"></i>${escapeHtml(label)}</div>
                         <div class="flex items-center gap-2">
-                            <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
-                                <i class="fas fa-chevron-left mr-1"></i>Prev
-                            </button>
-                            <span class="text-slate-600 dark:text-slate-300 font-mono">
-                                Page <input type="number" min="1" max="${totalPages}" value="1" class="pdf-page-input w-12 px-1.5 py-0.5 text-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"> / ${totalPages}
-                            </span>
-                            <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 disabled:cursor-not-allowed transition">
-                                Next<i class="fas fa-chevron-right ml-1"></i>
-                            </button>
-                        </div>
-                    `;
+                            <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 transition"><i class="fas fa-chevron-left mr-1"></i>Prev</button>
+                            <span class="text-slate-600 dark:text-slate-300 font-mono">Page <input type="number" min="1" max="${totalPages}" value="1" class="pdf-page-input w-12 px-1.5 py-0.5 text-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"> / ${totalPages}</span>
+                            <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-semibold hover:border-hyde-accent hover:text-hyde-accent disabled:opacity-40 transition">Next<i class="fas fa-chevron-right ml-1"></i></button>
+                        </div>`;
 
                     const canvasWrap = document.createElement('div');
                     canvasWrap.className = 'p-2 sm:p-4 bg-slate-100/70 dark:bg-slate-900/60 flex justify-center';
                     canvasWrap.oncontextmenu = (e) => e.preventDefault();
-
                     const canvas = document.createElement('canvas');
                     canvas.className = 'w-full h-auto block rounded shadow-sm bg-white pointer-events-none';
-                    canvas.oncontextmenu = (e) => e.preventDefault();
                     canvasWrap.appendChild(canvas);
 
-                    viewer.appendChild(toolbar);
-                    viewer.appendChild(canvasWrap);
-                    box.appendChild(viewer);
-
-                    const prevBtn = toolbar.querySelector('.pdf-prev');
-                    const nextBtn = toolbar.querySelector('.pdf-next');
-                    const pageInput = toolbar.querySelector('.pdf-page-input');
+                    viewer.appendChild(toolbar); viewer.appendChild(canvasWrap); box.appendChild(viewer);
+                    const prevBtn = toolbar.querySelector('.pdf-prev'), nextBtn = toolbar.querySelector('.pdf-next'), pageInput = toolbar.querySelector('.pdf-page-input');
 
                     async function renderPage(num) {
                         if (isRendering) { pendingPage = num; return; }
@@ -467,30 +681,18 @@
                         pageInput.value = currentPage;
                         prevBtn.disabled = currentPage <= 1;
                         nextBtn.disabled = currentPage >= totalPages;
-
                         const page = await pdf.getPage(currentPage);
                         const vp = page.getViewport({ scale: 1.8 });
-                        canvas.width = vp.width;
-                        canvas.height = vp.height;
+                        canvas.width = vp.width; canvas.height = vp.height;
                         await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-
                         isRendering = false;
-                        if (pendingPage !== null) {
-                            const nextToRender = pendingPage;
-                            pendingPage = null;
-                            renderPage(nextToRender);
-                        }
+                        if (pendingPage !== null) { const n = pendingPage; pendingPage = null; renderPage(n); }
                     }
-
                     prevBtn.onclick = () => { if (currentPage > 1) renderPage(currentPage - 1); };
                     nextBtn.onclick = () => { if (currentPage < totalPages) renderPage(currentPage + 1); };
-                    pageInput.onchange = () => {
-                        const val = parseInt(pageInput.value, 10);
-                        if (!isNaN(val)) renderPage(val);
-                    };
-
+                    pageInput.onchange = () => { const v = parseInt(pageInput.value, 10); if (!isNaN(v)) renderPage(v); };
                     await renderPage(1);
-                } catch (e) {
+                } catch {
                     box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
                 }
             }
@@ -498,22 +700,14 @@
 
         function buildStickyToc(contentEl, tocAsideEl, tocNavEl, prefix = 'toc') {
             const items = contentEl.querySelectorAll('.toc-item');
-            if (!items.length) {
-                tocAsideEl.classList.add('hidden');
-                tocNavEl.innerHTML = '';
-                return;
-            }
-            tocAsideEl.classList.remove('hidden');
-            tocNavEl.innerHTML = '';
+            if (!items.length) { tocAsideEl.classList.add('hidden'); tocNavEl.innerHTML = ''; return; }
+            tocAsideEl.classList.remove('hidden'); tocNavEl.innerHTML = '';
             items.forEach((node, idx) => {
-                const anchorId = `${prefix}-sec-${idx}`;
-                node.id = anchorId;
+                node.id = `${prefix}-sec-${idx}`;
                 const label = node.dataset.tocTitle || node.textContent.trim();
                 const level = Number(node.dataset.tocLevel || 2);
                 const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = label;
-                btn.title = label;
+                btn.type = 'button'; btn.textContent = label; btn.title = label;
                 btn.className = `w-full text-left py-1.5 px-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-5 text-[11px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
                 btn.onclick = () => node.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 tocNavEl.appendChild(btn);
@@ -522,12 +716,68 @@
         }
 
         /* =========================================================
-           PARSER CHUNG: LATEX + RICH TEXT + ENUMERATE (a), 1), i))
+           13 KIỂU KHUNG + LƯỚI HÌNH ẢNH CÂN ĐỐI
+           ========================================================= */
+        const ABOUT_FONT_MAP = { slab: 'font-slab', sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
+        const ABOUT_COLOR_MAP = {
+            slate:   { border: 'border-lime-200 dark:border-slate-700', bg: 'bg-white dark:bg-hyde-darkcard', left: 'border-l-slate-400', top: 'border-t-slate-400', grad: 'from-slate-50 to-white dark:from-slate-800/80 dark:to-hyde-darkcard', icon: 'text-slate-600 dark:text-slate-300' },
+            teal:    { border: 'border-hyde-accent/40', bg: 'bg-white dark:bg-hyde-accent/10', left: 'border-l-hyde-accent', top: 'border-t-hyde-accent', grad: 'from-lime-50/90 to-emerald-50/50 dark:from-hyde-accent/15 dark:to-hyde-darkcard', icon: 'text-hyde-accent' },
+            blue:    { border: 'border-blue-200 dark:border-blue-800', bg: 'bg-blue-50/70 dark:bg-blue-950/30', left: 'border-l-blue-500', top: 'border-t-blue-500', grad: 'from-blue-50 to-sky-50/50 dark:from-blue-950/40 dark:to-hyde-darkcard', icon: 'text-blue-600 dark:text-blue-400' },
+            indigo:  { border: 'border-indigo-200 dark:border-indigo-800', bg: 'bg-indigo-50/70 dark:bg-indigo-950/30', left: 'border-l-indigo-500', top: 'border-t-indigo-500', grad: 'from-indigo-50 to-violet-50/50 dark:from-indigo-950/40 dark:to-hyde-darkcard', icon: 'text-indigo-600 dark:text-indigo-400' },
+            emerald: { border: 'border-emerald-200 dark:border-emerald-800', bg: 'bg-emerald-50/70 dark:bg-emerald-950/30', left: 'border-l-emerald-500', top: 'border-t-emerald-500', grad: 'from-emerald-50 to-teal-50/50 dark:from-emerald-950/40 dark:to-hyde-darkcard', icon: 'text-emerald-600 dark:text-emerald-400' },
+            violet:  { border: 'border-violet-200 dark:border-violet-800', bg: 'bg-violet-50/70 dark:bg-violet-950/30', left: 'border-l-violet-500', top: 'border-t-violet-500', grad: 'from-violet-50 to-purple-50/50 dark:from-violet-950/40 dark:to-hyde-darkcard', icon: 'text-violet-600 dark:text-violet-400' },
+            amber:   { border: 'border-amber-200 dark:border-amber-800', bg: 'bg-amber-50/70 dark:bg-amber-950/30', left: 'border-l-amber-500', top: 'border-t-amber-500', grad: 'from-amber-50 to-yellow-50/50 dark:from-amber-950/40 dark:to-hyde-darkcard', icon: 'text-amber-600 dark:text-amber-400' },
+            rose:    { border: 'border-rose-200 dark:border-rose-800', bg: 'bg-rose-50/70 dark:bg-rose-950/30', left: 'border-l-rose-500', top: 'border-t-rose-500', grad: 'from-rose-50 to-pink-50/50 dark:from-rose-950/40 dark:to-hyde-darkcard', icon: 'text-rose-600 dark:text-rose-400' }
+        };
+
+        function getAboutBoxClasses(boxStyle, boxColor) {
+            const c = ABOUT_COLOR_MAP[boxColor] || ABOUT_COLOR_MAP.slate;
+            switch (boxStyle) {
+                case 'card': return `p-6 rounded-xl border shadow-sm ${c.border} ${c.bg}`;
+                case 'left-accent': return `p-6 rounded-r-xl border border-l-4 ${c.border} ${c.left} ${c.bg}`;
+                case 'top-accent': return `p-6 rounded-b-xl border border-t-4 ${c.border} ${c.top} ${c.bg}`;
+                case 'double': return `p-6 rounded-xl border-4 border-double ${c.border} ${c.bg}`;
+                case 'dashed': return `p-6 rounded-xl border-2 border-dashed ${c.border} ${c.bg}`;
+                case 'dotted': return `p-6 rounded-xl border-2 border-dotted ${c.border} ${c.bg}`;
+                case 'minimal': return `p-5 rounded-lg border ${c.border}`;
+                case 'glass': return `p-6 rounded-2xl border border-white/70 dark:border-slate-600/70 bg-white/75 dark:bg-hyde-darkcard/75 backdrop-blur-md shadow-md`;
+                case 'gradient': return `p-6 rounded-xl border ${c.border} bg-gradient-to-br ${c.grad} shadow-sm`;
+                case 'shadow-float': return `p-6 rounded-2xl border ${c.border} bg-white dark:bg-hyde-darkcard shadow-xl`;
+                case 'notebook': return `p-6 rounded-xl border ${c.border} box-notebook shadow-sm`;
+                case 'corner-bracket': return `p-7 rounded-xl border ${c.border} ${c.bg} box-corner-bracket ${c.icon}`;
+                default: return '';
+            }
+        }
+
+        function renderBalancedImageRowHtml(items, cols = 'auto', fit = 'cover') {
+            if (!Array.isArray(items) || !items.length) return '';
+            const n = items.length;
+            const effCols = (cols === 'auto' || !cols)
+                ? (n === 1 ? 1 : n === 2 ? 2 : n === 4 ? 2 : 3)
+                : Math.max(1, Math.min(4, parseInt(cols, 10) || 2));
+
+            const widthClass = effCols === 1 ? 'w-full max-w-2xl'
+                : effCols === 2 ? 'w-full sm:w-[calc(50%-0.75rem)]'
+                : effCols === 3 ? 'w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]'
+                : 'w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]';
+
+            const imgClass = fit === 'contain'
+                ? 'w-full max-h-[420px] object-contain bg-black/5 cursor-zoom-in'
+                : (effCols === 1 ? 'w-full max-h-[460px] object-cover cursor-zoom-in' : 'w-full aspect-[4/3] object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300');
+
+            return `<div class="my-6 flex flex-wrap justify-center gap-6">${items.map(img => `
+                <figure class="${widthClass} rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-md flex flex-col">
+                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || '')}" onclick="openLightbox('${escapeJsSingle(img.src)}', '${escapeJsSingle(img.caption || '')}')" class="${imgClass}">
+                    ${img.caption ? `<figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center mt-auto">${escapeHtml(img.caption)}</figcaption>` : ''}
+                </figure>`).join('')}</div>`;
+        }
+
+        /* =========================================================
+           PARSER CHUNG: LATEX + RICH TEXT + ENUMERATE + BOX + IMG_GRID
            ========================================================= */
         function formatInlineRichMath(text) {
             if (!text) return '';
             let s = escapeHtml(text);
-
             const mathTokens = [];
             const storeMath = (m) => { const k = `@@MT_${mathTokens.length}@@`; mathTokens.push(m); return k; };
             s = s.replace(/\\\$/g, storeMath);
@@ -592,7 +842,6 @@
             proof:       { label: 'Proof',       italic: false, accent: 'border-slate-300 bg-white dark:bg-slate-900/60' }
         };
 
-        // Hỗ trợ 3 kiểu enumerate: a) b) c)..., 1) 2) 3)..., i) ii) iii)...
         const ENUM_PATTERNS = [
             { type: 'roman', regex: /^([ivxlcdm]+\))\s+([\s\S]+)$/i },
             { type: 'num',   regex: /^(\d+\))\s+([\s\S]+)$/ },
@@ -604,7 +853,6 @@
             for (const pat of ENUM_PATTERNS) {
                 const parsed = lines.map(l => l.trim().match(pat.regex));
                 if (parsed.every(Boolean)) {
-                    // Tránh nhầm i) đơn lẻ với a) nếu chỉ có 1 dòng là "i)" thì vẫn nhận roman, còn "a)" nhận alpha
                     return `<ol class="my-2.5 space-y-2 list-none pl-1">${parsed.map(m => `
                         <li class="flex items-start gap-2.5">
                             <span class="font-semibold text-slate-800 dark:text-slate-100 min-w-[1.75rem] select-none shrink-0">${escapeHtml(m[1])}</span>
@@ -621,7 +869,17 @@
             const specialBlocks = [];
             let working = text;
 
-            // Khối Ẩn/Hiện chứng minh \begin{solution}[Tiêu đề]...\end{solution}
+            working = working.replace(/\[\[BOX:([^\]]*)\]\]([\s\S]*?)\[\[\/BOX\]\]/gi, (m, meta, body) => {
+                const [st = 'card', col = 'teal', ...titleParts] = meta.split('|').map(x => x.trim());
+                const title = titleParts.join('|').trim();
+                const boxCls = getAboutBoxClasses(st, col) || getAboutBoxClasses('card', col);
+                const c = ABOUT_COLOR_MAP[col] || ABOUT_COLOR_MAP.teal;
+                const titleHtml = title ? `<div class="font-slab font-bold text-base ${c.icon} mb-2">${formatInlineRichMath(title)}</div>` : '';
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="my-5 ${boxCls}">${titleHtml}<div class="text-slate-700 dark:text-slate-200 leading-relaxed">${formatRichMathText(body.trim(), tables)}</div></div>`);
+                return token;
+            });
+
             working = working.replace(/\\begin\{solution\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{solution\}/gi, (m, optTitle, body) => {
                 const label = optTitle ? formatInlineRichMath(optTitle.replace(/--/g, '–').trim()) : 'Show Proof / Solution';
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
@@ -635,16 +893,14 @@
                             ${formatRichMathText(body.trim(), tables)}
                             <div class="text-right text-slate-500 mt-1">$\\square$</div>
                         </div>
-                    </details>
-                `);
+                    </details>`);
                 return token;
             });
 
             const envNames = Object.keys(LATEX_ENV_CONFIG).join('|');
             const envRegex = new RegExp(`\\\\begin\\{(${envNames})\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{\\1\\}`, 'gi');
             working = working.replace(envRegex, (m, envRaw, optTitle, body) => {
-                const key = envRaw.toLowerCase();
-                const cfg = LATEX_ENV_CONFIG[key];
+                const key = envRaw.toLowerCase(), cfg = LATEX_ENV_CONFIG[key];
                 const cleanOpt = optTitle ? optTitle.replace(/--/g, '–').trim() : '';
                 const header = cleanOpt ? `${cfg.label} (${formatInlineRichMath(cleanOpt)}).` : `${cfg.label}.`;
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
@@ -652,56 +908,51 @@
                 return token;
             });
 
-            // Heading (#, ##, ###) tự động gắn vào Table of Contents
-            working = working.replace(/^###\s+(.+)$/gm, (m, title) => {
+            working = working.replace(/^###\s+(.+)$/gm, (m, title) => { const t = `\n\n@@SB_${specialBlocks.length}@@\n\n`; specialBlocks.push(`<h4 class="toc-item font-slab text-base font-bold text-slate-800 dark:text-slate-100 mt-6 mb-2" data-toc-level="3">${formatInlineRichMath(title.trim())}</h4>`); return t; });
+            working = working.replace(/^##\s+(.+)$/gm, (m, title) => { const t = `\n\n@@SB_${specialBlocks.length}@@\n\n`; specialBlocks.push(`<h3 class="toc-item font-slab text-lg md:text-xl font-bold text-hyde-accent mt-7 mb-3 pb-1.5 border-b border-lime-200 dark:border-slate-700" data-toc-level="2">${formatInlineRichMath(title.trim())}</h3>`); return t; });
+            working = working.replace(/^#\s+(.+)$/gm, (m, title) => { const t = `\n\n@@SB_${specialBlocks.length}@@\n\n`; specialBlocks.push(`<h2 class="toc-item font-slab text-xl md:text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3" data-toc-level="1">${formatInlineRichMath(title.trim())}</h2>`); return t; });
+
+            working = working.replace(/\[\[IMG_GRID:([\s\S]*?)\]\]/gi, (m, spec) => {
+                const parts = spec.split('|').map(p => p.trim());
+                let cols = 'auto', fit = 'cover', itemsStr = '';
+                parts.forEach(p => {
+                    if (/^cols=/i.test(p)) cols = p.split('=')[1].trim().toLowerCase();
+                    else if (/^fit=/i.test(p)) fit = p.split('=')[1].trim().toLowerCase();
+                    else itemsStr = itemsStr ? `${itemsStr} | ${p}` : p;
+                });
+                const items = itemsStr.split(';;').map(x => x.trim()).filter(Boolean).map(entry => {
+                    const [src, ...capParts] = entry.split('::');
+                    return { src: (src || '').trim(), caption: capParts.join('::').trim() };
+                }).filter(x => x.src);
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<h4 class="toc-item font-slab text-base font-bold text-slate-800 dark:text-slate-100 mt-6 mb-2" data-toc-level="3">${formatInlineRichMath(title.trim())}</h4>`);
-                return token;
-            });
-            working = working.replace(/^##\s+(.+)$/gm, (m, title) => {
-                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<h3 class="toc-item font-slab text-lg md:text-xl font-bold text-hyde-accent mt-7 mb-3 pb-1.5 border-b border-lime-200 dark:border-slate-700" data-toc-level="2">${formatInlineRichMath(title.trim())}</h3>`);
-                return token;
-            });
-            working = working.replace(/^#\s+(.+)$/gm, (m, title) => {
-                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<h2 class="toc-item font-slab text-xl md:text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3" data-toc-level="1">${formatInlineRichMath(title.trim())}</h2>`);
+                specialBlocks.push(renderBalancedImageRowHtml(items, cols, fit));
                 return token;
             });
 
-            // Chèn toàn bộ trang PDF thành luồng ảnh canvas liền mạch
             working = working.replace(/\[\[PDF_PAGES:\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\]\]/g, (m, url, label) => {
-                const cleanUrl = escapeHtml(url.trim());
-                const cleanLabel = escapeHtml((label || url).trim());
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<div class="pdf-pages-stream my-5 space-y-5" data-pdf-url="${cleanUrl}" data-pdf-label="${cleanLabel}"></div>`);
+                specialBlocks.push(`<div class="pdf-pages-stream my-5 space-y-5" data-pdf-url="${escapeHtml(url.trim())}" data-pdf-label="${escapeHtml((label || url).trim())}"></div>`);
                 return token;
             });
 
-            // Hình ảnh ![caption](url)
             working = working.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, cap, url) => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                const safeSrc = escapeHtml(url.trim());
-                const safeCap = escapeHtml(cap.trim());
-                specialBlocks.push(`<figure class="my-4 rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm max-w-2xl"><img src="${safeSrc}" alt="${safeCap}" onclick="openLightbox('${escapeJsSingle(url.trim())}', '${escapeJsSingle(cap.trim())}')" class="w-full max-h-[420px] object-contain bg-black/5 cursor-zoom-in">${safeCap ? `<figcaption class="px-4 py-2 text-xs text-slate-500 dark:text-slate-400 text-center">${safeCap}</figcaption>` : ''}</figure>`);
+                specialBlocks.push(`<figure class="my-4 mx-auto rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm max-w-2xl"><img src="${escapeHtml(url.trim())}" alt="${escapeHtml(cap.trim())}" onclick="openLightbox('${escapeJsSingle(url.trim())}', '${escapeJsSingle(cap.trim())}')" class="w-full max-h-[420px] object-contain bg-black/5 cursor-zoom-in">${cap.trim() ? `<figcaption class="px-4 py-2 text-xs text-slate-500 dark:text-slate-400 text-center">${escapeHtml(cap.trim())}</figcaption>` : ''}</figure>`);
                 return token;
             });
 
-            // Bảng [[TABLE_k]]
             working = working.replace(/\[\[(TABLE_\d+)\]\]/g, (m, code) => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(renderTableHtml(code, tables[code]));
                 return token;
             });
 
-            // Display math
             working = working.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\2\})/g, (m) => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`<div class="overflow-x-auto my-2.5">${escapeHtml(m)}</div>`);
                 return token;
             });
 
-            // Đường kẻ ngang --- hoặc \hrule
             working = working.replace(/^[ \t]*(?:-{3,}|\\hrule)[ \t]*$/gm, () => {
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push('<hr class="my-5 border-t border-lime-300 dark:border-slate-600">');
@@ -729,6 +980,8 @@
             if (!text) return '';
             let clean = text
                 .replace(/\[\[PDF_PAGES:[^\]]+\]\]/g, '')
+                .replace(/\[\[IMG_GRID:[\s\S]*?\]\]/gi, '[Images]')
+                .replace(/\[\[\/?BOX(?::[^\]]*)?\]\]/gi, '')
                 .replace(/^#{1,3}\s+/gm, '')
                 .replace(/\[\[TABLE_\d+\]\]/g, '[Table]')
                 .replace(/!\[[^\]]*\]\([^)]+\)/g, '[Image]')
@@ -748,37 +1001,12 @@
         }
 
         /* =========================================================
-           1. RENDER ABOUT (TỪ about.json)
+           1. ABOUT
            ========================================================= */
-        const ABOUT_FONT_MAP = { slab: 'font-slab', sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
-        const ABOUT_COLOR_MAP = {
-            slate:   { border: 'border-lime-200 dark:border-slate-700', bg: 'bg-white dark:bg-hyde-darkcard', left: 'border-l-slate-400', icon: 'text-slate-600 dark:text-slate-300' },
-            teal:    { border: 'border-hyde-accent/40', bg: 'bg-white dark:bg-hyde-accent/10', left: 'border-l-hyde-accent', icon: 'text-hyde-accent' },
-            blue:    { border: 'border-blue-200 dark:border-blue-800', bg: 'bg-blue-50/70 dark:bg-blue-950/30', left: 'border-l-blue-500', icon: 'text-blue-600 dark:text-blue-400' },
-            emerald: { border: 'border-emerald-200 dark:border-emerald-800', bg: 'bg-emerald-50/70 dark:bg-emerald-950/30', left: 'border-l-emerald-500', icon: 'text-emerald-600 dark:text-emerald-400' },
-            violet:  { border: 'border-violet-200 dark:border-violet-800', bg: 'bg-violet-50/70 dark:bg-violet-950/30', left: 'border-l-violet-500', icon: 'text-violet-600 dark:text-violet-400' },
-            amber:   { border: 'border-amber-200 dark:border-amber-800', bg: 'bg-amber-50/70 dark:bg-amber-950/30', left: 'border-l-amber-500', icon: 'text-amber-600 dark:text-amber-400' },
-            rose:    { border: 'border-rose-200 dark:border-rose-800', bg: 'bg-rose-50/70 dark:bg-rose-950/30', left: 'border-l-rose-500', icon: 'text-rose-600 dark:text-rose-400' }
-        };
-
-        function getAboutBoxClasses(boxStyle, boxColor) {
-            const c = ABOUT_COLOR_MAP[boxColor] || ABOUT_COLOR_MAP.slate;
-            switch (boxStyle) {
-                case 'card': return `p-6 rounded-xl border shadow-sm ${c.border} ${c.bg}`;
-                case 'left-accent': return `p-6 rounded-r-xl border border-l-4 ${c.border} ${c.left} ${c.bg}`;
-                case 'dashed': return `p-6 rounded-xl border-2 border-dashed ${c.border} ${c.bg}`;
-                case 'minimal': return `p-5 rounded-lg border ${c.border}`;
-                default: return '';
-            }
-        }
-
         function renderAboutPage() {
             const container = document.getElementById('about-dynamic-container');
             const sections = Array.isArray(DATA_STORE.about) ? DATA_STORE.about : [];
-            if (!sections.length) {
-                container.innerHTML = `<p class="text-sm text-slate-400">No content in about.json yet.</p>`;
-                return;
-            }
+            if (!sections.length) { container.innerHTML = `<p class="text-sm text-slate-400">No content in about.json yet.</p>`; return; }
             container.innerHTML = sections.map(sec => {
                 const fontCls = ABOUT_FONT_MAP[sec.titleFont] || 'font-slab';
                 const colorCfg = ABOUT_COLOR_MAP[sec.boxColor] || ABOUT_COLOR_MAP.teal;
@@ -787,88 +1015,62 @@
                 const tagsHtml = Array.isArray(sec.tags) && sec.tags.length
                     ? `<div class="flex flex-wrap gap-2 mt-4">${sec.tags.map(t => `<span class="px-3 py-1 bg-hyde-accent/15 text-hyde-accent rounded-lg font-semibold text-xs">${escapeHtml(t)}</span>`).join('')}</div>`
                     : '';
-
                 return `
                     <section>
                         ${sec.subtitle ? `<p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-1.5">${escapeHtml(sec.subtitle)}</p>` : ''}
-                        <h2 class="${fontCls} text-2xl md:text-3xl font-bold mb-5 pb-3 border-b border-lime-200 dark:border-slate-700 flex items-center">
-                            ${iconHtml}<span>${formatInlineRichMath(sec.title)}</span>
-                        </h2>
-                        <div class="${boxCls} text-slate-700 dark:text-slate-300 leading-relaxed text-base">
-                            ${formatRichMathText(sec.content, sec.tables)}
-                            ${tagsHtml}
-                        </div>
+                        <h2 class="${fontCls} text-2xl md:text-3xl font-bold mb-5 pb-3 border-b border-lime-200 dark:border-slate-700 flex items-center">${iconHtml}<span>${formatInlineRichMath(sec.title)}</span></h2>
+                        <div class="${boxCls} text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(sec.content, sec.tables)}${tagsHtml}</div>
                     </section>`;
             }).join('');
             typesetMath(container);
         }
 
         /* =========================================================
-           2. RENDER PUBLICATIONS (TỪ publications.json)
+           2. PUBLICATIONS
            ========================================================= */
         function renderPublicationsPage() {
             const container = document.getElementById('publications-dynamic-container');
             const pub = DATA_STORE.publications || {};
-            const journals = pub.journals || [];
-            const preprints = pub.preprints || [];
-            const projects = pub.projects || [];
-
+            const journals = pub.journals || [], preprints = pub.preprints || [], projects = pub.projects || [];
             container.innerHTML = `
                 <div>
                     <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-book-open mr-3"></i>Journal Publications</h3>
                     ${journals.length ? `<ol class="list-decimal list-inside space-y-4 text-slate-700 dark:text-slate-300">
-                        ${journals.map(j => `
-                            <li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                                <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(j.title)}</span>
-                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                                    ${j.authors ? `${formatInlineRichMath(j.authors)}<br>` : ''}
-                                    <em>${escapeHtml(j.journal || '')}</em>${j.details ? `, ${escapeHtml(j.details)}` : ''}${j.year ? ` (${escapeHtml(String(j.year))})` : ''}.
-                                </p>
-                                ${(j.link || j.pdfLink) ? `<div class="mt-3 flex flex-wrap gap-2">
-                                    ${j.pdfLink ? `<a href="${escapeHtml(j.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}
-                                    ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>Journal / DOI</a>` : ''}
-                                </div>` : ''}
-                            </li>`).join('')}
+                        ${journals.map(j => `<li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(j.title)}</span>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${j.authors ? `${formatInlineRichMath(j.authors)}<br>` : ''}<em>${escapeHtml(j.journal || '')}</em>${j.details ? `, ${escapeHtml(j.details)}` : ''}${j.year ? ` (${escapeHtml(String(j.year))})` : ''}.</p>
+                            ${(j.link || j.pdfLink) ? `<div class="mt-3 flex flex-wrap gap-2">${j.pdfLink ? `<a href="${escapeHtml(j.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>Journal / DOI</a>` : ''}</div>` : ''}
+                        </li>`).join('')}
                     </ol>` : '<p class="text-sm text-slate-400">No journal publications yet.</p>'}
                 </div>
-
                 <div>
                     <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-file-alt mr-3"></i>Preprints &amp; In Preparation</h3>
                     ${preprints.length ? `<ul class="space-y-4 text-slate-700 dark:text-slate-300">
-                        ${preprints.map(p => `
-                            <li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                                <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(p.title)}</span>
-                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                                    ${p.authors ? `${formatInlineRichMath(p.authors)}` : ''} ${p.year ? `(${escapeHtml(String(p.year))})` : ''}.
-                                </p>
-                                ${(p.pdfLink || p.arxivLink) ? `<div class="mt-3 flex flex-wrap gap-2">
-                                    ${p.pdfLink ? `<a href="${escapeHtml(p.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}
-                                    ${p.arxivLink ? `<a href="${escapeHtml(p.arxivLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>${escapeHtml(p.arxivLabel || 'arXiv')}</a>` : ''}
-                                </div>` : ''}
-                            </li>`).join('')}
+                        ${preprints.map(p => `<li class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <span class="font-bold text-slate-900 dark:text-white">${formatInlineRichMath(p.title)}</span>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${p.authors ? `${formatInlineRichMath(p.authors)}` : ''} ${p.year ? `(${escapeHtml(String(p.year))})` : ''}.</p>
+                            ${(p.pdfLink || p.arxivLink) ? `<div class="mt-3 flex flex-wrap gap-2">${p.pdfLink ? `<a href="${escapeHtml(p.pdfLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-hyde-accent hover:bg-hyde-accent/90 text-white text-xs font-bold rounded-md transition"><i class="fas fa-file-pdf mr-1.5"></i>PDF</a>` : ''}${p.arxivLink ? `<a href="${escapeHtml(p.arxivLink)}" target="_blank" class="inline-flex items-center px-3 py-1 bg-lime-100 dark:bg-slate-700 hover:bg-hyde-accent hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-md transition"><i class="fas fa-external-link-alt mr-1.5"></i>${escapeHtml(p.arxivLabel || 'arXiv')}</a>` : ''}</div>` : ''}
+                        </li>`).join('')}
                     </ul>` : '<p class="text-sm text-slate-400">No preprints yet.</p>'}
                 </div>
-
                 <div>
                     <h3 class="font-slab text-xl font-bold text-hyde-accent mb-4 flex items-center"><i class="fas fa-project-diagram mr-3"></i>Research Projects</h3>
                     ${projects.length ? `<div class="border-l-2 border-hyde-accent pl-5 space-y-5">
-                        ${projects.map(pr => `
-                            <div>
-                                <div class="flex justify-between items-baseline flex-wrap gap-2">
-                                    <h4 class="font-bold text-base text-slate-900 dark:text-white">${formatInlineRichMath(pr.title)}</h4>
-                                    ${pr.period ? `<span class="text-xs font-semibold px-2.5 py-1 bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 rounded text-slate-500">${escapeHtml(pr.period)}</span>` : ''}
-                                </div>
-                                ${pr.collaborators ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Collaborators: ${formatInlineRichMath(pr.collaborators)}</p>` : ''}
-                                ${pr.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${formatInlineRichMath(pr.description)}</p>` : ''}
-                            </div>`).join('')}
+                        ${projects.map(pr => `<div>
+                            <div class="flex justify-between items-baseline flex-wrap gap-2">
+                                <h4 class="font-bold text-base text-slate-900 dark:text-white">${formatInlineRichMath(pr.title)}</h4>
+                                ${pr.period ? `<span class="text-xs font-semibold px-2.5 py-1 bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 rounded text-slate-500">${escapeHtml(pr.period)}</span>` : ''}
+                            </div>
+                            ${pr.collaborators ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Collaborators: ${formatInlineRichMath(pr.collaborators)}</p>` : ''}
+                            ${pr.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${formatInlineRichMath(pr.description)}</p>` : ''}
+                        </div>`).join('')}
                     </div>` : '<p class="text-sm text-slate-400">No research projects yet.</p>'}
-                </div>
-            `;
+                </div>`;
             typesetMath(container);
         }
 
         /* =========================================================
-           3. RENDER PROBLEMS (TỪ problems.json) + PDF PAGES + TOC TREO
+           3. PROBLEMS
            ========================================================= */
         function getStatusBadgeHtml(status) {
             const map = {
@@ -932,6 +1134,7 @@
             const idx = all.findIndex(x => x.id === id);
             if (idx === -1) { closeProblemDetail(pushHash); return; }
             const p = all[idx];
+            window.applyPageAmbientEffect(p.bgEffect || 'none');
 
             document.getElementById('problems-list-view').classList.add('hidden');
             const detailView = document.getElementById('problem-detail-view');
@@ -956,18 +1159,14 @@
                 </div>
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">${formatInlineRichMath(p.title)}</h1>
                 <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-8">${formatRichMathText(p.statement, p.tables)}</div>
-                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm"><h2 class="toc-item font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center" data-toc-level="2" data-toc-title="Known Results & Remarks"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}
-            `;
+                ${p.remarks ? `<section class="mt-8 p-6 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm"><h2 class="toc-item font-slab text-lg font-bold text-hyde-accent mb-4 flex items-center" data-toc-level="2" data-toc-title="Known Results & Remarks"><i class="fas fa-book-open mr-2.5"></i>Known Results &amp; Remarks</h2><div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${formatRichMathText(p.remarks, p.tables)}</div></section>` : ''}`;
 
-            const prev = idx > 0 ? all[idx - 1] : null;
-            const next = idx < all.length - 1 ? all[idx + 1] : null;
+            const prev = idx > 0 ? all[idx - 1] : null, next = idx < all.length - 1 ? all[idx + 1] : null;
             document.getElementById('problem-detail-nav').innerHTML = `
                 <div>${prev ? `<button onclick="openProblemDetail('${escapeJsSingle(prev.id)}')" class="text-left group"><span class="block text-[11px] uppercase text-slate-400"><i class="fas fa-arrow-left mr-1"></i>Previous</span><span class="text-sm font-bold group-hover:text-hyde-accent">${formatInlineRichMath(prev.title)}</span></button>` : ''}</div>
-                <div class="text-right ml-auto">${next ? `<button onclick="openProblemDetail('${escapeJsSingle(next.id)}')" class="text-right group"><span class="block text-[11px] uppercase text-slate-400">Next<i class="fas fa-arrow-right ml-1"></i></span><span class="text-sm font-bold group-hover:text-hyde-accent">${formatInlineRichMath(next.title)}</span></button>` : ''}</div>
-            `;
+                <div class="text-right ml-auto">${next ? `<button onclick="openProblemDetail('${escapeJsSingle(next.id)}')" class="text-right group"><span class="block text-[11px] uppercase text-slate-400">Next<i class="fas fa-arrow-right ml-1"></i></span><span class="text-sm font-bold group-hover:text-hyde-accent">${formatInlineRichMath(next.title)}</span></button>` : ''}</div>`;
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
             await hydratePdfStreams(contentEl);
             buildStickyToc(contentEl, document.getElementById('problem-page-toc-box'), document.getElementById('problem-page-toc'), 'prob-toc');
         }
@@ -975,32 +1174,24 @@
         function closeProblemDetail(pushHash = true) {
             document.getElementById('problem-detail-view').classList.add('hidden');
             document.getElementById('problems-list-view').classList.remove('hidden');
+            window.applyPageAmbientEffect('none');
             if (pushHash && window.location.hash !== '#problems') history.pushState(null, null, '#problems');
             renderProblemsList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* =========================================================
-           4. RENDER ELEMENTARY MATH (TỪ elementary.json)
+           4. ELEMENTARY MATH
            ========================================================= */
         function renderElementaryList() {
             const posts = (DATA_STORE.elementary || []).filter(b => !b.isDraft);
             const container = document.getElementById('elementary-dynamic-list');
             if (!posts.length) { container.innerHTML = `<p class="text-sm text-slate-400">No Elementary Math posts yet.</p>`; return; }
-
             const byYear = {};
-            posts.forEach(p => {
-                const y = p.year || (p.date && p.date.match(/\d{4}/)?.[0]) || '2026';
-                if (!byYear[y]) byYear[y] = [];
-                byYear[y].push(p);
-            });
-
+            posts.forEach(p => { const y = p.year || (p.date && p.date.match(/\d{4}/)?.[0]) || '2026'; (byYear[y] ||= []).push(p); });
             container.innerHTML = Object.keys(byYear).sort((a, b) => b.localeCompare(a)).map(year => `
                 <div>
-                    <div class="flex items-center mb-6">
-                        <h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">${escapeHtml(year)}</h3>
-                        <div class="h-px bg-lime-200 dark:bg-slate-700 flex-1"></div>
-                    </div>
+                    <div class="flex items-center mb-6"><h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">${escapeHtml(year)}</h3><div class="h-px bg-lime-200 dark:bg-slate-700 flex-1"></div></div>
                     <div class="space-y-6">
                         ${byYear[year].map(p => `
                             <article onclick="openElementaryDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
@@ -1020,6 +1211,7 @@
         async function openElementaryDetail(id, pushHash = true) {
             const p = (DATA_STORE.elementary || []).find(x => x.id === id);
             if (!p) { closeElementaryDetail(pushHash); return; }
+            window.applyPageAmbientEffect(p.bgEffect || 'none');
 
             document.getElementById('elementary-list-view').classList.add('hidden');
             const detailView = document.getElementById('elementary-detail-view');
@@ -1027,37 +1219,19 @@
             if (pushHash) history.pushState(null, null, '#elementary/' + encodeURIComponent(p.id));
 
             let fullContent = p.content || '';
-            if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) {
-                fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
-            }
+            if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
 
-            const imagesHtml = Array.isArray(p.images) && p.images.length ? `
-                <div class="grid sm:grid-cols-2 gap-6 mt-8">
-                    ${p.images.map(img => `
-                        <figure class="rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-md">
-                            <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || '')}" onclick="openLightbox('${escapeJsSingle(img.src)}', '${escapeJsSingle(img.caption || '')}')" class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
-                            ${img.caption ? `<figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">${escapeHtml(img.caption)}</figcaption>` : ''}
-                        </figure>`).join('')}
-                </div>` : '';
-
-            const embedHtml = p.embedUrl ? `
-                <div class="mt-8 w-full rounded-xl overflow-hidden border border-lime-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900">
-                    <iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe>
-                </div>` : '';
+            const imagesHtml = renderBalancedImageRowHtml(p.images, p.galleryCols || 'auto', 'cover');
+            const embedHtml = p.embedUrl ? `<div class="mt-8 w-full rounded-xl overflow-hidden border border-lime-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900"><iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe></div>` : '';
 
             const contentEl = document.getElementById('elementary-detail-content');
             contentEl.innerHTML = `
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">${formatInlineRichMath(p.title)}</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
-                    <i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}
-                </p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700"><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}</p>
                 <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(fullContent, p.tables)}</div>
-                ${imagesHtml}
-                ${embedHtml}
-            `;
+                ${imagesHtml}${embedHtml}`;
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
             await hydratePdfStreams(contentEl);
             buildStickyToc(contentEl, document.getElementById('elementary-toc-aside'), document.getElementById('elementary-detail-toc'), 'elem-toc');
         }
@@ -1065,31 +1239,23 @@
         function closeElementaryDetail(pushHash = true) {
             document.getElementById('elementary-detail-view').classList.add('hidden');
             document.getElementById('elementary-list-view').classList.remove('hidden');
+            window.applyPageAmbientEffect('none');
             if (pushHash && window.location.hash !== '#elementary') history.pushState(null, null, '#elementary');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* =========================================================
-           5. RENDER BLOG (TỪ blog.json) + ALL PDF PAGES + TOC TREO
+           5. MY BLOG
            ========================================================= */
         function renderBlogList() {
             const posts = (DATA_STORE.blog || []).filter(b => !b.isDraft);
             const container = document.getElementById('blog-dynamic-list');
             if (!posts.length) { container.innerHTML = `<p class="text-sm text-slate-400">No blog posts yet.</p>`; return; }
-
             const byYear = {};
-            posts.forEach(p => {
-                const y = p.year || (p.date && p.date.match(/\d{4}/)?.[0]) || '2026';
-                if (!byYear[y]) byYear[y] = [];
-                byYear[y].push(p);
-            });
-
+            posts.forEach(p => { const y = p.year || (p.date && p.date.match(/\d{4}/)?.[0]) || '2026'; (byYear[y] ||= []).push(p); });
             container.innerHTML = Object.keys(byYear).sort((a, b) => b.localeCompare(a)).map(year => `
                 <div>
-                    <div class="flex items-center mb-6">
-                        <h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">${escapeHtml(year)}</h3>
-                        <div class="h-px bg-lime-200 dark:bg-slate-700 flex-1"></div>
-                    </div>
+                    <div class="flex items-center mb-6"><h3 class="font-slab text-2xl font-bold text-hyde-accent mr-4">${escapeHtml(year)}</h3><div class="h-px bg-lime-200 dark:bg-slate-700 flex-1"></div></div>
                     <div class="space-y-6">
                         ${byYear[year].map(p => `
                             <article onclick="openBlogDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
@@ -1109,6 +1275,7 @@
         async function openBlogDetail(id, pushHash = true) {
             const p = (DATA_STORE.blog || []).find(x => x.id === id);
             if (!p) { closeBlogDetail(pushHash); return; }
+            window.applyPageAmbientEffect(p.bgEffect || 'none');
 
             document.getElementById('blog-list-view').classList.add('hidden');
             const detailView = document.getElementById('blog-detail-view');
@@ -1116,37 +1283,19 @@
             if (pushHash) history.pushState(null, null, '#blog/' + encodeURIComponent(p.id));
 
             let fullContent = p.content || '';
-            if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) {
-                fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
-            }
+            if (p.pdfFile && !fullContent.includes('[[PDF_PAGES:')) fullContent += (fullContent ? '\n\n' : '') + `[[PDF_PAGES: ${p.pdfFile} | Document]]`;
 
-            const imagesHtml = Array.isArray(p.images) && p.images.length ? `
-                <div class="grid sm:grid-cols-2 gap-6 mt-8">
-                    ${p.images.map(img => `
-                        <figure class="rounded-xl overflow-hidden bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-md">
-                            <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || '')}" onclick="openLightbox('${escapeJsSingle(img.src)}', '${escapeJsSingle(img.caption || '')}')" class="w-full h-72 object-cover cursor-zoom-in hover:scale-[1.02] transition duration-300">
-                            ${img.caption ? `<figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">${escapeHtml(img.caption)}</figcaption>` : ''}
-                        </figure>`).join('')}
-                </div>` : '';
-
-            const embedHtml = p.embedUrl ? `
-                <div class="mt-8 w-full rounded-xl overflow-hidden border border-lime-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900">
-                    <iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe>
-                </div>` : '';
+            const imagesHtml = renderBalancedImageRowHtml(p.images, p.galleryCols || 'auto', 'cover');
+            const embedHtml = p.embedUrl ? `<div class="mt-8 w-full rounded-xl overflow-hidden border border-lime-200 dark:border-slate-700 shadow-lg bg-slate-100 dark:bg-slate-900"><iframe src="${escapeHtml(p.embedUrl)}" class="w-full h-[620px] md:h-[780px]" allow="autoplay" loading="lazy"></iframe></div>` : '';
 
             const contentEl = document.getElementById('blog-detail-content');
             contentEl.innerHTML = `
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">${formatInlineRichMath(p.title)}</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
-                    <i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}
-                </p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700"><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}${p.location ? ` &bull; ${escapeHtml(p.location)}` : ''}</p>
                 <div class="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base">${formatRichMathText(fullContent, p.tables)}</div>
-                ${imagesHtml}
-                ${embedHtml}
-            `;
+                ${imagesHtml}${embedHtml}`;
             typesetMath(detailView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
             await hydratePdfStreams(contentEl);
             buildStickyToc(contentEl, document.getElementById('blog-toc-aside'), document.getElementById('blog-detail-toc'), 'blog-toc');
         }
@@ -1154,6 +1303,7 @@
         function closeBlogDetail(pushHash = true) {
             document.getElementById('blog-detail-view').classList.add('hidden');
             document.getElementById('blog-list-view').classList.remove('hidden');
+            window.applyPageAmbientEffect('none');
             if (pushHash && window.location.hash !== '#blog') history.pushState(null, null, '#blog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1221,7 +1371,11 @@
                 else if (norm === '#elementary') closeElementaryDetail(false);
                 else if (isBlogDetail) openBlogDetail(decodeURIComponent(hash.slice('#blog/'.length)), false);
                 else if (norm === '#blog') closeBlogDetail(false);
-                else window.scrollTo({ top: 0, behavior: 'smooth' });
+                else {
+                    const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || 'none';
+                    window.applyPageAmbientEffect(norm === '#about' ? aboutEff : 'none');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
             }
 
             document.querySelectorAll('.nav-link').forEach(link => {
