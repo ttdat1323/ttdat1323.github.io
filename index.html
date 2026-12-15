@@ -67,62 +67,36 @@
 </head>
 <body class="bg-lime-50 dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
 
-    <!-- CANVAS HIỆU ỨNG ĐỘNG CHÌM -->
-    <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65 transition-opacity duration-500"></canvas>
+    <!-- AMBIENT BACKGROUND CANVAS -->
+    <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-75 transition-opacity duration-500"></canvas>
 
-    <!-- LỚP CHÚ CÚN CHẠY (CHỈ HIỆN KHI CHỌN "🐶 Cún chạy") -->
-    <div id="running-dog-layer" class="hidden fixed inset-x-0 bottom-0 h-14 pointer-events-none z-30 overflow-hidden">
-        <div id="running-dog" class="absolute bottom-1 left-0 flex items-end select-none" style="will-change: transform;">
-            <svg id="dog-svg" width="54" height="40" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 24 Q4 16 7 11" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
-                    <animateTransform attributeName="transform" type="rotate" values="-12 12 24; 18 12 24; -12 12 24" dur="0.35s" repeatCount="indefinite"/>
-                </path>
-                <line x1="18" y1="31" x2="13" y2="43" stroke="#92400e" stroke-width="3.5" stroke-linecap="round">
-                    <animate attributeName="x2" values="11;21;11" dur="0.4s" repeatCount="indefinite"/>
-                </line>
-                <line x1="22" y1="31" x2="25" y2="43" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
-                    <animate attributeName="x2" values="26;14;26" dur="0.4s" repeatCount="indefinite"/>
-                </line>
-                <ellipse cx="28" cy="26" rx="14" ry="8.5" fill="#d97706"/>
-                <line x1="36" y1="31" x2="32" y2="43" stroke="#92400e" stroke-width="3.5" stroke-linecap="round">
-                    <animate attributeName="x2" values="30;42;30" dur="0.4s" repeatCount="indefinite"/>
-                </line>
-                <line x1="40" y1="31" x2="45" y2="43" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
-                    <animate attributeName="x2" values="46;34;46" dur="0.4s" repeatCount="indefinite"/>
-                </line>
-                <circle cx="45" cy="18" r="8.5" fill="#d97706"/>
-                <ellipse cx="53" cy="20" rx="5.5" ry="4" fill="#f59e0b"/>
-                <circle cx="57.5" cy="18.5" r="1.8" fill="#1e293b"/>
-                <circle cx="47.5" cy="16" r="1.6" fill="#1e293b"/>
-                <circle cx="48" cy="15.5" r="0.5" fill="#ffffff"/>
-                <ellipse cx="40.5" cy="18" rx="3.2" ry="6.5" fill="#92400e">
-                    <animateTransform attributeName="transform" type="rotate" values="8 40.5 14; -14 40.5 14; 8 40.5 14" dur="0.4s" repeatCount="indefinite"/>
-                </ellipse>
-                <path d="M38 22 Q43 26 46 23" stroke="#65a30d" stroke-width="2.8" stroke-linecap="round"/>
-            </svg>
-        </div>
-    </div>
+    <!-- RUNNING PUPPIES & BLOOMING FLOWERS LAYER -->
+    <div id="running-dog-layer" class="hidden fixed inset-x-0 bottom-0 h-20 pointer-events-none z-30 overflow-hidden"></div>
 
-    <!-- NÚT CHỌN HIỆU ỨNG NHANH CHO NGƯỜI ĐỌC -->
+    <!-- QUICK EFFECT SELECTOR (ENGLISH LABELS, DEFAULT: FRACTAL) -->
     <div class="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-lime-300 dark:border-slate-600 shadow-md rounded-full px-3 py-1.5 text-xs">
         <i class="fas fa-magic text-hyde-accent"></i>
         <select id="reader-effect-select" onchange="setAmbientEffect(this.value, true)" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
-            <option value="none">Nền tĩnh</option>
-            <option value="network">Đồ thị (Network)</option>
-            <option value="fractal">Fractal</option>
-            <option value="ocean">🌊 Biển &amp; Hải âu</option>
-            <option value="mountains">🏔️ Núi rừng &amp; Sương mù</option>
-            <option value="dog">🐶 Cún chạy</option>
-            <option value="wind">Gió nhẹ</option>
-            <option value="rain">Mưa nhẹ</option>
-            <option value="valentine">💖 Valentine</option>
-            <option value="christmas">❄️ Christmas</option>
-            <option value="tet">🌼 Tết / Xuân</option>
-            <option value="peace">🕊️ Hòa bình</option>
-            <option value="autumn">🍁 Mùa thu</option>
-            <option value="sakura">🌸 Sakura</option>
-            <option value="fireworks">🎆 Pháo hoa</option>
-            <option value="starry">✨ Bầu trời sao</option>
+            <option value="none">Static Background</option>
+            <option value="fractal" selected>Fractal Tree</option>
+            <option value="mobius">♾️ Möbius Strip</option>
+            <option value="abstract">🔷 Abstract Math</option>
+            <option value="pi">🥧 Pi Digits ($\pi$)</option>
+            <option value="network">🕸️ Network Graph</option>
+            <option value="dog">🐶 Running Puppy</option>
+            <option value="puppies">🐾 Puppies &amp; Flowers</option>
+            <option value="ocean">🌊 Ocean &amp; Seagulls</option>
+            <option value="mountains">🏔️ Misty Mountains</option>
+            <option value="wind">🍃 Gentle Breeze</option>
+            <option value="rain">🌧️ Soft Rain</option>
+            <option value="valentine">💖 Valentine Hearts</option>
+            <option value="christmas">❄️ Christmas Snow</option>
+            <option value="tet">🌼 Spring Blossoms</option>
+            <option value="peace">🕊️ Peace Doves</option>
+            <option value="autumn">🍁 Autumn Leaves</option>
+            <option value="sakura">🌸 Sakura Petals</option>
+            <option value="fireworks">🎆 Fireworks</option>
+            <option value="starry">✨ Starry Night</option>
         </select>
     </div>
 
@@ -185,9 +159,9 @@
         <!-- RIGHT MAIN CONTENT -->
         <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-14 md:py-12 max-w-6xl transition-all duration-300">
 
-            <!-- THANH TRÊN CÙNG: ẨN/HIỆN MENU + ĐỒNG HỒ + LƯỢT VIEWS -->
+            <!-- TOP BAR: TOGGLE MENU + WORLD CLOCK + VISITOR COUNTER -->
             <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                <button id="toggle-sidebar-btn" onclick="toggleSidebar()" title="Ẩn/Hiện thanh bên trái"
+                <button id="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Left Sidebar"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-lime-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-lime-300 dark:border-slate-700 shadow-sm transition cursor-pointer">
                     <i id="sidebar-toggle-icon" class="fas fa-bars text-lime-600 dark:text-lime-400"></i>
                     <span id="sidebar-toggle-text">Hide Menu</span>
@@ -413,13 +387,153 @@
         }
 
         /* =========================================================
-           BỘ HIỆU ỨNG NỀN ĐỘNG CHÌM (15 CHỦ ĐỀ)
+           AMBIENT BACKGROUND ENGINE (19 THEMES - DEFAULT: FRACTAL)
            ========================================================= */
         (function initAmbientEngine() {
             const canvas = document.getElementById('ambient-bg-canvas');
             const ctx = canvas.getContext('2d');
-            let animId = null, dogAnimId = null, currentEffect = 'none', particles = [], bursts = [], tick = 0;
-            let dogX = 40, dogDir = 1, dogBounce = 0;
+            const dogLayer = document.getElementById('running-dog-layer');
+            let animId = null, dogAnimId = null, currentEffect = 'fractal', particles = [], bursts = [], flowers = [], tick = 0;
+            let dogs = [];
+
+            const PI_STREAM = "3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
+            const ABSTRACT_SYMBOLS = [
+                '∫', '∑', '∏', '∂', '∇', '∞', '∀', '∃', '∈', '∉', '⊆', '∪', '∩', '⊕', '⊗',
+                'ℝ', 'ℂ', 'ℤ', 'ℚ', 'ℕ', '𝔽_p', 'ℵ₀', 'ζ(s)', 'e^{iπ}+1=0', 'Gal(K/ℚ)',
+                'Spec(A)', 'Hom(M,N)', 'Ext^1', 'Tor_1', 'det(A)', 'λ', 'Ω', 'Δ', 'φ(n)', 'μ(n)'
+            ];
+
+            function buildDogSvgHtml(bodyColor, darkColor, earColor, collarColor, scale = 1) {
+                const w = Math.round(54 * scale);
+                const h = Math.round(40 * scale);
+                return `<svg width="${w}" height="${h}" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 24 Q4 16 7 11" stroke="${darkColor}" stroke-width="3.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" values="-14 12 24; 20 12 24; -14 12 24" dur="0.32s" repeatCount="indefinite"/>
+                    </path>
+                    <line x1="18" y1="31" x2="13" y2="43" stroke="${darkColor}" stroke-width="3.5" stroke-linecap="round">
+                        <animate attributeName="x2" values="11;21;11" dur="0.38s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="22" y1="31" x2="25" y2="43" stroke="${bodyColor}" stroke-width="3.5" stroke-linecap="round">
+                        <animate attributeName="x2" values="26;14;26" dur="0.38s" repeatCount="indefinite"/>
+                    </line>
+                    <ellipse cx="28" cy="26" rx="14" ry="8.5" fill="${bodyColor}"/>
+                    <line x1="36" y1="31" x2="32" y2="43" stroke="${darkColor}" stroke-width="3.5" stroke-linecap="round">
+                        <animate attributeName="x2" values="30;42;30" dur="0.38s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="40" y1="31" x2="45" y2="43" stroke="${bodyColor}" stroke-width="3.5" stroke-linecap="round">
+                        <animate attributeName="x2" values="46;34;46" dur="0.38s" repeatCount="indefinite"/>
+                    </line>
+                    <circle cx="45" cy="18" r="8.5" fill="${bodyColor}"/>
+                    <ellipse cx="53" cy="20" rx="5.5" ry="4" fill="${earColor}"/>
+                    <circle cx="57.5" cy="18.5" r="1.8" fill="#1e293b"/>
+                    <circle cx="47.5" cy="16" r="1.6" fill="#1e293b"/>
+                    <circle cx="48" cy="15.5" r="0.5" fill="#ffffff"/>
+                    <ellipse cx="40.5" cy="18" rx="3.2" ry="6.5" fill="${darkColor}">
+                        <animateTransform attributeName="transform" type="rotate" values="8 40.5 14; -14 40.5 14; 8 40.5 14" dur="0.38s" repeatCount="indefinite"/>
+                    </ellipse>
+                    <path d="M38 22 Q43 26 46 23" stroke="${collarColor}" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>`;
+            }
+
+            function setupDogs(mode) {
+                if (!dogLayer) return;
+                dogLayer.innerHTML = '';
+                dogs = [];
+                const w = window.innerWidth;
+                const palettes = [
+                    { body: '#d97706', dark: '#92400e', ear: '#f59e0b', collar: '#65a30d', scale: 1.00 },
+                    { body: '#f8fafc', dark: '#94a3b8', ear: '#cbd5e1', collar: '#f43f5e', scale: 0.88 },
+                    { body: '#78350f', dark: '#451a03', ear: '#b45309', collar: '#38bdf8', scale: 0.94 },
+                    { body: '#eab308', dark: '#a16207', ear: '#fde047', collar: '#a855f7', scale: 0.84 },
+                    { body: '#475569', dark: '#1e293b', ear: '#94a3b8', collar: '#10b981', scale: 0.92 }
+                ];
+                const count = mode === 'puppies' ? 5 : 1;
+                for (let i = 0; i < count; i++) {
+                    const pal = palettes[i % palettes.length];
+                    const wrap = document.createElement('div');
+                    wrap.className = 'absolute bottom-1 left-0 flex items-end select-none';
+                    wrap.style.willChange = 'transform';
+                    wrap.innerHTML = buildDogSvgHtml(pal.body, pal.dark, pal.ear, pal.collar, pal.scale);
+                    const svgEl = wrap.querySelector('svg');
+                    dogLayer.appendChild(wrap);
+                    dogs.push({
+                        el: wrap,
+                        svg: svgEl,
+                        x: 25 + i * Math.max(70, (w - 140) / count),
+                        dir: i % 2 === 0 ? 1 : -1,
+                        speed: mode === 'puppies' ? (1.15 + (i % 3) * 0.35 + Math.random() * 0.25) : 1.45,
+                        bounce: i * 1.3,
+                        stepCounter: i * 9,
+                        width: Math.round(54 * pal.scale)
+                    });
+                }
+            }
+
+            function spawnFlower(x) {
+                const palettes = [
+                    { petal: '#f43f5e', center: '#fde047' },
+                    { petal: '#fb7185', center: '#fef08a' },
+                    { petal: '#f59e0b', center: '#ffffff' },
+                    { petal: '#a855f7', center: '#fde047' },
+                    { petal: '#ec4899', center: '#fef08a' },
+                    { petal: '#38bdf8', center: '#fde047' }
+                ];
+                const pal = palettes[Math.floor(Math.random() * palettes.length)];
+                flowers.push({
+                    x: x + (Math.random() - 0.5) * 14,
+                    y: canvas.height - (10 + Math.random() * 14),
+                    maxR: 6.5 + Math.random() * 5.5,
+                    life: 0,
+                    maxLife: 135 + Math.floor(Math.random() * 55),
+                    rot: Math.random() * Math.PI * 2,
+                    pal
+                });
+                if (flowers.length > 90) flowers.shift();
+            }
+
+            function drawBloomingFlowers() {
+                flowers = flowers.filter(f => f.life < f.maxLife);
+                flowers.forEach(f => {
+                    f.life++;
+                    const progress = f.life / f.maxLife;
+                    const grow = progress < 0.2 ? (progress / 0.2) : 1;
+                    const alpha = progress > 0.72 ? (1 - (progress - 0.72) / 0.28) : 0.92;
+                    const r = f.maxR * grow;
+
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.globalAlpha = Math.max(0, alpha);
+
+                    // Stem & tiny leaf
+                    ctx.strokeStyle = '#65a30d';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 14);
+                    ctx.lineTo(0, 0);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#84cc16';
+                    ctx.beginPath();
+                    ctx.ellipse(3.5, 7, 3.5, 1.8, -0.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 5 petals
+                    ctx.rotate(f.rot + f.life * 0.006);
+                    ctx.fillStyle = f.pal.petal;
+                    for (let p = 0; p < 5; p++) {
+                        ctx.rotate((Math.PI * 2) / 5);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -r * 0.65, r * 0.45, r * 0.65, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Center
+                    ctx.fillStyle = f.pal.center;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
 
             function resize() {
                 canvas.width = window.innerWidth;
@@ -429,12 +543,39 @@
             resize();
 
             function initParticles(type) {
-                particles = []; bursts = [];
+                particles = []; bursts = []; flowers = [];
                 const w = canvas.width, h = canvas.height;
                 if (type === 'network') {
                     const count = Math.min(55, Math.floor((w * h) / 22000));
                     for (let i = 0; i < count; i++) {
                         particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: 1.5 + Math.random() * 2.2 });
+                    }
+                } else if (type === 'abstract') {
+                    const count = Math.min(34, Math.floor((w * h) / 34000));
+                    for (let i = 0; i < count; i++) {
+                        particles.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.35,
+                            vy: -0.15 - Math.random() * 0.35,
+                            rot: (Math.random() - 0.5) * 0.4,
+                            vrot: (Math.random() - 0.5) * 0.008,
+                            size: 13 + Math.random() * 11,
+                            alpha: 0.22 + Math.random() * 0.25,
+                            sym: ABSTRACT_SYMBOLS[i % ABSTRACT_SYMBOLS.length],
+                            shape: i % 4
+                        });
+                    }
+                } else if (type === 'pi') {
+                    const cols = Math.max(10, Math.floor(w / 46));
+                    for (let i = 0; i < cols; i++) {
+                        particles.push({
+                            x: (i + 0.5) * (w / cols),
+                            y: Math.random() * h,
+                            vy: 0.45 + Math.random() * 0.75,
+                            idx: (i * 17) % PI_STREAM.length,
+                            size: 13 + (i % 3) * 2
+                        });
                     }
                 } else if (type === 'ocean') {
                     for (let i = 0; i < 8; i++) {
@@ -494,6 +635,144 @@
                 }
             }
 
+            function drawMobiusScene(w, h) {
+                const cx = w * 0.64;
+                const cy = h * 0.52;
+                const R = Math.min(w, h) * 0.27;
+                const halfW = R * 0.26;
+                const uSteps = 96;
+                const vSteps = 7;
+                const rotY = tick * 0.55;
+                const rotX = 0.58 + Math.sin(tick * 0.35) * 0.15;
+                const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+                const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+                function project(u, v) {
+                    const twist = u * 0.5;
+                    const r = R + v * Math.cos(twist);
+                    let x = r * Math.cos(u);
+                    let y = r * Math.sin(u);
+                    let z = v * Math.sin(twist);
+
+                    const x1 = x * cosY - z * sinY;
+                    const z1 = x * sinY + z * cosY;
+                    const y2 = y * cosX - z1 * sinX;
+                    const z2 = y * sinX + z1 * cosX;
+
+                    const fov = 900;
+                    const scale = fov / (fov + z2);
+                    return { px: cx + x1 * scale, py: cy + y2 * scale, z: z2 };
+                }
+
+                // Draw longitudinal rulings along the non-orientable surface
+                for (let j = 0; j <= vSteps; j++) {
+                    const v = -halfW + (2 * halfW * j) / vSteps;
+                    const isEdge = (j === 0 || j === vSteps);
+                    ctx.beginPath();
+                    for (let i = 0; i <= uSteps * 2; i++) {
+                        const u = (Math.PI * 2 * i) / uSteps;
+                        const pt = project(u, v);
+                        if (i === 0) ctx.moveTo(pt.px, pt.py);
+                        else ctx.lineTo(pt.px, pt.py);
+                    }
+                    ctx.strokeStyle = isEdge ? 'rgba(101, 163, 13, 0.42)' : 'rgba(100, 116, 139, 0.18)';
+                    ctx.lineWidth = isEdge ? 1.8 : 0.9;
+                    ctx.stroke();
+                }
+
+                // Draw transverse ribs
+                for (let i = 0; i < uSteps; i += 2) {
+                    const u = (Math.PI * 2 * i) / uSteps;
+                    const p1 = project(u, -halfW);
+                    const p2 = project(u, halfW);
+                    const depthAlpha = Math.max(0.08, Math.min(0.32, 0.22 - p1.z / 1600));
+                    ctx.beginPath();
+                    ctx.moveTo(p1.px, p1.py);
+                    ctx.lineTo(p2.px, p2.py);
+                    ctx.strokeStyle = `rgba(101, 163, 13, ${depthAlpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // Animated point traversing the single-sided loop (takes 4π to return to same orientation)
+                const tracerU = (tick * 0.9) % (Math.PI * 4);
+                const tracerPt = project(tracerU, halfW * 0.65);
+                ctx.beginPath();
+                ctx.arc(tracerPt.px, tracerPt.py, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.75)';
+                ctx.fill();
+            }
+
+            function drawAbstractMathScene(w, h) {
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    if (p.y < -30) { p.y = h + 30; p.x = Math.random() * w; }
+                    if (p.x < -40) p.x = w + 40;
+                    if (p.x > w + 40) p.x = -40;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+
+                    // Subtle geometric wireframes behind symbols (torus/simplex/lattice hints)
+                    ctx.strokeStyle = `rgba(101, 163, 13, ${p.alpha * 0.55})`;
+                    ctx.lineWidth = 1;
+                    if (p.shape === 0) {
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.size * 1.3, p.size * 0.55, 0.3, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else if (p.shape === 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -p.size);
+                        ctx.lineTo(p.size * 0.9, p.size * 0.7);
+                        ctx.lineTo(-p.size * 0.9, p.size * 0.7);
+                        ctx.closePath();
+                        ctx.stroke();
+                    }
+
+                    ctx.font = `italic ${Math.round(p.size)}px Georgia, serif`;
+                    ctx.fillStyle = `rgba(71, 85, 105, ${p.alpha})`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.sym, 0, 0);
+                    ctx.restore();
+                });
+            }
+
+            function drawPiScene(w, h) {
+                // Large watermark π symbol in background
+                ctx.save();
+                ctx.font = `bold ${Math.min(w, h) * 0.42}px Georgia, serif`;
+                ctx.fillStyle = 'rgba(101, 163, 13, 0.06)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('π', w * 0.65, h * 0.5);
+                ctx.restore();
+
+                // Falling columns of π digits
+                particles.forEach((col, cIdx) => {
+                    col.y += col.vy;
+                    if (col.y > h + 160) {
+                        col.y = -40;
+                        col.idx = (col.idx + 7) % PI_STREAM.length;
+                    }
+                    ctx.font = `600 ${col.size}px "Fira Code", monospace`;
+                    ctx.textAlign = 'center';
+                    for (let k = 0; k < 9; k++) {
+                        const ch = PI_STREAM[(col.idx + k) % PI_STREAM.length];
+                        const py = col.y - k * (col.size + 6);
+                        if (py < -20 || py > h + 20) continue;
+                        const fade = (1 - k / 9) * 0.34;
+                        ctx.fillStyle = k === 0
+                            ? 'rgba(101, 163, 13, 0.55)'
+                            : `rgba(100, 116, 139, ${fade})`;
+                        ctx.fillText(ch, col.x, py);
+                    }
+                });
+            }
+
             function drawHeart(x, y, s, alpha) {
                 ctx.save(); ctx.translate(x, y); ctx.fillStyle = `rgba(244, 63, 94, ${alpha})`;
                 ctx.beginPath(); ctx.moveTo(0, s * 0.3);
@@ -518,7 +797,6 @@
             }
 
             function drawOceanScene(w, h) {
-                // Mặt trời mờ ở chân trời
                 ctx.save();
                 const sunGrad = ctx.createRadialGradient(w * 0.78, h * 0.68, 6, w * 0.78, h * 0.68, 75);
                 sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.30)');
@@ -527,7 +805,6 @@
                 ctx.beginPath(); ctx.arc(w * 0.78, h * 0.68, 75, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
 
-                // 3 lớp sóng biển dập dềnh ở phần dưới màn hình
                 const waves = [
                     { baseY: h * 0.74, amp: 10, freq: 0.008, speed: 0.9, color: 'rgba(14, 165, 233, 0.14)' },
                     { baseY: h * 0.80, amp: 13, freq: 0.011, speed: -1.2, color: 'rgba(2, 132, 199, 0.18)' },
@@ -546,7 +823,6 @@
                     ctx.fill();
                 });
 
-                // Đàn hải âu chao liệng trên bầu trời
                 particles.forEach(b => {
                     b.x += b.vx;
                     const y = b.y + Math.sin(tick * 1.4 + b.wing) * 8;
@@ -556,7 +832,6 @@
             }
 
             function drawMountainsScene(w, h) {
-                // Dãy núi xa (màu xanh xám nhạt)
                 ctx.beginPath();
                 ctx.moveTo(0, h);
                 ctx.lineTo(0, h * 0.68);
@@ -571,7 +846,6 @@
                 ctx.fillStyle = 'rgba(71, 85, 105, 0.13)';
                 ctx.fill();
 
-                // Dãy núi trung cảnh (xanh rêu trầm)
                 ctx.beginPath();
                 ctx.moveTo(0, h);
                 ctx.lineTo(0, h * 0.76);
@@ -586,7 +860,6 @@
                 ctx.fillStyle = 'rgba(63, 98, 18, 0.16)';
                 ctx.fill();
 
-                // Đồi rừng thông tiền cảnh + hàng cây thông nhỏ
                 ctx.beginPath();
                 ctx.moveTo(0, h);
                 ctx.lineTo(0, h * 0.84);
@@ -611,7 +884,6 @@
                     ctx.fill();
                 }
 
-                // Làn sương mù trôi ngang sườn núi
                 particles.forEach(m => {
                     m.x += m.vx;
                     if (m.x - m.rx > w) m.x = -m.rx;
@@ -645,18 +917,33 @@
                 }
             }
 
-            function stepDog() {
-                const dog = document.getElementById('running-dog');
-                const svg = document.getElementById('dog-svg');
-                if (!dog || !svg || currentEffect !== 'dog') return;
-                const maxW = window.innerWidth - 65;
-                dogX += dogDir * 1.45;
-                dogBounce += 0.22;
-                if (dogX >= maxW) { dogX = maxW; dogDir = -1; }
-                else if (dogX <= 10) { dogX = 10; dogDir = 1; }
-                dog.style.transform = `translate3d(${dogX}px, ${-Math.abs(Math.sin(dogBounce)) * 3.5}px, 0)`;
-                svg.style.transform = dogDir === 1 ? 'scaleX(1)' : 'scaleX(-1)';
-                dogAnimId = requestAnimationFrame(stepDog);
+            function stepDogs() {
+                if (currentEffect !== 'dog' && currentEffect !== 'puppies') return;
+                const w = canvas.width, h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                dogs.forEach(d => {
+                    const maxW = window.innerWidth - d.width - 12;
+                    d.x += d.dir * d.speed;
+                    d.bounce += 0.22;
+                    d.stepCounter++;
+
+                    if (d.x >= maxW) { d.x = maxW; d.dir = -1; }
+                    else if (d.x <= 10) { d.x = 10; d.dir = 1; }
+
+                    d.el.style.transform = `translate3d(${d.x}px, ${-Math.abs(Math.sin(d.bounce)) * 3.8}px, 0)`;
+                    if (d.svg) d.svg.style.transform = d.dir === 1 ? 'scaleX(1)' : 'scaleX(-1)';
+
+                    if (currentEffect === 'puppies' && d.stepCounter % 22 === 0) {
+                        spawnFlower(d.x + d.width * 0.5);
+                    }
+                });
+
+                if (currentEffect === 'puppies') {
+                    drawBloomingFlowers();
+                }
+
+                dogAnimId = requestAnimationFrame(stepDogs);
             }
 
             function loop() {
@@ -679,6 +966,12 @@
                             }
                         }
                     }
+                } else if (currentEffect === 'mobius') {
+                    drawMobiusScene(w, h);
+                } else if (currentEffect === 'abstract') {
+                    drawAbstractMathScene(w, h);
+                } else if (currentEffect === 'pi') {
+                    drawPiScene(w, h);
                 } else if (currentEffect === 'ocean') {
                     drawOceanScene(w, h);
                 } else if (currentEffect === 'mountains') {
@@ -747,11 +1040,13 @@
                     });
                 }
 
-                if (currentEffect !== 'none' && currentEffect !== 'dog') animId = requestAnimationFrame(loop);
+                if (currentEffect !== 'none' && currentEffect !== 'dog' && currentEffect !== 'puppies') {
+                    animId = requestAnimationFrame(loop);
+                }
             }
 
             window.setAmbientEffect = function (type, isManual = false) {
-                currentEffect = type || 'none';
+                currentEffect = type || 'fractal';
                 const sel = document.getElementById('reader-effect-select');
                 if (sel && sel.value !== currentEffect) sel.value = currentEffect;
                 if (isManual) sessionStorage.setItem('reader_effect_override', currentEffect);
@@ -759,11 +1054,12 @@
                 if (animId) cancelAnimationFrame(animId);
                 if (dogAnimId) cancelAnimationFrame(dogAnimId);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                flowers = [];
 
-                const dogLayer = document.getElementById('running-dog-layer');
-                if (currentEffect === 'dog') {
+                if (currentEffect === 'dog' || currentEffect === 'puppies') {
                     if (dogLayer) dogLayer.classList.remove('hidden');
-                    stepDog();
+                    setupDogs(currentEffect);
+                    stepDogs();
                 } else {
                     if (dogLayer) dogLayer.classList.add('hidden');
                     if (currentEffect !== 'none') { initParticles(currentEffect); loop(); }
@@ -772,12 +1068,12 @@
 
             window.applyPageAmbientEffect = function (pageEffect) {
                 const override = sessionStorage.getItem('reader_effect_override');
-                window.setAmbientEffect(override !== null ? override : (pageEffect || 'none'), false);
+                window.setAmbientEffect(override !== null ? override : (pageEffect || 'fractal'), false);
             };
         })();
 
         /* =========================================================
-           ĐỒNG HỒ MÚI GIỜ + LƯỢT VIEWS + ẨN/HIỆN SIDEBAR
+           WORLD CLOCK + VISITOR COUNTER + SIDEBAR TOGGLE
            ========================================================= */
         function updateClock() {
             const select = document.getElementById('tz-select');
@@ -910,7 +1206,7 @@
                     pageInput.onchange = () => { const v = parseInt(pageInput.value, 10); if (!isNaN(v)) renderPage(v); };
                     await renderPage(1);
                 } catch {
-                    box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Không thể tải ${escapeHtml(pdfUrl)}.</div>`;
+                    box.innerHTML = `<div class="p-3 text-xs text-red-500 border border-red-200 rounded-lg">Unable to load ${escapeHtml(pdfUrl)}.</div>`;
                 }
             }
         }
@@ -933,7 +1229,7 @@
         }
 
         /* =========================================================
-           13 KIỂU KHUNG + LƯỚI HÌNH ẢNH CÂN ĐỐI
+           13 BOX STYLES + BALANCED IMAGE GRID
            ========================================================= */
         const ABOUT_FONT_MAP = { slab: 'font-slab', sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
         const ABOUT_COLOR_MAP = {
@@ -990,7 +1286,7 @@
         }
 
         /* =========================================================
-           PARSER CHUNG: LATEX + RICH TEXT + ENUMERATE + BOX + IMG_GRID
+           LATEX + RICH TEXT + ENUMERATE + BOX + IMG_GRID PARSER
            ========================================================= */
         function formatInlineRichMath(text) {
             if (!text) return '';
@@ -1339,7 +1635,7 @@
                         <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">${formatInlineRichMath(p.title)}</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${formatInlineRichMath(excerpt)}</p>
                         <div class="pt-2 border-t border-lime-100 dark:border-slate-700/70">
-                            <span class="text-xs font-bold text-hyde-accent inline-flex items-center">Xem thêm / Read Full Problem <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i></span>
+                            <span class="text-xs font-bold text-hyde-accent inline-flex items-center">Read Full Problem <i class="fas fa-arrow-right ml-1.5 transform group-hover:translate-x-1 transition"></i></span>
                         </div>
                     </article>`;
             }).join('');
@@ -1351,7 +1647,7 @@
             const idx = all.findIndex(x => x.id === id);
             if (idx === -1) { closeProblemDetail(pushHash); return; }
             const p = all[idx];
-            window.applyPageAmbientEffect(p.bgEffect || 'none');
+            window.applyPageAmbientEffect(p.bgEffect || 'fractal');
 
             document.getElementById('problems-list-view').classList.add('hidden');
             const detailView = document.getElementById('problem-detail-view');
@@ -1391,7 +1687,7 @@
         function closeProblemDetail(pushHash = true) {
             document.getElementById('problem-detail-view').classList.add('hidden');
             document.getElementById('problems-list-view').classList.remove('hidden');
-            window.applyPageAmbientEffect('none');
+            window.applyPageAmbientEffect('fractal');
             if (pushHash && window.location.hash !== '#problems') history.pushState(null, null, '#problems');
             renderProblemsList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1428,7 +1724,7 @@
         async function openElementaryDetail(id, pushHash = true) {
             const p = (DATA_STORE.elementary || []).find(x => x.id === id);
             if (!p) { closeElementaryDetail(pushHash); return; }
-            window.applyPageAmbientEffect(p.bgEffect || 'none');
+            window.applyPageAmbientEffect(p.bgEffect || 'fractal');
 
             document.getElementById('elementary-list-view').classList.add('hidden');
             const detailView = document.getElementById('elementary-detail-view');
@@ -1456,7 +1752,7 @@
         function closeElementaryDetail(pushHash = true) {
             document.getElementById('elementary-detail-view').classList.add('hidden');
             document.getElementById('elementary-list-view').classList.remove('hidden');
-            window.applyPageAmbientEffect('none');
+            window.applyPageAmbientEffect('fractal');
             if (pushHash && window.location.hash !== '#elementary') history.pushState(null, null, '#elementary');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1492,7 +1788,7 @@
         async function openBlogDetail(id, pushHash = true) {
             const p = (DATA_STORE.blog || []).find(x => x.id === id);
             if (!p) { closeBlogDetail(pushHash); return; }
-            window.applyPageAmbientEffect(p.bgEffect || 'none');
+            window.applyPageAmbientEffect(p.bgEffect || 'fractal');
 
             document.getElementById('blog-list-view').classList.add('hidden');
             const detailView = document.getElementById('blog-detail-view');
@@ -1520,13 +1816,13 @@
         function closeBlogDetail(pushHash = true) {
             document.getElementById('blog-detail-view').classList.add('hidden');
             document.getElementById('blog-list-view').classList.remove('hidden');
-            window.applyPageAmbientEffect('none');
+            window.applyPageAmbientEffect('fractal');
             if (pushHash && window.location.hash !== '#blog') history.pushState(null, null, '#blog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* =========================================================
-           6. LOAD 5 FILE JSON & ĐIỀU HƯỚNG
+           6. LOAD 5 JSON FILES & NAVIGATION ROUTER
            ========================================================= */
         async function loadAllJsonData() {
             const v = '?v=' + Date.now();
@@ -1589,8 +1885,8 @@
                 else if (isBlogDetail) openBlogDetail(decodeURIComponent(hash.slice('#blog/'.length)), false);
                 else if (norm === '#blog') closeBlogDetail(false);
                 else {
-                    const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || 'none';
-                    window.applyPageAmbientEffect(norm === '#about' ? aboutEff : 'none');
+                    const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || 'fractal';
+                    window.applyPageAmbientEffect(norm === '#about' ? aboutEff : 'fractal');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             }
