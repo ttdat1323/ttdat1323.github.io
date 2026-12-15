@@ -250,6 +250,19 @@
                         <input id="f-tags" type="text" placeholder="Number Theory, Character Sums" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-hyde-accent">
                     </div>
 
+                    <div id="wrap-shortname">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">
+                            <i class="fas fa-tag text-purple-600 mr-1"></i>Short Name duy nhất (tên ảnh: <code class="text-purple-700">[shortname]-1, -2...</code>)
+                        </label>
+                        <div class="flex gap-1.5">
+                            <input id="f-shortname" type="text" oninput="syncShortNameInputs(this.value, 'main')" placeholder="VD: club-prob, turan-1..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-hyde-accent">
+                            <button type="button" onclick="autoGenerateShortNameFromTitle()" title="Tự tạo Short Name duy nhất từ Tiêu đề" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold shrink-0">
+                                Auto
+                            </button>
+                        </div>
+                        <div id="shortname-status-msg" class="text-[11px] mt-1 font-semibold hidden"></div>
+                    </div>
+
                     <!-- HIỆU ỨNG NỀN ĐỘNG CHÌM (CHẠY THỬ NGAY TRONG LIVE PREVIEW) -->
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1"><i class="fas fa-magic text-hyde-accent mr-1"></i>Hiệu ứng nền động chìm (xem thử ngay)</label>
@@ -428,46 +441,46 @@
                             <button type="button" onclick="toggleImageBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
                         </div>
 
-                        <!-- Ô DÁN / CHỌN FILE ẢNH TỪ MÁY ĐỂ PUSH LÊN REPO -->
-                        <div id="paste-drop-zone" tabindex="0" class="p-3.5 rounded-xl border-2 border-dashed border-purple-300 bg-white/90 hover:border-purple-500 focus:border-purple-600 focus:outline-none transition space-y-2.5">
+                        <!-- Ô DÁN / KÉO THẢ / CHỌN NHIỀU FILE ẢNH CÙNG LÚC ĐỂ PUSH LÊN REPO -->
+                        <div id="paste-drop-zone" tabindex="0" class="p-3.5 rounded-xl border-2 border-dashed border-purple-300 bg-white/90 hover:border-purple-500 focus:border-purple-600 focus:outline-none transition space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="text-slate-600">
                                     <i class="fas fa-paste text-purple-600 mr-1.5"></i>
-                                    <strong>Dán ảnh trực tiếp (Ctrl+V / Cmd+V)</strong> vào khung này hoặc vào ô soạn thảo, hoặc
+                                    <strong>Copy &amp; Dán nhiều ảnh cùng lúc (Ctrl+V / Cmd+V)</strong>, kéo thả ảnh vào đây, hoặc
                                     <label class="text-purple-700 font-bold underline cursor-pointer hover:text-purple-900">
-                                        chọn file từ máy
-                                        <input id="img-file-picker" type="file" accept="image/*" class="hidden" onchange="handleImageFileInput(this.files[0])">
+                                        chọn nhiều file từ máy
+                                        <input id="img-file-picker" type="file" accept="image/*" multiple class="hidden" onchange="handleMultipleImageFiles(this.files)">
                                     </label>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold text-purple-800">Short Name:</span>
+                                    <input id="paste-shortname-sync" type="text" oninput="syncShortNameInputs(this.value, 'paste')" placeholder="VD: club-prob" class="w-36 px-2 py-1 rounded-lg border border-purple-300 bg-purple-50/50 font-mono text-[11px] focus:outline-none focus:border-purple-600">
                                 </div>
                             </div>
 
-                            <!-- KHUNG XEM TRƯỚC & ĐẶT TÊN FILE KHI CÓ ẢNH PASTE -->
-                            <div id="pasted-image-workbench" class="hidden pt-2.5 border-t border-purple-100 grid sm:grid-cols-12 gap-3 items-center">
-                                <div class="sm:col-span-4 bg-slate-100 rounded-lg p-1.5 flex items-center justify-center border border-slate-200">
-                                    <img id="pasted-img-preview" src="" alt="Pasted preview" class="max-h-28 rounded object-contain">
+                            <!-- DANH SÁCH NHIỀU ẢNH VỪA PASTE / CHỌN (TỰ ĐỘNG ĐẶT TÊN [shortname]-1, -2, ...) -->
+                            <div id="pasted-image-workbench" class="hidden pt-3 border-t border-purple-100 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span id="pasted-batch-count" class="text-[11px] font-bold text-purple-900">Đã nhận 0 ảnh (tự đặt tên theo Short Name):</span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="reapplyShortNameToBatch()" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold text-[11px]">
+                                            <i class="fas fa-sync-alt mr-1"></i> Đánh lại số [shortname]-1, -2...
+                                        </button>
+                                        <button type="button" onclick="clearPastedImagesBatch()" class="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold text-[11px]">
+                                            Xoá tất cả
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="sm:col-span-8 space-y-2">
-                                    <div class="grid sm:grid-cols-2 gap-2">
-                                        <div>
-                                            <label class="block font-bold text-slate-600 mb-0.5">Tên file lưu trên GitHub repo</label>
-                                            <input id="paste-filename" type="text" placeholder="VD: hinh-minh-hoa-1.png" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs">
-                                        </div>
-                                        <div>
-                                            <label class="block font-bold text-slate-600 mb-0.5">Chú thích ảnh (Caption - tuỳ chọn)</label>
-                                            <input id="paste-caption" type="text" placeholder="Mô tả hình ảnh..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                                        </div>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <button type="button" id="btn-push-pasted-img" onclick="pushPastedImageAndAdd()" class="px-3.5 py-1.5 rounded-lg bg-hyde-accent hover:bg-lime-600 text-white font-bold shadow-sm flex items-center gap-1.5">
-                                            <i class="fas fa-cloud-upload-alt"></i> Push ảnh lên Repo &amp; Add vào bài
-                                        </button>
-                                        <button type="button" onclick="downloadPastedImageLocally()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-                                            <i class="fas fa-download mr-1"></i> Tải file về máy
-                                        </button>
-                                        <button type="button" onclick="clearPastedImage()" class="px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold">
-                                            Huỷ ảnh này
-                                        </button>
-                                    </div>
+
+                                <div id="pasted-batch-list" class="grid sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+                                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-purple-100">
+                                    <button type="button" id="btn-push-pasted-img" onclick="pushAllPastedImages(false)" class="px-3.5 py-2 rounded-lg bg-hyde-accent hover:bg-lime-600 text-white font-bold shadow-sm flex items-center gap-1.5">
+                                        <i class="fas fa-cloud-upload-alt"></i> Push tất cả lên Repo &amp; Đưa vào hàng chờ
+                                    </button>
+                                    <button type="button" id="btn-push-insert-now" onclick="pushAllPastedImages(true)" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm flex items-center gap-1.5">
+                                        <i class="fas fa-magic"></i> Push tất cả &amp; Chèn thẳng vào bài
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -700,8 +713,7 @@
         let editingTableCode = null;
         let currentImages = [];
         let queuedImages = [];
-        let pastedImageBlob = null;
-        let pastedImageDataUrl = '';
+        let pastedImagesBatch = [];
 
         const FILE_MAP = {
             about: 'about.json',
@@ -1561,76 +1573,313 @@
         }
 
         /* =========================================================
-           TRÌNH CHÈN HÌNH ẢNH NÂNG CAO + PASTE ẢNH (CTRL+V) & PUSH GITHUB
+           SHORT NAME + PASTE / CHỌN NHIỀU ẢNH CÙNG LÚC & PUSH GITHUB
            ========================================================= */
+        function slugifyShortName(raw) {
+            return (raw || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        function findDuplicateShortName(candidateSlug) {
+            if (!candidateSlug) return null;
+            const tabsToCheck = ['problems', 'elementary', 'blog'];
+            for (const tabKey of tabsToCheck) {
+                const list = store[tabKey] || [];
+                for (const item of list) {
+                    if (tabKey === currentTab && item.id === editingId) continue;
+                    const existingSlug = slugifyShortName(item.shortName || '');
+                    if (existingSlug && existingSlug === candidateSlug) {
+                        return { tab: FILE_MAP[tabKey], title: item.title || item.id };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function makeUniqueShortName(baseSlug) {
+            const cleanBase = slugifyShortName(baseSlug) || 'post';
+            if (!findDuplicateShortName(cleanBase)) return cleanBase;
+            let counter = 2;
+            while (findDuplicateShortName(`${cleanBase}-${counter}`)) {
+                counter++;
+            }
+            return `${cleanBase}-${counter}`;
+        }
+
+        function validateShortNameUI() {
+            const mainInp = document.getElementById('f-shortname');
+            const pasteInp = document.getElementById('paste-shortname-sync');
+            const msgEl = document.getElementById('shortname-status-msg');
+            if (!mainInp || !msgEl) return { valid: true, slug: '' };
+
+            const raw = mainInp.value.trim();
+            const slug = slugifyShortName(raw);
+
+            if (!raw) {
+                mainInp.classList.remove('border-rose-500', 'bg-rose-50/40', 'border-emerald-500');
+                if (pasteInp) pasteInp.classList.remove('border-rose-500', 'bg-rose-50');
+                msgEl.classList.add('hidden');
+                msgEl.textContent = '';
+                return { valid: false, slug: '', reason: 'empty' };
+            }
+
+            const dup = findDuplicateShortName(slug);
+            if (dup) {
+                const suggested = makeUniqueShortName(slug);
+                mainInp.classList.add('border-rose-500', 'bg-rose-50/40');
+                mainInp.classList.remove('border-emerald-500');
+                if (pasteInp) pasteInp.classList.add('border-rose-500', 'bg-rose-50');
+                msgEl.className = 'text-[11px] mt-1 font-semibold text-rose-600 flex flex-wrap items-center gap-1.5';
+                msgEl.innerHTML = `<span>⚠️ Trùng Short Name "${escapeHtml(slug)}" với bài "${escapeHtml(dup.title)}" (${dup.tab})!</span>` +
+                    `<button type="button" onclick="syncShortNameInputs('${suggested}', 'auto')" class="underline font-bold text-purple-700 hover:text-purple-900">Dùng "${suggested}"</button>`;
+                return { valid: false, slug, reason: 'duplicate', dup };
+            }
+
+            mainInp.classList.remove('border-rose-500', 'bg-rose-50/40');
+            mainInp.classList.add('border-emerald-500');
+            if (pasteInp) pasteInp.classList.remove('border-rose-500', 'bg-rose-50');
+            msgEl.className = 'text-[11px] mt-1 font-semibold text-emerald-700';
+            msgEl.textContent = `✓ Short Name hợp lệ (ảnh sẽ lưu dạng: ${slug}-1.png, ${slug}-2.png...)`;
+            return { valid: true, slug };
+        }
+
+        function getEffectiveShortPrefix() {
+            const raw = (document.getElementById('f-shortname')?.value || '').trim();
+            const slug = slugifyShortName(raw);
+            if (slug) return slug;
+            const titleSlug = slugifyShortName((document.getElementById('f-title')?.value || '').replace(/\$[^$]*\$/g, '').trim())
+                .split('-')
+                .filter(Boolean)
+                .slice(0, 3)
+                .join('-');
+            return titleSlug || 'img';
+        }
+
+        function syncShortNameInputs(val, source) {
+            const mainInp = document.getElementById('f-shortname');
+            const pasteInp = document.getElementById('paste-shortname-sync');
+            if (source !== 'main' && mainInp) mainInp.value = val;
+            if (source !== 'paste' && pasteInp) pasteInp.value = val;
+            validateShortNameUI();
+            if (pastedImagesBatch.length) {
+                reapplyShortNameToBatch(true);
+            }
+        }
+
+        function autoGenerateShortNameFromTitle() {
+            const title = (document.getElementById('f-title')?.value || '').replace(/\$[^$]*\$/g, '').trim();
+            if (!title) {
+                showToast('Hãy nhập Tiêu đề bài viết trước để tự tạo Short Name!', 'err');
+                return;
+            }
+            const baseSlug = slugifyShortName(title).split('-').slice(0, 4).join('-') || 'post';
+            const uniqueSlug = makeUniqueShortName(baseSlug);
+            syncShortNameInputs(uniqueSlug, 'auto');
+            showToast(`Đã tạo Short Name duy nhất: "${uniqueSlug}"`);
+        }
+
+        function getHighestUsedImageIndex(prefix) {
+            let maxIdx = 0;
+            const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`(?:^|[^a-zA-Z0-9_-])${escaped}-(\\d+)\\.[a-zA-Z0-9]+`, 'g');
+
+            const content = document.getElementById('f-content')?.value || '';
+            let m;
+            while ((m = re.exec(content)) !== null) {
+                const n = parseInt(m[1], 10);
+                if (!isNaN(n) && n > maxIdx) maxIdx = n;
+            }
+            [...queuedImages, ...currentImages].forEach(it => {
+                const match = (it.src || '').match(new RegExp(`^${escaped}-(\\d+)\\.[a-zA-Z0-9]+$`));
+                if (match) {
+                    const n = parseInt(match[1], 10);
+                    if (!isNaN(n) && n > maxIdx) maxIdx = n;
+                }
+            });
+            return maxIdx;
+        }
+
+        function reapplyShortNameToBatch(silent = false) {
+            const prefix = getEffectiveShortPrefix();
+            const startIdx = getHighestUsedImageIndex(prefix);
+            pastedImagesBatch.forEach((item, i) => {
+                if (!item.customNameEdited) {
+                    item.filename = `${prefix}-${startIdx + i + 1}.${item.ext}`;
+                }
+            });
+            renderPastedBatchList();
+            if (!silent) {
+                showToast(`Đã đánh lại tên ảnh theo mẫu ${prefix}-${startIdx + 1}, ${prefix}-${startIdx + 2}...`);
+            }
+        }
+
         function toggleImageBuilder() {
             document.getElementById('image-builder-panel').classList.toggle('hidden');
             renderQueuedGridImages();
             renderGalleryImagesList();
         }
 
-        function handleImageFileInput(file) {
-            if (!file || !file.type || !file.type.startsWith('image/')) {
-                showToast('File được dán/chọn không phải là hình ảnh!', 'err');
-                return;
-            }
-            pastedImageBlob = file;
-            const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
-            const ext = extMap[file.type] || 'png';
-            const cleanOrig = file.name && file.name !== 'image.png'
-                ? file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-                : `img_${Date.now()}.${ext}`;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                pastedImageDataUrl = e.target.result;
-                document.getElementById('pasted-img-preview').src = pastedImageDataUrl;
-                document.getElementById('paste-filename').value = cleanOrig;
-                document.getElementById('paste-caption').value = '';
-                document.getElementById('image-builder-panel').classList.remove('hidden');
-                document.getElementById('pasted-image-workbench').classList.remove('hidden');
-                document.getElementById('paste-filename').focus();
-                document.getElementById('paste-filename').select();
-                showToast('Đã nhận ảnh từ Clipboard! Hãy đặt tên file rồi bấm "Push ảnh lên Repo & Add vào bài".');
-            };
-            reader.readAsDataURL(file);
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
         }
 
-        function clearPastedImage() {
-            pastedImageBlob = null;
-            pastedImageDataUrl = '';
-            document.getElementById('pasted-img-preview').src = '';
-            document.getElementById('paste-filename').value = '';
-            document.getElementById('paste-caption').value = '';
+        async function handleMultipleImageFiles(fileList) {
+            const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+            if (!files.length) {
+                showToast('Không tìm thấy file hình ảnh hợp lệ!', 'err');
+                return;
+            }
+
+            const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
+            const prefix = getEffectiveShortPrefix();
+            const baseIdx = getHighestUsedImageIndex(prefix) + pastedImagesBatch.length;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const ext = extMap[file.type] || (file.name && file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'png');
+                const dataUrl = await readFileAsDataUrl(file);
+                const num = baseIdx + i + 1;
+                pastedImagesBatch.push({
+                    dataUrl,
+                    ext,
+                    filename: `${prefix}-${num}.${ext}`,
+                    caption: '',
+                    customNameEdited: false
+                });
+            }
+
+            document.getElementById('image-builder-panel').classList.remove('hidden');
+            document.getElementById('pasted-image-workbench').classList.remove('hidden');
+            renderPastedBatchList();
+
+            const hasShortName = Boolean((document.getElementById('f-shortname')?.value || '').trim());
+            if (!hasShortName) {
+                document.getElementById('paste-shortname-sync')?.focus();
+                showToast(`Đã nhận ${files.length} ảnh! Nhập "Short Name" để tự đặt tên [shortname]-1, [shortname]-2...`);
+            } else {
+                showToast(`Đã nhận ${files.length} ảnh và tự đặt tên ${prefix}-${baseIdx + 1}...`);
+            }
+        }
+
+        function renderPastedBatchList() {
+            const workbench = document.getElementById('pasted-image-workbench');
+            const listEl = document.getElementById('pasted-batch-list');
+            const countEl = document.getElementById('pasted-batch-count');
+            if (!pastedImagesBatch.length) {
+                workbench.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+            workbench.classList.remove('hidden');
+            const prefix = getEffectiveShortPrefix();
+            countEl.innerHTML = `Danh sách <span class="text-purple-700 underline">${pastedImagesBatch.length} ảnh</span> chuẩn bị upload (mẫu <code class="bg-purple-100 px-1 rounded">${escapeHtml(prefix)}-1, -2...</code>):`;
+
+            listEl.innerHTML = pastedImagesBatch.map((item, idx) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-purple-200 flex gap-2.5 items-start">
+                    <img src="${item.dataUrl}" alt="Preview ${idx + 1}" class="w-16 h-16 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-600 text-white shrink-0">#${idx + 1}</span>
+                            <input type="text" value="${escapeHtml(item.filename)}"
+                                oninput="pastedImagesBatch[${idx}].filename = this.value.trim(); pastedImagesBatch[${idx}].customNameEdited = true;"
+                                class="w-full px-2 py-0.5 rounded border border-slate-300 bg-white font-mono text-[11px] focus:outline-none focus:border-purple-600">
+                        </div>
+                        <input type="text" value="${escapeHtml(item.caption)}" placeholder="Chú thích ảnh (tuỳ chọn)..."
+                            oninput="pastedImagesBatch[${idx}].caption = this.value;"
+                            class="w-full px-2 py-0.5 rounded border border-slate-300 bg-white text-[11px] focus:outline-none focus:border-purple-600">
+                        <div class="flex items-center justify-between text-[10px] text-slate-500">
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="movePastedBatchItem(${idx}, -1)" title="Đưa lên" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:border-purple-400">↑</button>
+                                <button type="button" onclick="movePastedBatchItem(${idx}, 1)" title="Đưa xuống" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:border-purple-400">↓</button>
+                            </div>
+                            <button type="button" onclick="removePastedBatchItem(${idx})" class="text-rose-600 hover:underline font-semibold">Xoá ảnh</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function movePastedBatchItem(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= pastedImagesBatch.length) return;
+            [pastedImagesBatch[idx], pastedImagesBatch[target]] = [pastedImagesBatch[target], pastedImagesBatch[idx]];
+            reapplyShortNameToBatch(true);
+        }
+
+        function removePastedBatchItem(idx) {
+            pastedImagesBatch.splice(idx, 1);
+            reapplyShortNameToBatch(true);
+        }
+
+        function clearPastedImagesBatch() {
+            pastedImagesBatch = [];
+            document.getElementById('pasted-batch-list').innerHTML = '';
             document.getElementById('pasted-image-workbench').classList.add('hidden');
             const picker = document.getElementById('img-file-picker');
             if (picker) picker.value = '';
         }
 
-        function downloadPastedImageLocally() {
-            if (!pastedImageDataUrl) return;
-            const fname = (document.getElementById('paste-filename').value.trim() || `image_${Date.now()}.png`).replace(/[^a-zA-Z0-9._-]/g, '_');
-            const a = document.createElement('a');
-            a.href = pastedImageDataUrl;
-            a.download = fname;
-            a.click();
+        async function uploadSingleImageToGithub(repo, branch, token, filename, dataUrl) {
+            const base64Content = dataUrl.split(',')[1];
+            const apiUrl = `https://api.github.com/repos/${repo}/contents/${filename}`;
+
+            let sha = null;
+            const getRes = await fetch(`${apiUrl}?ref=${branch}`, {
+                headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+            });
+            if (getRes.ok) {
+                const info = await getRes.json();
+                sha = info.sha;
+            }
+
+            const putBody = {
+                message: `Upload image ${filename} via Content Studio`,
+                content: base64Content,
+                branch
+            };
+            if (sha) putBody.sha = sha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(putBody)
+            });
+
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(`${filename}: ${errData.message || `GitHub API ${putRes.status}`}`);
+            }
         }
 
-        async function pushPastedImageAndAdd() {
-            if (!pastedImageDataUrl) {
-                showToast('Chưa có ảnh nào được dán!', 'err');
+        async function pushAllPastedImages(insertImmediately = false) {
+            if (!pastedImagesBatch.length) {
+                showToast('Chưa có ảnh nào trong danh sách upload!', 'err');
                 return;
             }
-            let filename = document.getElementById('paste-filename').value.trim();
-            if (!filename) {
-                showToast('Vui lòng nhập tên file ảnh trước khi Push!', 'err');
-                return;
+
+            if (currentTab !== 'about') {
+                const snCheck = validateShortNameUI();
+                if (snCheck.reason === 'duplicate') {
+                    document.getElementById('paste-shortname-sync')?.focus();
+                    showToast(`Short Name "${snCheck.slug}" đã bị trùng với bài khác! Vui lòng đổi tên khác.`, 'err');
+                    return;
+                }
             }
-            filename = filename.replace(/\s+/g, '_');
-            if (!/\.(png|jpe?g|gif|webp|svg)$/i.test(filename)) {
-                filename += '.png';
-            }
-            const caption = document.getElementById('paste-caption').value.trim();
 
             const repo = localStorage.getItem('gh_repo') || document.getElementById('gh-repo').value.trim();
             const branch = localStorage.getItem('gh_branch') || document.getElementById('gh-branch').value.trim() || 'main';
@@ -1642,56 +1891,48 @@
                 return;
             }
 
-            const btn = document.getElementById('btn-push-pasted-img');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang upload ảnh lên GitHub...';
+            const btnQueue = document.getElementById('btn-push-pasted-img');
+            const btnInsert = document.getElementById('btn-push-insert-now');
+            btnQueue.disabled = true;
+            btnInsert.disabled = true;
+
+            const total = pastedImagesBatch.length;
+            const uploadedItems = [];
 
             try {
-                const base64Content = pastedImageDataUrl.split(',')[1];
-                const apiUrl = `https://api.github.com/repos/${repo}/contents/${filename}`;
+                for (let i = 0; i < total; i++) {
+                    const item = pastedImagesBatch[i];
+                    let fname = (item.filename || '').trim().replace(/\s+/g, '-');
+                    if (!fname) fname = `${getEffectiveShortPrefix()}-${i + 1}.${item.ext || 'png'}`;
+                    if (!/\.(png|jpe?g|gif|webp|svg)$/i.test(fname)) fname += `.${item.ext || 'png'}`;
 
-                // Kiểm tra xem file đã tồn tại trên repo chưa để lấy sha ghi đè nếu cần
-                let sha = null;
-                const getRes = await fetch(`${apiUrl}?ref=${branch}`, {
-                    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-                });
-                if (getRes.ok) {
-                    const info = await getRes.json();
-                    sha = info.sha;
+                    btnQueue.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Đang upload ${i + 1}/${total}...`;
+                    await uploadSingleImageToGithub(repo, branch, token, fname, item.dataUrl);
+                    uploadedItems.push({ src: fname, caption: (item.caption || '').trim() });
                 }
 
-                const putBody = {
-                    message: `Upload image ${filename} via Content Studio`,
-                    content: base64Content,
-                    branch
-                };
-                if (sha) putBody.sha = sha;
+                queuedImages.push(...uploadedItems);
+                clearPastedImagesBatch();
 
-                const putRes = await fetch(apiUrl, {
-                    method: 'PUT',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(putBody)
-                });
-
-                if (!putRes.ok) {
-                    const errData = await putRes.json().catch(() => ({}));
-                    throw new Error(errData.message || `GitHub API ${putRes.status}`);
+                if (insertImmediately) {
+                    insertImageGrid();
+                    showToast(`Đã upload ${total} ảnh lên GitHub và chèn thẳng vào bài!`);
+                } else {
+                    renderQueuedGridImages();
+                    showToast(`Đã upload thành công ${total} ảnh lên GitHub và đưa vào danh sách chèn!`);
                 }
-
-                // Sau khi upload thành công, đưa thẳng vào danh sách xếp hàng hoặc chèn vào bài
-                queuedImages.push({ src: filename, caption });
-                renderQueuedGridImages();
-                clearPastedImage();
-                showToast(`Đã upload "${filename}" lên GitHub và thêm vào danh sách chèn ảnh!`);
             } catch (err) {
-                showToast(`Lỗi upload ảnh lên GitHub: ${err.message}`, 'err');
+                if (uploadedItems.length) {
+                    queuedImages.push(...uploadedItems);
+                    pastedImagesBatch.splice(0, uploadedItems.length);
+                    renderPastedBatchList();
+                    renderQueuedGridImages();
+                }
+                showToast(`Lỗi upload ảnh: ${err.message}`, 'err');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Push ảnh lên Repo &amp; Add vào bài';
+                btnQueue.disabled = false;
+                btnInsert.disabled = false;
+                btnQueue.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Push tất cả lên Repo &amp; Đưa vào hàng chờ';
             }
         }
 
@@ -1822,6 +2063,7 @@
             document.getElementById('wrap-year').classList.toggle('hidden', !isBlogOrElem);
             document.getElementById('wrap-location').classList.toggle('hidden', !isBlogOrElem);
             document.getElementById('wrap-summary').classList.toggle('hidden', isAbout);
+            document.getElementById('wrap-shortname').classList.toggle('hidden', isAbout);
             document.getElementById('wrap-media').classList.toggle('hidden', !isBlogOrElem);
             document.getElementById('btn-save-draft').classList.toggle('hidden', isAbout);
             document.getElementById('btn-add-gallery-img').classList.toggle('hidden', !isBlogOrElem);
@@ -1864,7 +2106,10 @@
                         </div>
                     </div>
                     <div class="font-bold text-xs text-slate-800 line-clamp-2">${escapeHtml(item.title || '(Không tiêu đề)')}</div>
-                    ${item.date ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(item.date)}</div>` : ''}
+                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        ${item.shortName ? `<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 border border-purple-200">${escapeHtml(item.shortName)}</span>` : ''}
+                        ${item.date ? `<span class="text-[10px] text-slate-400">${escapeHtml(item.date)}</span>` : ''}
+                    </div>
                 </div>
             `).join('');
         }
@@ -1883,9 +2128,10 @@
             currentTables = {};
             currentImages = [];
             queuedImages = [];
-            clearPastedImage();
+            clearPastedImagesBatch();
             resetTableBuilderToNew();
             document.getElementById('f-title').value = '';
+            syncShortNameInputs('', 'reset');
             document.getElementById('f-subtitle').value = '';
             document.getElementById('f-icon').value = '';
             document.getElementById('f-box-style').value = 'none';
@@ -1922,10 +2168,11 @@
             currentTables = JSON.parse(JSON.stringify(item.tables || {}));
             currentImages = JSON.parse(JSON.stringify(item.images || []));
             queuedImages = [];
-            clearPastedImage();
+            clearPastedImagesBatch();
             resetTableBuilderToNew();
 
             document.getElementById('f-title').value = item.title || '';
+            syncShortNameInputs(item.shortName || '', 'load');
             document.getElementById('f-subtitle').value = item.subtitle || '';
             document.getElementById('f-icon').value = item.icon || '';
             document.getElementById('f-box-style').value = item.boxStyle || 'none';
@@ -1959,6 +2206,18 @@
             const title = document.getElementById('f-title').value.trim();
             if (!title) { showToast('Vui lòng nhập tiêu đề!', 'err'); return; }
 
+            let cleanShortName = '';
+            if (currentTab !== 'about') {
+                const snCheck = validateShortNameUI();
+                if (snCheck.reason === 'duplicate') {
+                    document.getElementById('f-shortname').focus();
+                    showToast(`Short Name "${snCheck.slug}" đã tồn tại ở bài "${snCheck.dup.title}". Vui lòng chọn Short Name khác!`, 'err');
+                    return;
+                }
+                cleanShortName = snCheck.slug || '';
+                syncShortNameInputs(cleanShortName, 'save');
+            }
+
             const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
             const bgEffect = document.getElementById('f-effect').value || 'none';
             const prefix = currentTab === 'about' ? 'sec-' : currentTab === 'problems' ? 'prob-' : currentTab === 'elementary' ? 'elem-' : 'blog-';
@@ -1986,6 +2245,7 @@
                     ...existing,
                     id,
                     title,
+                    shortName: cleanShortName,
                     status: document.getElementById('f-status').value,
                     date: document.getElementById('f-date').value.trim(),
                     source: document.getElementById('f-source').value.trim(),
@@ -2002,6 +2262,7 @@
                     ...existing,
                     id,
                     title,
+                    shortName: cleanShortName,
                     date: document.getElementById('f-date').value.trim(),
                     year: document.getElementById('f-year').value.trim() || '2026',
                     location: document.getElementById('f-location').value.trim(),
@@ -2323,22 +2584,49 @@
             document.getElementById('gh-branch').value = localStorage.getItem('gh_branch') || 'main';
             document.getElementById('gh-token').value = localStorage.getItem('gh_token') || '';
 
-            // Bắt sự kiện dán ảnh (Ctrl+V / Cmd+V) toàn trang khi đang ở workspace soạn thảo
+            // Bắt sự kiện dán nhiều ảnh cùng lúc (Ctrl+V / Cmd+V) toàn trang khi đang ở workspace soạn thảo
             document.addEventListener('paste', (e) => {
                 if (currentTab === 'publications') return;
-                const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
-                if (!items) return;
-                for (const item of items) {
-                    if (item.type && item.type.startsWith('image/')) {
-                        const file = item.getAsFile();
-                        if (file) {
-                            e.preventDefault();
-                            handleImageFileInput(file);
-                            break;
+                const cd = e.clipboardData || e.originalEvent?.clipboardData;
+                if (!cd) return;
+                const imageFiles = [];
+                if (cd.items) {
+                    for (const item of cd.items) {
+                        if (item.type && item.type.startsWith('image/')) {
+                            const f = item.getAsFile();
+                            if (f) imageFiles.push(f);
                         }
                     }
                 }
+                if (!imageFiles.length && cd.files && cd.files.length) {
+                    for (const f of cd.files) {
+                        if (f.type && f.type.startsWith('image/')) imageFiles.push(f);
+                    }
+                }
+                if (imageFiles.length) {
+                    e.preventDefault();
+                    handleMultipleImageFiles(imageFiles);
+                }
             });
+
+            // Hỗ trợ kéo thả nhiều file ảnh trực tiếp vào khung paste-drop-zone
+            const dropZone = document.getElementById('paste-drop-zone');
+            if (dropZone) {
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-purple-600', 'bg-purple-50');
+                });
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('border-purple-600', 'bg-purple-50');
+                });
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-purple-600', 'bg-purple-50');
+                    if (e.dataTransfer?.files?.length) {
+                        handleMultipleImageFiles(e.dataTransfer.files);
+                    }
+                });
+            }
 
             for (const key of ['about', 'publications', 'problems', 'elementary', 'blog']) {
                 const cached = localStorage.getItem(STORAGE_KEYS[key]);
