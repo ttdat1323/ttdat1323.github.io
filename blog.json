@@ -9,12 +9,13 @@
     "galleryCols": "auto",
     "tags": [],
     "summary": "This is where I share my photos. I love photography because it helps me record every moment and every moment I experience",
-    "content": "This is University of New South Wales, where I am studying PHD. \n\n[[IMG_GRID: cols=2 | fit=cover | UNSW-photo-1.jpg ;; UNSW-photos-2.jpg]]\n\n[[IMG_GRID: cols=3 | fit=cover | UNSW-photos-3.jpg ;; UNSW-photos-4.jpg ;; UNSW-photos-5.jpg]]\n\nA building I like watching \n\n[[IMG_GRID: cols=2 | fit=cover | building-1.jpg ;; building-2.jpg ;; building-3.jpg ;; building-4.jpg]]\n \n\n(To be continue ....)",
+    "content": "This is University of New South Wales, where I am studying PHD. \n\n[[IMG_GRID: cols=2 | fit=cover | UNSW-photo-1.jpg ;; UNSW-photos-2.jpg]]\n\n[[IMG_GRID: cols=3 | fit=cover | UNSW-photos-3.jpg ;; UNSW-photos-4.jpg ;; UNSW-photos-5.jpg]]\n\nA building I like watching \n\n[[IMG_GRID: cols=2 | fit=cover | building-1.jpg ;; building-2.jpg ;; building-3.jpg ;; building-4.jpg]]\n A view from my office \n\n\n[[IMG_GRID: cols=auto | fit=cover | my-hobby-photography-1.jpg]]\n\n(To be continue ....)",
     "pdfFile": "",
     "embedUrl": "",
     "images": [],
     "tables": {},
-    "isDraft": false
+    "isDraft": false,
+    "shortName": ""
   },
   {
     "id": "blog-1797208126308",
