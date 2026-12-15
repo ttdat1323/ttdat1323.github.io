@@ -70,6 +70,39 @@
     <!-- CANVAS HIỆU ỨNG ĐỘNG CHÌM -->
     <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65 transition-opacity duration-500"></canvas>
 
+    <!-- LỚP CHÚ CÚN CHẠY (CHỈ HIỆN KHI CHỌN "🐶 Cún chạy") -->
+    <div id="running-dog-layer" class="hidden fixed inset-x-0 bottom-0 h-14 pointer-events-none z-30 overflow-hidden">
+        <div id="running-dog" class="absolute bottom-1 left-0 flex items-end select-none" style="will-change: transform;">
+            <svg id="dog-svg" width="54" height="40" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 Q4 16 7 11" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
+                    <animateTransform attributeName="transform" type="rotate" values="-12 12 24; 18 12 24; -12 12 24" dur="0.35s" repeatCount="indefinite"/>
+                </path>
+                <line x1="18" y1="31" x2="13" y2="43" stroke="#92400e" stroke-width="3.5" stroke-linecap="round">
+                    <animate attributeName="x2" values="11;21;11" dur="0.4s" repeatCount="indefinite"/>
+                </line>
+                <line x1="22" y1="31" x2="25" y2="43" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
+                    <animate attributeName="x2" values="26;14;26" dur="0.4s" repeatCount="indefinite"/>
+                </line>
+                <ellipse cx="28" cy="26" rx="14" ry="8.5" fill="#d97706"/>
+                <line x1="36" y1="31" x2="32" y2="43" stroke="#92400e" stroke-width="3.5" stroke-linecap="round">
+                    <animate attributeName="x2" values="30;42;30" dur="0.4s" repeatCount="indefinite"/>
+                </line>
+                <line x1="40" y1="31" x2="45" y2="43" stroke="#b45309" stroke-width="3.5" stroke-linecap="round">
+                    <animate attributeName="x2" values="46;34;46" dur="0.4s" repeatCount="indefinite"/>
+                </line>
+                <circle cx="45" cy="18" r="8.5" fill="#d97706"/>
+                <ellipse cx="53" cy="20" rx="5.5" ry="4" fill="#f59e0b"/>
+                <circle cx="57.5" cy="18.5" r="1.8" fill="#1e293b"/>
+                <circle cx="47.5" cy="16" r="1.6" fill="#1e293b"/>
+                <circle cx="48" cy="15.5" r="0.5" fill="#ffffff"/>
+                <ellipse cx="40.5" cy="18" rx="3.2" ry="6.5" fill="#92400e">
+                    <animateTransform attributeName="transform" type="rotate" values="8 40.5 14; -14 40.5 14; 8 40.5 14" dur="0.4s" repeatCount="indefinite"/>
+                </ellipse>
+                <path d="M38 22 Q43 26 46 23" stroke="#65a30d" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+
     <!-- NÚT CHỌN HIỆU ỨNG NHANH CHO NGƯỜI ĐỌC -->
     <div class="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-lime-300 dark:border-slate-600 shadow-md rounded-full px-3 py-1.5 text-xs">
         <i class="fas fa-magic text-hyde-accent"></i>
@@ -77,6 +110,9 @@
             <option value="none">Nền tĩnh</option>
             <option value="network">Đồ thị (Network)</option>
             <option value="fractal">Fractal</option>
+            <option value="ocean">🌊 Biển &amp; Hải âu</option>
+            <option value="mountains">🏔️ Núi rừng &amp; Sương mù</option>
+            <option value="dog">🐶 Cún chạy</option>
             <option value="wind">Gió nhẹ</option>
             <option value="rain">Mưa nhẹ</option>
             <option value="valentine">💖 Valentine</option>
@@ -377,12 +413,13 @@
         }
 
         /* =========================================================
-           BỘ HIỆU ỨNG NỀN ĐỘNG CHÌM (12 CHỦ ĐỀ)
+           BỘ HIỆU ỨNG NỀN ĐỘNG CHÌM (15 CHỦ ĐỀ)
            ========================================================= */
         (function initAmbientEngine() {
             const canvas = document.getElementById('ambient-bg-canvas');
             const ctx = canvas.getContext('2d');
-            let animId = null, currentEffect = 'none', particles = [], bursts = [], tick = 0;
+            let animId = null, dogAnimId = null, currentEffect = 'none', particles = [], bursts = [], tick = 0;
+            let dogX = 40, dogDir = 1, dogBounce = 0;
 
             function resize() {
                 canvas.width = window.innerWidth;
@@ -398,6 +435,26 @@
                     const count = Math.min(55, Math.floor((w * h) / 22000));
                     for (let i = 0; i < count; i++) {
                         particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: 1.5 + Math.random() * 2.2 });
+                    }
+                } else if (type === 'ocean') {
+                    for (let i = 0; i < 8; i++) {
+                        particles.push({
+                            x: Math.random() * w,
+                            y: h * (0.14 + Math.random() * 0.45),
+                            vx: 0.45 + Math.random() * 0.65,
+                            wing: Math.random() * Math.PI * 2,
+                            size: 8 + Math.random() * 6
+                        });
+                    }
+                } else if (type === 'mountains') {
+                    for (let i = 0; i < 14; i++) {
+                        particles.push({
+                            x: Math.random() * w,
+                            y: h * (0.58 + Math.random() * 0.25),
+                            vx: 0.18 + Math.random() * 0.28,
+                            rx: 90 + Math.random() * 140,
+                            ry: 16 + Math.random() * 18
+                        });
                     }
                 } else if (type === 'wind') {
                     for (let i = 0; i < 38; i++) {
@@ -450,14 +507,122 @@
                 ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
             }
 
-            function drawDove(x, y, s, flap) {
+            function drawDove(x, y, s, flap, color = 'rgba(148, 163, 184, 0.42)') {
                 ctx.save(); ctx.translate(x, y);
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+                ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(-s, -flap * s * 0.5);
                 ctx.quadraticCurveTo(-s * 0.3, -s * 0.4, 0, 0);
                 ctx.quadraticCurveTo(s * 0.3, -s * 0.4, s, -flap * s * 0.5);
                 ctx.stroke(); ctx.restore();
+            }
+
+            function drawOceanScene(w, h) {
+                // Mặt trời mờ ở chân trời
+                ctx.save();
+                const sunGrad = ctx.createRadialGradient(w * 0.78, h * 0.68, 6, w * 0.78, h * 0.68, 75);
+                sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.30)');
+                sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath(); ctx.arc(w * 0.78, h * 0.68, 75, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                // 3 lớp sóng biển dập dềnh ở phần dưới màn hình
+                const waves = [
+                    { baseY: h * 0.74, amp: 10, freq: 0.008, speed: 0.9, color: 'rgba(14, 165, 233, 0.14)' },
+                    { baseY: h * 0.80, amp: 13, freq: 0.011, speed: -1.2, color: 'rgba(2, 132, 199, 0.18)' },
+                    { baseY: h * 0.87, amp: 15, freq: 0.014, speed: 1.5, color: 'rgba(3, 105, 161, 0.22)' }
+                ];
+                waves.forEach(wv => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    for (let x = 0; x <= w; x += 18) {
+                        const y = wv.baseY + Math.sin(x * wv.freq + tick * wv.speed) * wv.amp;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.closePath();
+                    ctx.fillStyle = wv.color;
+                    ctx.fill();
+                });
+
+                // Đàn hải âu chao liệng trên bầu trời
+                particles.forEach(b => {
+                    b.x += b.vx;
+                    const y = b.y + Math.sin(tick * 1.4 + b.wing) * 8;
+                    if (b.x > w + 30) { b.x = -30; b.y = h * (0.14 + Math.random() * 0.45); }
+                    drawDove(b.x, y, b.size, Math.sin(tick * 3.5 + b.wing), 'rgba(71, 85, 105, 0.45)');
+                });
+            }
+
+            function drawMountainsScene(w, h) {
+                // Dãy núi xa (màu xanh xám nhạt)
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, h * 0.68);
+                ctx.lineTo(w * 0.18, h * 0.48);
+                ctx.lineTo(w * 0.36, h * 0.64);
+                ctx.lineTo(w * 0.56, h * 0.42);
+                ctx.lineTo(w * 0.76, h * 0.62);
+                ctx.lineTo(w * 0.92, h * 0.46);
+                ctx.lineTo(w, h * 0.60);
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.13)';
+                ctx.fill();
+
+                // Dãy núi trung cảnh (xanh rêu trầm)
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, h * 0.76);
+                ctx.lineTo(w * 0.14, h * 0.60);
+                ctx.lineTo(w * 0.30, h * 0.75);
+                ctx.lineTo(w * 0.48, h * 0.55);
+                ctx.lineTo(w * 0.68, h * 0.74);
+                ctx.lineTo(w * 0.85, h * 0.58);
+                ctx.lineTo(w, h * 0.72);
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(63, 98, 18, 0.16)';
+                ctx.fill();
+
+                // Đồi rừng thông tiền cảnh + hàng cây thông nhỏ
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, h * 0.84);
+                for (let x = 0; x <= w; x += 24) {
+                    const y = h * 0.84 + Math.sin(x * 0.005) * 18;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(54, 83, 20, 0.22)';
+                ctx.fill();
+
+                for (let tx = 35; tx < w; tx += 68) {
+                    const baseY = h * 0.84 + Math.sin(tx * 0.005) * 18;
+                    const treeH = 22 + (tx % 14);
+                    ctx.fillStyle = 'rgba(31, 53, 24, 0.26)';
+                    ctx.beginPath();
+                    ctx.moveTo(tx, baseY - treeH);
+                    ctx.lineTo(tx - 9, baseY + 2);
+                    ctx.lineTo(tx + 9, baseY + 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Làn sương mù trôi ngang sườn núi
+                particles.forEach(m => {
+                    m.x += m.vx;
+                    if (m.x - m.rx > w) m.x = -m.rx;
+                    const grad = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.rx);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
             }
 
             function drawFractalBranch(x, y, len, angle, depth, sway) {
@@ -480,6 +645,20 @@
                 }
             }
 
+            function stepDog() {
+                const dog = document.getElementById('running-dog');
+                const svg = document.getElementById('dog-svg');
+                if (!dog || !svg || currentEffect !== 'dog') return;
+                const maxW = window.innerWidth - 65;
+                dogX += dogDir * 1.45;
+                dogBounce += 0.22;
+                if (dogX >= maxW) { dogX = maxW; dogDir = -1; }
+                else if (dogX <= 10) { dogX = 10; dogDir = 1; }
+                dog.style.transform = `translate3d(${dogX}px, ${-Math.abs(Math.sin(dogBounce)) * 3.5}px, 0)`;
+                svg.style.transform = dogDir === 1 ? 'scaleX(1)' : 'scaleX(-1)';
+                dogAnimId = requestAnimationFrame(stepDog);
+            }
+
             function loop() {
                 const w = canvas.width, h = canvas.height;
                 ctx.clearRect(0, 0, w, h);
@@ -500,6 +679,10 @@
                             }
                         }
                     }
+                } else if (currentEffect === 'ocean') {
+                    drawOceanScene(w, h);
+                } else if (currentEffect === 'mountains') {
+                    drawMountainsScene(w, h);
                 } else if (currentEffect === 'fractal') {
                     drawFractalBranch(w * 0.86, h, Math.min(w, h) * 0.16, -Math.PI / 2, 7, Math.sin(tick) * 0.08);
                 } else if (currentEffect === 'wind') {
@@ -564,7 +747,7 @@
                     });
                 }
 
-                if (currentEffect !== 'none') animId = requestAnimationFrame(loop);
+                if (currentEffect !== 'none' && currentEffect !== 'dog') animId = requestAnimationFrame(loop);
             }
 
             window.setAmbientEffect = function (type, isManual = false) {
@@ -572,9 +755,19 @@
                 const sel = document.getElementById('reader-effect-select');
                 if (sel && sel.value !== currentEffect) sel.value = currentEffect;
                 if (isManual) sessionStorage.setItem('reader_effect_override', currentEffect);
+
                 if (animId) cancelAnimationFrame(animId);
+                if (dogAnimId) cancelAnimationFrame(dogAnimId);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                if (currentEffect !== 'none') { initParticles(currentEffect); loop(); }
+
+                const dogLayer = document.getElementById('running-dog-layer');
+                if (currentEffect === 'dog') {
+                    if (dogLayer) dogLayer.classList.remove('hidden');
+                    stepDog();
+                } else {
+                    if (dogLayer) dogLayer.classList.add('hidden');
+                    if (currentEffect !== 'none') { initParticles(currentEffect); loop(); }
+                }
             };
 
             window.applyPageAmbientEffect = function (pageEffect) {
@@ -605,7 +798,7 @@
             setInterval(updateClock, 1000);
         })();
 
-    (async function loadVisitorCount() {
+        (async function loadVisitorCount() {
             const el = document.getElementById('visitor-count');
             if (!el) return;
 
@@ -642,6 +835,7 @@
             sessionStorage.setItem('visited_site', '1');
             el.textContent = localCount.toLocaleString();
         })();
+
         function toggleSidebar() {
             const sidebar = document.getElementById('left-sidebar');
             const main = document.getElementById('main-content');
@@ -655,6 +849,7 @@
             main.classList.toggle('max-w-6xl', !isHidden);
             if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
         }
+
         /* =========================================================
            PDF FLIPBOOK + STICKY TOC
            ========================================================= */
