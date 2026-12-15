@@ -49,6 +49,7 @@
         }
         .box-corner-bracket::before { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; }
         .box-corner-bracket::after { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
+        .toc-item { scroll-margin-top: 1.5rem; }
     </style>
 
     <script>
@@ -72,6 +73,26 @@
 
     <!-- RUNNING PUPPIES LAYER (DEFAULT: 5 PUPPIES WITH BLOOMING FLOWERS) -->
     <div id="running-dog-layer" class="fixed inset-x-0 bottom-0 h-20 pointer-events-none z-30 overflow-hidden"></div>
+
+    <!-- MOBILE FLOATING TOC BUTTON (VISIBLE ONLY ON SMALL SCREENS WHEN POST HAS TOC) -->
+    <button id="mobile-toc-fab" type="button" onclick="toggleMobileTocDrawer()"
+        class="hidden md:hidden fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 bg-white/95 dark:bg-slate-800/95 backdrop-blur border border-lime-300 dark:border-slate-600 shadow-md rounded-full px-3.5 py-1.5 text-xs font-bold text-hyde-accent">
+        <i class="fas fa-list-ul"></i>
+        <span>Contents</span>
+    </button>
+
+    <!-- MOBILE TOC DRAWER MODAL -->
+    <div id="mobile-toc-drawer" onclick="toggleMobileTocDrawer(false)" class="hidden md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 p-5 shadow-2xl">
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-lime-200 dark:border-slate-700">
+                <span class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                    <i class="fas fa-list-ul mr-2"></i> Table of Contents
+                </span>
+                <button type="button" onclick="toggleMobileTocDrawer(false)" class="text-slate-400 hover:text-slate-600 text-base"><i class="fas fa-times"></i></button>
+            </div>
+            <nav id="mobile-toc-nav" class="space-y-1 max-h-[55vh] overflow-y-auto pr-1 text-xs"></nav>
+        </div>
+    </div>
 
     <!-- READER AMBIENT EFFECT SELECTOR (ENGLISH LABELS, DEFAULT: 5 PUPPIES & FLOWERS) -->
     <div class="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-lime-300 dark:border-slate-600 shadow-md rounded-full px-3 py-1.5 text-xs">
@@ -157,7 +178,7 @@
         </aside>
 
         <!-- RIGHT MAIN CONTENT -->
-        <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-14 md:py-12 max-w-6xl transition-all duration-300">
+        <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-12 md:py-12 max-w-7xl transition-all duration-300">
 
             <!-- TOP BAR: TOGGLE MENU + WORLD CLOCK + VISITOR COUNTER -->
             <div class="flex flex-wrap items-center gap-2.5 mb-3">
@@ -257,26 +278,31 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to All Problems
                         </button>
                     </div>
-                    <div class="flex flex-col lg:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
                         <div class="flex-1 min-w-0 w-full">
                             <article id="problem-detail-content"></article>
                             <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-lime-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                         </div>
-                        <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 space-y-5">
-                            <div id="problem-page-toc-box" class="hidden p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-lime-200 dark:border-slate-700 flex items-center">
-                                    <i class="fas fa-stream mr-2"></i> Table of Contents
-                                </h3>
+                        <aside class="w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] overflow-y-auto space-y-4">
+                            <div id="problem-page-toc-box" class="hidden p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700">
+                                    <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                                        <i class="fas fa-stream mr-2"></i> Table of Contents
+                                    </h3>
+                                    <button type="button" onclick="toggleTocBody('problem-page-toc', this)" title="Collapse/Expand TOC" class="text-slate-400 hover:text-hyde-accent text-xs px-1.5">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
                                 <nav id="problem-page-toc" class="space-y-1 max-h-[38vh] overflow-y-auto pr-1 text-xs"></nav>
                             </div>
-                            <div class="p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-lime-200 dark:border-slate-700">
+                            <div class="p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700">
                                     <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                         <i class="fas fa-list-ul mr-2"></i> All Problems
                                     </h3>
                                     <span id="problem-toc-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hyde-accent/15 text-hyde-accent">0</span>
                                 </div>
-                                <nav id="problem-detail-toc" class="space-y-1.5 max-h-[36vh] overflow-y-auto pr-1"></nav>
+                                <nav id="problem-detail-toc" class="space-y-1.5 max-h-[34vh] overflow-y-auto pr-1"></nav>
                             </div>
                         </aside>
                     </div>
@@ -305,13 +331,18 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to Elementary Math
                         </button>
                     </div>
-                    <div class="flex flex-col lg:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
                         <article id="elementary-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="elementary-toc-aside" class="hidden w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                            <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-lime-200 dark:border-slate-700 flex items-center">
-                                <i class="fas fa-list-ul mr-2"></i> Table of Contents
-                            </h3>
-                            <nav id="elementary-detail-toc" class="space-y-1 max-h-[65vh] overflow-y-auto pr-1 text-xs"></nav>
+                        <aside id="elementary-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
+                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                                    <i class="fas fa-list-ul mr-2"></i> Table of Contents
+                                </h3>
+                                <button type="button" onclick="toggleTocBody('elementary-detail-toc', this)" title="Collapse/Expand TOC" class="text-slate-400 hover:text-hyde-accent text-xs px-1.5">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </div>
+                            <nav id="elementary-detail-toc" class="space-y-1 overflow-y-auto pr-1 text-xs"></nav>
                         </aside>
                     </div>
                 </div>
@@ -338,13 +369,18 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
                         </button>
                     </div>
-                    <div class="flex flex-col lg:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
                         <article id="blog-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="blog-toc-aside" class="hidden w-full lg:w-64 shrink-0 lg:sticky lg:top-8 p-5 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                            <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent mb-3 pb-2 border-b border-lime-200 dark:border-slate-700 flex items-center">
-                                <i class="fas fa-list-ul mr-2"></i> Table of Contents
-                            </h3>
-                            <nav id="blog-detail-toc" class="space-y-1 max-h-[65vh] overflow-y-auto pr-1 text-xs"></nav>
+                        <aside id="blog-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
+                                <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
+                                    <i class="fas fa-list-ul mr-2"></i> Table of Contents
+                                </h3>
+                                <button type="button" onclick="toggleTocBody('blog-detail-toc', this)" title="Collapse/Expand TOC" class="text-slate-400 hover:text-hyde-accent text-xs px-1.5">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </div>
+                            <nav id="blog-detail-toc" class="space-y-1 overflow-y-auto pr-1 text-xs"></nav>
                         </aside>
                     </div>
                 </div>
@@ -523,26 +559,19 @@
                 } else if (type === 'abstract-math') {
                     for (let i = 0; i < 24; i++) {
                         particles.push({
-                            x: Math.random() * w,
-                            y: Math.random() * h,
-                            vx: (Math.random() - 0.5) * 0.35,
-                            vy: (Math.random() - 0.5) * 0.35,
-                            rot: Math.random() * Math.PI * 2,
-                            vrot: (Math.random() - 0.5) * 0.012,
-                            size: 16 + Math.random() * 20,
-                            kind: i % 4, // 0: symbol, 1: octahedron, 2: torus, 3: simplex graph
+                            x: Math.random() * w, y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+                            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.012,
+                            size: 16 + Math.random() * 20, kind: i % 4,
                             sym: ABSTRACT_SYMBOLS[i % ABSTRACT_SYMBOLS.length]
                         });
                     }
                 } else if (type === 'pi-digits') {
                     for (let i = 0; i < 42; i++) {
                         particles.push({
-                            x: Math.random() * w,
-                            y: Math.random() * h,
-                            vy: -(0.25 + Math.random() * 0.45),
-                            sway: Math.random() * Math.PI * 2,
-                            digit: PI_STR[i % PI_STR.length],
-                            size: 12 + Math.random() * 14,
+                            x: Math.random() * w, y: Math.random() * h,
+                            vy: -(0.25 + Math.random() * 0.45), sway: Math.random() * Math.PI * 2,
+                            digit: PI_STR[i % PI_STR.length], size: 12 + Math.random() * 14,
                             alpha: 0.14 + Math.random() * 0.22
                         });
                     }
@@ -590,7 +619,6 @@
                 }
             }
 
-            /* --- 1. MÖBIUS STRIP 3D --- */
             function drawMobiusScene(w, h) {
                 const cx = w * 0.62, cy = h * 0.52;
                 const R = Math.min(w, h) * 0.23;
@@ -610,9 +638,6 @@
                 }
 
                 const uSteps = 72, vSteps = 5;
-                ctx.lineWidth = 1;
-
-                // Longitudinal curves along the strip
                 for (let j = 0; j <= vSteps; j++) {
                     const v = -halfW + (2 * halfW * j) / vSteps;
                     ctx.beginPath();
@@ -622,65 +647,47 @@
                         if (i === 0) ctx.moveTo(px, py);
                         else ctx.lineTo(px, py);
                     }
-                    ctx.strokeStyle = (j === 0 || j === vSteps)
-                        ? 'rgba(101, 163, 13, 0.38)'
-                        : 'rgba(100, 116, 139, 0.20)';
+                    ctx.strokeStyle = (j === 0 || j === vSteps) ? 'rgba(101, 163, 13, 0.38)' : 'rgba(100, 116, 139, 0.20)';
                     ctx.lineWidth = (j === 0 || j === vSteps) ? 1.6 : 0.9;
                     ctx.stroke();
                 }
 
-                // Transverse rulings
                 ctx.strokeStyle = 'rgba(101, 163, 13, 0.18)';
                 ctx.lineWidth = 0.9;
                 for (let i = 0; i < uSteps; i += 2) {
                     const u = (Math.PI * 2 * i) / uSteps;
                     const [xA, yA] = proj(u, -halfW);
                     const [xB, yB] = proj(u, halfW);
-                    ctx.beginPath();
-                    ctx.moveTo(xA, yA);
-                    ctx.lineTo(xB, yB);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
                 }
 
-                // A point traversing the 4π cycle of the Möbius strip
                 const walkerU = (tick * 1.4) % (Math.PI * 4);
                 const [wx, wy] = proj(walkerU, halfW * 0.75);
-                ctx.beginPath();
-                ctx.arc(wx, wy, 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(244, 63, 94, 0.72)';
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(wx, wy, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.72)'; ctx.fill();
             }
 
-            /* --- 2. ABSTRACT MATHEMATICAL OBJECTS --- */
             function drawAbstractMathScene() {
                 particles.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rot += p.vrot;
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
                     if (p.x < -40) p.x = canvas.width + 40;
                     if (p.x > canvas.width + 40) p.x = -40;
                     if (p.y < -40) p.y = canvas.height + 40;
                     if (p.y > canvas.height + 40) p.y = -40;
 
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
                     if (p.kind === 0) {
                         ctx.font = `600 ${Math.round(p.size)}px Georgia, serif`;
                         ctx.fillStyle = 'rgba(101, 163, 13, 0.24)';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                         ctx.fillText(p.sym, 0, 0);
                     } else if (p.kind === 1) {
-                        // Projected wireframe octahedron
                         const r = p.size * 0.9;
                         const pts = [
                             [0, -r], [r * Math.cos(p.rot), 0], [0, r], [-r * Math.cos(p.rot), 0],
                             [r * 0.45 * Math.sin(p.rot), -r * 0.25], [-r * 0.45 * Math.sin(p.rot), r * 0.25]
                         ];
-                        ctx.strokeStyle = 'rgba(71, 85, 105, 0.24)';
-                        ctx.lineWidth = 1.1;
+                        ctx.strokeStyle = 'rgba(71, 85, 105, 0.24)'; ctx.lineWidth = 1.1;
                         for (let i = 0; i < 4; i++) {
                             const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % 4];
                             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -688,22 +695,13 @@
                             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(pts[5][0], pts[5][1]); ctx.stroke();
                         }
                     } else if (p.kind === 2) {
-                        // Torus / Concentric topological rings
-                        ctx.strokeStyle = 'rgba(14, 165, 233, 0.24)';
-                        ctx.lineWidth = 1.1;
+                        ctx.strokeStyle = 'rgba(14, 165, 233, 0.24)'; ctx.lineWidth = 1.1;
                         ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
                         ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.45, p.size * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
                     } else {
-                        // Complete graph K4 simplex
                         const r = p.size * 0.85;
-                        const v = [
-                            [0, -r],
-                            [r * 0.86, r * 0.5],
-                            [-r * 0.86, r * 0.5],
-                            [0, r * 0.1]
-                        ];
-                        ctx.strokeStyle = 'rgba(139, 92, 246, 0.22)';
-                        ctx.lineWidth = 1;
+                        const v = [[0, -r], [r * 0.86, r * 0.5], [-r * 0.86, r * 0.5], [0, r * 0.1]];
+                        ctx.strokeStyle = 'rgba(139, 92, 246, 0.22)'; ctx.lineWidth = 1;
                         for (let i = 0; i < v.length; i++) {
                             for (let j = i + 1; j < v.length; j++) {
                                 ctx.beginPath(); ctx.moveTo(v[i][0], v[i][1]); ctx.lineTo(v[j][0], v[j][1]); ctx.stroke();
@@ -714,41 +712,27 @@
                 });
             }
 
-            /* --- 3. PI SPIRAL & DIGITS --- */
             function drawPiScene(w, h) {
                 const cx = w * 0.65, cy = h * 0.5;
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(tick * 0.12);
-
-                // Central watermark π
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(tick * 0.12);
                 ctx.font = `bold ${Math.round(Math.min(w, h) * 0.16)}px Georgia, serif`;
                 ctx.fillStyle = 'rgba(101, 163, 13, 0.09)';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('π', 0, 0);
 
-                // Archimedean spiral of Pi digits
                 const maxLen = Math.min(PI_STR.length, 85);
                 for (let i = 0; i < maxLen; i++) {
-                    const angle = i * 0.34;
-                    const radius = 36 + i * 3.1;
-                    const x = Math.cos(angle) * radius;
-                    const y = Math.sin(angle) * radius;
-                    ctx.save();
-                    ctx.translate(x, y);
-                    ctx.rotate(angle + Math.PI / 2);
+                    const angle = i * 0.34, radius = 36 + i * 3.1;
+                    const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(angle + Math.PI / 2);
                     ctx.font = `600 ${Math.max(10, 15 - i * 0.05)}px "Fira Code", monospace`;
                     ctx.fillStyle = `rgba(101, 163, 13, ${Math.max(0.06, 0.26 - i * 0.0022)})`;
-                    ctx.fillText(PI_STR[i], 0, 0);
-                    ctx.restore();
+                    ctx.fillText(PI_STR[i], 0, 0); ctx.restore();
                 }
                 ctx.restore();
 
-                // Floating ambient Pi digits
                 particles.forEach(p => {
-                    p.y += p.vy;
-                    p.x += Math.sin(tick + p.sway) * 0.25;
+                    p.y += p.vy; p.x += Math.sin(tick + p.sway) * 0.25;
                     if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
                     ctx.font = `600 ${Math.round(p.size)}px "Fira Code", monospace`;
                     ctx.fillStyle = `rgba(71, 85, 105, ${p.alpha})`;
@@ -794,16 +778,9 @@
                     { baseY: h * 0.87, amp: 15, freq: 0.014, speed: 1.5, color: 'rgba(3, 105, 161, 0.22)' }
                 ];
                 waves.forEach(wv => {
-                    ctx.beginPath();
-                    ctx.moveTo(0, h);
-                    for (let x = 0; x <= w; x += 18) {
-                        const y = wv.baseY + Math.sin(x * wv.freq + tick * wv.speed) * wv.amp;
-                        ctx.lineTo(x, y);
-                    }
-                    ctx.lineTo(w, h);
-                    ctx.closePath();
-                    ctx.fillStyle = wv.color;
-                    ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(0, h);
+                    for (let x = 0; x <= w; x += 18) ctx.lineTo(x, wv.baseY + Math.sin(x * wv.freq + tick * wv.speed) * wv.amp);
+                    ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = wv.color; ctx.fill();
                 });
 
                 particles.forEach(b => {
@@ -815,20 +792,17 @@
             }
 
             function drawMountainsScene(w, h) {
-                ctx.beginPath();
-                ctx.moveTo(0, h); ctx.lineTo(0, h * 0.68); ctx.lineTo(w * 0.18, h * 0.48);
+                ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.68); ctx.lineTo(w * 0.18, h * 0.48);
                 ctx.lineTo(w * 0.36, h * 0.64); ctx.lineTo(w * 0.56, h * 0.42); ctx.lineTo(w * 0.76, h * 0.62);
                 ctx.lineTo(w * 0.92, h * 0.46); ctx.lineTo(w, h * 0.60); ctx.lineTo(w, h);
                 ctx.closePath(); ctx.fillStyle = 'rgba(71, 85, 105, 0.13)'; ctx.fill();
 
-                ctx.beginPath();
-                ctx.moveTo(0, h); ctx.lineTo(0, h * 0.76); ctx.lineTo(w * 0.14, h * 0.60);
+                ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.76); ctx.lineTo(w * 0.14, h * 0.60);
                 ctx.lineTo(w * 0.30, h * 0.75); ctx.lineTo(w * 0.48, h * 0.55); ctx.lineTo(w * 0.68, h * 0.74);
                 ctx.lineTo(w * 0.85, h * 0.58); ctx.lineTo(w, h * 0.72); ctx.lineTo(w, h);
                 ctx.closePath(); ctx.fillStyle = 'rgba(63, 98, 18, 0.16)'; ctx.fill();
 
-                ctx.beginPath();
-                ctx.moveTo(0, h); ctx.lineTo(0, h * 0.84);
+                ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.84);
                 for (let x = 0; x <= w; x += 24) ctx.lineTo(x, h * 0.84 + Math.sin(x * 0.005) * 18);
                 ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = 'rgba(54, 83, 20, 0.22)'; ctx.fill();
 
@@ -896,9 +870,7 @@
                 if (withFlowers && trailFlowers.length) {
                     for (let i = trailFlowers.length - 1; i >= 0; i--) {
                         const f = trailFlowers[i];
-                        f.x += f.vx;
-                        f.y += f.vy;
-                        f.rot += f.vrot;
+                        f.x += f.vx; f.y += f.vy; f.rot += f.vrot;
                         if (f.size < f.maxSize) f.size += 0.14;
                         f.life -= 0.0065;
                         if (f.life <= 0) trailFlowers.splice(i, 1);
@@ -1104,13 +1076,11 @@
             main.classList.toggle('md:ml-80', !isHidden);
             main.classList.toggle('lg:ml-96', !isHidden);
             main.classList.toggle('mx-auto', isHidden);
-            main.classList.toggle('max-w-7xl', isHidden);
-            main.classList.toggle('max-w-6xl', !isHidden);
             if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
         }
 
         /* =========================================================
-           PDF FLIPBOOK + STICKY TOC
+           PDF FLIPBOOK + STICKY RIGHT-CORNER TOC + SCROLL-SPY
            ========================================================= */
         async function hydratePdfStreams(rootEl) {
             const streams = rootEl.querySelectorAll('.pdf-pages-stream[data-pdf-url]');
@@ -1174,21 +1144,95 @@
             }
         }
 
+        let activeTocState = { sections: [], navEl: null, mobileNavEl: null };
+
+        function toggleTocBody(navId, btn) {
+            const nav = document.getElementById(navId);
+            if (!nav) return;
+            const collapsed = nav.classList.toggle('hidden');
+            if (btn) btn.innerHTML = collapsed ? '<i class="fas fa-plus"></i>' : '<i class="fas fa-minus"></i>';
+        }
+
+        function toggleMobileTocDrawer(forceState) {
+            const drawer = document.getElementById('mobile-toc-drawer');
+            if (!drawer) return;
+            if (typeof forceState === 'boolean') drawer.classList.toggle('hidden', !forceState);
+            else drawer.classList.toggle('hidden');
+        }
+
+        function updateActiveTocOnScroll() {
+            const { sections, navEl, mobileNavEl } = activeTocState;
+            if (!sections.length || !navEl) return;
+
+            let currentIdx = 0;
+            const offset = 120;
+            for (let i = 0; i < sections.length; i++) {
+                const rect = sections[i].getBoundingClientRect();
+                if (rect.top <= offset) currentIdx = i;
+                else break;
+            }
+
+            [navEl, mobileNavEl].forEach(container => {
+                if (!container) return;
+                const btns = container.querySelectorAll('button[data-toc-idx]');
+                btns.forEach((b, idx) => {
+                    const isAct = idx === currentIdx;
+                    b.classList.toggle('bg-hyde-accent/15', isAct);
+                    b.classList.toggle('text-hyde-accent', isAct);
+                    b.classList.toggle('border-l-2', isAct);
+                    b.classList.toggle('border-hyde-accent', isAct);
+                });
+            });
+        }
+        window.addEventListener('scroll', updateActiveTocOnScroll, { passive: true });
+
         function buildStickyToc(contentEl, tocAsideEl, tocNavEl, prefix = 'toc') {
-            const items = contentEl.querySelectorAll('.toc-item');
-            if (!items.length) { tocAsideEl.classList.add('hidden'); tocNavEl.innerHTML = ''; return; }
-            tocAsideEl.classList.remove('hidden'); tocNavEl.innerHTML = '';
+            const items = Array.from(contentEl.querySelectorAll('.toc-item'));
+            const mobileFab = document.getElementById('mobile-toc-fab');
+            const mobileNav = document.getElementById('mobile-toc-nav');
+
+            if (!items.length) {
+                tocAsideEl.classList.add('hidden');
+                tocNavEl.innerHTML = '';
+                if (mobileFab) mobileFab.classList.add('hidden');
+                if (mobileNav) mobileNav.innerHTML = '';
+                activeTocState = { sections: [], navEl: null, mobileNavEl: null };
+                return;
+            }
+
+            tocAsideEl.classList.remove('hidden');
+            tocNavEl.classList.remove('hidden');
+            tocNavEl.innerHTML = '';
+            if (mobileFab) mobileFab.classList.remove('hidden');
+            if (mobileNav) mobileNav.innerHTML = '';
+
             items.forEach((node, idx) => {
                 node.id = `${prefix}-sec-${idx}`;
                 const label = node.dataset.tocTitle || node.textContent.trim();
                 const level = Number(node.dataset.tocLevel || 2);
-                const btn = document.createElement('button');
-                btn.type = 'button'; btn.textContent = label; btn.title = label;
-                btn.className = `w-full text-left py-1.5 px-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-5 text-[11px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
-                btn.onclick = () => node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                tocNavEl.appendChild(btn);
+
+                const makeBtn = (isMobile) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.tocIdx = String(idx);
+                    btn.textContent = label;
+                    btn.title = label;
+                    btn.className = `w-full text-left py-1.5 px-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-5 text-[11px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
+                    btn.onclick = () => {
+                        if (isMobile) toggleMobileTocDrawer(false);
+                        node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    };
+                    return btn;
+                };
+
+                tocNavEl.appendChild(makeBtn(false));
+                if (mobileNav) mobileNav.appendChild(makeBtn(true));
             });
+
+            activeTocState = { sections: items, navEl: tocNavEl, mobileNavEl: mobileNav };
             typesetMath(tocNavEl);
+            if (mobileNav) typesetMath(mobileNav);
+            updateActiveTocOnScroll();
         }
 
         /* =========================================================
@@ -1288,7 +1332,9 @@
             s = s.replace(/~/g, '&nbsp;');
 
             linkTokens.forEach((t, i) => s = s.replace(`@@LT_${i}@@`, t));
-            mathTokens.forEach((t, i) => s = s.replace(`@@MT_${i}@@`, t));
+            while (/@@MT_\d+@@/.test(s)) {
+                s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
+            }
             return s;
         }
 
@@ -1650,6 +1696,8 @@
         function closeProblemDetail(pushHash = true) {
             document.getElementById('problem-detail-view').classList.add('hidden');
             document.getElementById('problems-list-view').classList.remove('hidden');
+            document.getElementById('mobile-toc-fab')?.classList.add('hidden');
+            activeTocState = { sections: [], navEl: null, mobileNavEl: null };
             window.applyPageAmbientEffect('puppies-flowers');
             if (pushHash && window.location.hash !== '#problems') history.pushState(null, null, '#problems');
             renderProblemsList();
@@ -1715,6 +1763,8 @@
         function closeElementaryDetail(pushHash = true) {
             document.getElementById('elementary-detail-view').classList.add('hidden');
             document.getElementById('elementary-list-view').classList.remove('hidden');
+            document.getElementById('mobile-toc-fab')?.classList.add('hidden');
+            activeTocState = { sections: [], navEl: null, mobileNavEl: null };
             window.applyPageAmbientEffect('puppies-flowers');
             if (pushHash && window.location.hash !== '#elementary') history.pushState(null, null, '#elementary');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1779,6 +1829,8 @@
         function closeBlogDetail(pushHash = true) {
             document.getElementById('blog-detail-view').classList.add('hidden');
             document.getElementById('blog-list-view').classList.remove('hidden');
+            document.getElementById('mobile-toc-fab')?.classList.add('hidden');
+            activeTocState = { sections: [], navEl: null, mobileNavEl: null };
             window.applyPageAmbientEffect('puppies-flowers');
             if (pushHash && window.location.hash !== '#blog') history.pushState(null, null, '#blog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1848,6 +1900,8 @@
                 else if (isBlogDetail) openBlogDetail(decodeURIComponent(hash.slice('#blog/'.length)), false);
                 else if (norm === '#blog') closeBlogDetail(false);
                 else {
+                    document.getElementById('mobile-toc-fab')?.classList.add('hidden');
+                    activeTocState = { sections: [], navEl: null, mobileNavEl: null };
                     const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || 'puppies-flowers';
                     window.applyPageAmbientEffect(norm === '#about' ? aboutEff : 'puppies-flowers');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
