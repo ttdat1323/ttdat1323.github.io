@@ -605,18 +605,41 @@
             setInterval(updateClock, 1000);
         })();
 
-        (async function loadVisitorCount() {
+    (async function loadVisitorCount() {
             const el = document.getElementById('visitor-count');
             if (!el) return;
+
+            const localKey = 'ttdat1323_site_visits';
+            let localCount = parseInt(localStorage.getItem(localKey) || '128', 10);
+            const isNew = !sessionStorage.getItem('visited_site');
+            if (isNew) {
+                localCount += 1;
+                localStorage.setItem(localKey, String(localCount));
+            }
+
             try {
-                const hit = sessionStorage.getItem('visited_site') ? '' : '/up';
-                const res = await fetch(`https://api.counterapi.dev/v1/ttdat1323-github-io/visits${hit}`);
-                const data = await res.json();
-                if (data && typeof data.count === 'number') {
-                    el.textContent = data.count.toLocaleString();
-                    sessionStorage.setItem('visited_site', '1');
-                } else el.textContent = '1';
-            } catch { el.textContent = '—'; }
+                const url = isNew
+                    ? 'https://api.counterapi.dev/v1/ttdat1323-github-io/visits/up'
+                    : 'https://api.counterapi.dev/v1/ttdat1323-github-io/visits';
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3500);
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data.count === 'number') {
+                        const finalCount = Math.max(data.count, localCount);
+                        localStorage.setItem(localKey, String(finalCount));
+                        el.textContent = finalCount.toLocaleString();
+                        sessionStorage.setItem('visited_site', '1');
+                        return;
+                    }
+                }
+            } catch {}
+
+            sessionStorage.setItem('visited_site', '1');
+            el.textContent = localCount.toLocaleString();
         })();
 
         function toggleSidebar() {
@@ -632,7 +655,6 @@
             main.classList.toggle('max-w-6xl', !isHidden);
             if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
         }
-
         /* =========================================================
            PDF FLIPBOOK + STICKY TOC
            ========================================================= */
