@@ -1267,9 +1267,9 @@
                 mathTokens.push(m);
                 return k;
             };
-            raw = raw.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, storeMath);
             raw = raw.replace(/\$\$[\s\S]*?\$\$/g, storeMath);
             raw = raw.replace(/\\\[[\s\S]*?\\\]/g, storeMath);
+            raw = raw.replace(/\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g, storeMath);
             raw = raw.replace(/\\\([\s\S]*?\\\)/g, storeMath);
             raw = raw.replace(/\$(?!\$)([^$\n]+?)\$/g, storeMath);
 
@@ -1302,8 +1302,10 @@
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/^[ \t]*-{3,}[ \t]*$/gm, '<hr class="my-3 border-slate-300">');
 
-            // 6. Trả lại công thức toán nguyên vẹn
-            s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
+            // 6. Trả lại công thức toán nguyên vẹn (hỗ trợ cả công thức lồng nhau như cases trong $$ hoặc align)
+            while (/@@MT_\d+@@/.test(s)) {
+                s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
+            }
 
             const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
             let finalHtml = blocks.map(block => {
