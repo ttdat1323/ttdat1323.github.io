@@ -441,9 +441,18 @@
             let puppies = [];
             let fetchState = null;
 
+            function getVisibleLeftOffset() {
+                const sb = document.getElementById('left-sidebar');
+                if (!sb || sb.classList.contains('hidden')) return 0;
+                if (window.innerWidth < 768) return 0;
+                return sb.getBoundingClientRect().width || 0;
+            }
+
             function resetFetchState(w) {
                 const baseW = w || window.innerWidth || 1000;
-                const ownerX = Math.max(58, Math.min(115, baseW * 0.08));
+                const leftOffset = getVisibleLeftOffset();
+                const usableW = Math.max(320, baseW - leftOffset);
+                const ownerX = leftOffset + Math.max(58, Math.min(110, usableW * 0.09));
                 fetchState = {
                     phase: 'windup', // windup -> flying -> run_to_stick -> pickup -> run_back -> celebrate
                     timer: 0,
@@ -654,10 +663,19 @@
             function drawDogFetchScene(w, h) {
                 if (!fetchState) resetFetchState(w);
                 const st = fetchState;
-                st.ownerX = Math.max(64, Math.min(125, w * 0.09));
+                const leftOffset = getVisibleLeftOffset();
+                const usableW = Math.max(320, w - leftOffset);
+                const prevOwnerX = st.ownerX;
+                st.ownerX = leftOffset + Math.max(58, Math.min(110, usableW * 0.09));
+                if (Math.abs(st.ownerX - prevOwnerX) > 2) {
+                    st.dogX += (st.ownerX - prevOwnerX);
+                    st.stickX += (st.ownerX - prevOwnerX);
+                    st.stickStartX += (st.ownerX - prevOwnerX);
+                    st.stickTargetX += (st.ownerX - prevOwnerX);
+                }
                 const { groundY, handX, handY } = drawTreeAndOwner(w, h, st);
 
-                const minThrowDist = Math.min(170, w * 0.22);
+                const minThrowDist = Math.min(160, usableW * 0.22);
                 const maxThrowDist = Math.max(minThrowDist + 60, w - st.ownerX - 55);
                 const stepDist = Math.max(65, (maxThrowDist - minThrowDist) / 5);
                 const desiredTarget = st.ownerX + Math.min(maxThrowDist, minThrowDist + st.throwCount * stepDist);
