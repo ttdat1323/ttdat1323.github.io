@@ -2185,10 +2185,10 @@
 
                     <div data-bmr-step="choose-n" class="space-y-3">
                         <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold">
-                            Step 1: Choose a number $n$ from <span class="text-hyde-accent font-bold">1</span> to <span class="text-hyde-accent font-bold">7</span>:
+                            Step 1: Choose a number $n$ from <span class="text-hyde-accent font-bold">1</span> to <span class="text-hyde-accent font-bold">10</span>:
                         </p>
                         <div class="flex flex-wrap gap-2">
-                            ${[1,2,3,4,5,6,7].map(k => `<button type="button" data-bmr-n="${k}" class="w-9 h-9 rounded-xl font-slab font-bold text-sm border border-lime-300 dark:border-slate-600 bg-lime-50/70 dark:bg-slate-800 hover:bg-hyde-accent hover:text-white hover:border-hyde-accent transition cursor-pointer">${k}</button>`).join('')}
+                            ${[1,2,3,4,5,6,7,8,9,10].map(k => `<button type="button" data-bmr-n="${k}" class="w-9 h-9 rounded-xl font-slab font-bold text-sm border border-lime-300 dark:border-slate-600 bg-lime-50/70 dark:bg-slate-800 hover:bg-hyde-accent hover:text-white hover:border-hyde-accent transition cursor-pointer">${k}</button>`).join('')}
                         </div>
                     </div>
 
@@ -2205,7 +2205,7 @@
                             <span data-bmr-table-label class="text-hyde-accent uppercase tracking-wider"></span>
                             <span data-bmr-progress></span>
                         </div>
-                        <div data-bmr-table-grid class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 p-3 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs sm:text-sm font-bold text-center text-slate-800 dark:text-slate-100"></div>
+                        <div data-bmr-table-grid class="grid grid-cols-5 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto p-3 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs sm:text-sm font-bold text-center text-slate-800 dark:text-slate-100"></div>
                         <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                             Is your chosen number in this table?
                         </p>
@@ -2223,7 +2223,6 @@
                         <div class="p-4 rounded-xl bg-lime-100/70 dark:bg-hyde-accent/15 border border-lime-300 dark:border-lime-700 text-center space-y-1">
                             <div class="text-xs uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300">Your Secret Number Is</div>
                             <div data-bmr-final-num class="font-slab text-3xl sm:text-4xl font-extrabold text-hyde-accent"></div>
-                            <div data-bmr-sum-detail class="text-xs text-slate-600 dark:text-slate-300 font-mono pt-1"></div>
                         </div>
                         <button type="button" data-bmr-play-again class="px-4 py-2 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold transition cursor-pointer">
                             Play Again
@@ -2252,7 +2251,6 @@
                 const progEl = root.querySelector('[data-bmr-progress]');
                 const gridEl = root.querySelector('[data-bmr-table-grid]');
                 const finalEl = root.querySelector('[data-bmr-final-num]');
-                const detailEl = root.querySelector('[data-bmr-sum-detail]');
 
                 let nVal = 3, maxNum = 7, tables = [], curIdx = 0, yesFirstNums = [];
 
@@ -2321,9 +2319,6 @@
                         } else {
                             const total = yesFirstNums.reduce((a, b) => a + b, 0);
                             finalEl.textContent = String(total);
-                            detailEl.textContent = yesFirstNums.length
-                                ? 'Yes tables first numbers: ' + yesFirstNums.join(' + ') + ' = ' + total
-                                : 'No "Yes" tables selected -> 0';
                             showStep(stepRes);
                         }
                     });
