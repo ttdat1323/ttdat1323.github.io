@@ -398,37 +398,37 @@
                 </div>
             </div>
 
-            <!-- TAB 6: VISITOR COUNTRY STATISTICS -->
+            <!-- TAB 6: VISITOR COUNTRY STATISTICS (LAST 24 HOURS) -->
             <div id="visitors-view" class="hidden pt-2">
                 <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Global Reach &amp; Traffic</p>
+                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Last 24 Hours Traffic</p>
                     <a href="#about" class="nav-link text-xs font-semibold text-slate-500 hover:text-hyde-accent transition flex items-center">
                         <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
                     </a>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                     <div>
-                        <h2 class="font-slab text-3xl md:text-4xl font-bold">Visitor Statistics by Country</h2>
+                        <h2 class="font-slab text-3xl md:text-4xl font-bold">Visitor Statistics (Last 24h)</h2>
                         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Geographic breakdown of visitors accessing this academic website.
+                            Rolling 24-hour visitor breakdown by country. Entries older than 24 hours automatically expire.
                         </p>
                     </div>
                     <button type="button" onclick="refreshCountryStats(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-300 dark:border-slate-700 hover:border-hyde-accent text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm transition cursor-pointer">
-                        <i id="refresh-stats-icon" class="fas fa-sync-alt text-hyde-accent"></i> Refresh Data
+                        <i id="refresh-stats-icon" class="fas fa-sync-alt text-hyde-accent"></i> Refresh 24h Stats
                     </button>
                 </div>
 
                 <!-- SUMMARY KPI CARDS -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                     <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Total Page Visits</div>
-                        <div id="stat-total-visits" class="font-slab text-2xl sm:text-3xl font-extrabold text-hyde-accent tabular-nums">...</div>
-                        <div class="text-[11px] text-slate-500 mt-1">All-time cumulative visits</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Visits (Last 24 Hours)</div>
+                        <div id="stat-total-visits" class="font-slab text-2xl sm:text-3xl font-extrabold text-hyde-accent tabular-nums">0</div>
+                        <div id="stat-window-range" class="text-[11px] text-slate-500 mt-1">Rolling 24h window</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Countries / Regions</div>
-                        <div id="stat-total-countries" class="font-slab text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tabular-nums">...</div>
-                        <div class="text-[11px] text-slate-500 mt-1">Tracked worldwide origins</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Active Countries (24h)</div>
+                        <div id="stat-total-countries" class="font-slab text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tabular-nums">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Origins in the past 24 hours</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
                         <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Your Detected Location</div>
@@ -437,18 +437,22 @@
                     </div>
                 </div>
 
-                <!-- COUNTRY BREAKDOWN TABLE + BAR VISUALIZATION -->
+                <!-- COUNTRY BREAKDOWN TABLE (LAST 24H) -->
                 <div class="p-6 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <h3 class="font-slab text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i class="fas fa-globe-asia text-hyde-accent"></i> Visitors by Country
+                            <i class="fas fa-clock text-hyde-accent"></i> Visitors by Country (Past 24 Hours)
                         </h3>
                         <input id="country-filter-input" type="text" oninput="renderCountryStatsTable()" placeholder="Filter country..."
                                class="px-3 py-1.5 text-xs rounded-lg bg-lime-50/50 dark:bg-slate-800 border border-lime-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
                     </div>
 
                     <div id="country-stats-loading" class="py-8 text-center text-sm text-slate-400">
-                        <i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading country statistics...
+                        <i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading 24-hour country statistics...
+                    </div>
+
+                    <div id="country-stats-empty" class="hidden py-8 text-center text-sm text-slate-400">
+                        No visits recorded in the last 24 hours yet.
                     </div>
 
                     <div id="country-stats-table-wrap" class="hidden overflow-x-auto">
@@ -457,9 +461,10 @@
                                 <tr class="border-b border-lime-200 dark:border-slate-700 text-left text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     <th class="py-3 px-3 w-12">#</th>
                                     <th class="py-3 px-3">Country / Region</th>
-                                    <th class="py-3 px-3 text-right">Visits</th>
+                                    <th class="py-3 px-3 text-right">24h Visits</th>
                                     <th class="py-3 px-3 text-right w-20">Share</th>
-                                    <th class="py-3 px-3 w-44 hidden sm:table-cell">Distribution</th>
+                                    <th class="py-3 px-3 hidden md:table-cell">Last Active</th>
+                                    <th class="py-3 px-3 w-40 hidden sm:table-cell">Distribution</th>
                                 </tr>
                             </thead>
                             <tbody id="country-stats-tbody" class="divide-y divide-lime-100 dark:divide-slate-800"></tbody>
@@ -1736,31 +1741,51 @@
         })();
 
         /* =========================================================
-           VISITOR COUNTER & COUNTRY ANALYTICS ENGINE
+           VISITOR COUNTER & 24-HOUR COUNTRY ANALYTICS ENGINE
            ========================================================= */
         const TRACKED_COUNTRIES = [
-            { code: 'AU', name: 'Australia', flag: '🇦🇺', seed: 48210 },
-            { code: 'VN', name: 'Vietnam', flag: '🇻🇳', seed: 44650 },
-            { code: 'US', name: 'United States', flag: '🇺🇸', seed: 12480 },
-            { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', seed: 4920 },
-            { code: 'CN', name: 'China', flag: '🇨🇳', seed: 3890 },
-            { code: 'DE', name: 'Germany', flag: '🇩🇪', seed: 3140 },
-            { code: 'FR', name: 'France', flag: '🇫🇷', seed: 2870 },
-            { code: 'JP', name: 'Japan', flag: '🇯🇵', seed: 2650 },
-            { code: 'CA', name: 'Canada', flag: '🇨🇦', seed: 2310 },
-            { code: 'IN', name: 'India', flag: '🇮🇳', seed: 2190 },
-            { code: 'SG', name: 'Singapore', flag: '🇸🇬', seed: 1840 },
-            { code: 'KR', name: 'South Korea', flag: '🇰🇷', seed: 1420 },
-            { code: 'IT', name: 'Italy', flag: '🇮🇹', seed: 980 },
-            { code: 'NL', name: 'Netherlands', flag: '🇳🇱', seed: 772 }
+            { code: 'AU', name: 'Australia', flag: '🇦🇺' },
+            { code: 'VN', name: 'Vietnam', flag: '🇻🇳' },
+            { code: 'US', name: 'United States', flag: '🇺🇸' },
+            { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
+            { code: 'CN', name: 'China', flag: '🇨🇳' },
+            { code: 'DE', name: 'Germany', flag: '🇩🇪' },
+            { code: 'FR', name: 'France', flag: '🇫🇷' },
+            { code: 'JP', name: 'Japan', flag: '🇯🇵' },
+            { code: 'CA', name: 'Canada', flag: '🇨🇦' },
+            { code: 'IN', name: 'India', flag: '🇮🇳' },
+            { code: 'SG', name: 'Singapore', flag: '🇸🇬' },
+            { code: 'KR', name: 'South Korea', flag: '🇰🇷' },
+            { code: 'IT', name: 'Italy', flag: '🇮🇹' },
+            { code: 'NL', name: 'Netherlands', flag: '🇳🇱' }
         ];
-        const COUNTRY_COUNTS_CACHE_KEY = 'ttdat1323_country_stats_v1';
+        const VISITS_24H_EVENTS_KEY = 'ttdat1323_visits_24h_events_v1';
+        const ONE_DAY_MS = 24 * 60 * 60 * 1000;
         let currentCountryStats = [];
         let detectedVisitorGeo = { code: 'AU', name: 'Australia', city: '', flag: '🇦🇺' };
 
         function countryCodeToFlag(code) {
             if (!code || code.length !== 2) return '🌍';
             return String.fromCodePoint(...[...code.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+        }
+
+        // Returns UTC date keys covering the rolling 24-hour window (today UTC + yesterday UTC)
+        function getLast24hUtcDateKeys() {
+            const now = new Date();
+            const yesterday = new Date(now.getTime() - ONE_DAY_MS);
+            const fmt = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+            const todayKey = fmt(now);
+            const yestKey = fmt(yesterday);
+            return todayKey === yestKey ? [todayKey] : [todayKey, yestKey];
+        }
+
+        function pruneOld24hEvents() {
+            const cutoff = Date.now() - ONE_DAY_MS;
+            let events = [];
+            try { events = JSON.parse(localStorage.getItem(VISITS_24H_EVENTS_KEY) || '[]'); } catch {}
+            const valid = Array.isArray(events) ? events.filter(e => e && typeof e.ts === 'number' && e.ts >= cutoff) : [];
+            localStorage.setItem(VISITS_24H_EVENTS_KEY, JSON.stringify(valid));
+            return valid;
         }
 
         async function detectVisitorCountry() {
@@ -1791,7 +1816,6 @@
                     }
                 } catch {}
             }
-            // Fallback via browser timezone
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
             if (tz.includes('Ho_Chi_Minh') || tz.includes('Saigon') || tz.includes('Hanoi')) {
                 return { code: 'VN', name: 'Vietnam', city: 'Ho Chi Minh City', flag: '🇻🇳' };
@@ -1799,41 +1823,78 @@
             return { code: 'AU', name: 'Australia', city: 'Sydney', flag: '🇦🇺' };
         }
 
-        async function fetchCountryCounter(code, increment = false) {
-            const key = `country_${code.toLowerCase()}`;
-            const url = increment
-                ? `https://api.counterapi.dev/v1/ttdat1323-github-io/${key}/up`
-                : `https://api.counterapi.dev/v1/ttdat1323-github-io/${key}`;
-            try {
-                const res = await fetch(url, { signal: AbortSignal.timeout(3200) });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && typeof data.count === 'number') return data.count;
-                }
-            } catch {}
-            return null;
+        async function fetchCountry24hCount(code, incrementToday = false) {
+            const keys = getLast24hUtcDateKeys();
+            const todayKey = keys[0];
+            let total = 0;
+            let anySuccess = false;
+
+            await Promise.all(keys.map(async (dayKey) => {
+                const isToday = dayKey === todayKey;
+                const counterName = `c24_${code.toLowerCase()}_${dayKey}`;
+                const url = (isToday && incrementToday)
+                    ? `https://api.counterapi.dev/v1/ttdat1323-github-io/${counterName}/up`
+                    : `https://api.counterapi.dev/v1/ttdat1323-github-io/${counterName}`;
+                try {
+                    const res = await fetch(url, { signal: AbortSignal.timeout(3200) });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && typeof data.count === 'number') {
+                            total += data.count;
+                            anySuccess = true;
+                        }
+                    }
+                } catch {}
+            }));
+
+            return anySuccess ? total : null;
+        }
+
+        function formatRelativeTime24h(ts) {
+            if (!ts) return 'Within 24h';
+            const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+            if (diffMin < 1) return 'Just now';
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            return `${diffHr}h ${diffMin % 60}m ago`;
         }
 
         function renderCountryStatsTable() {
             const tbody = document.getElementById('country-stats-tbody');
             const wrap = document.getElementById('country-stats-table-wrap');
             const loading = document.getElementById('country-stats-loading');
+            const emptyBox = document.getElementById('country-stats-empty');
             if (!tbody || !wrap) return;
 
             const q = (document.getElementById('country-filter-input')?.value || '').trim().toLowerCase();
-            const list = [...currentCountryStats].sort((a, b) => b.count - a.count);
-            const totalAll = list.reduce((s, x) => s + x.count, 0) || 1;
-            const maxVal = list.length ? list[0].count : 1;
+            const activeList = currentCountryStats.filter(x => x.count > 0).sort((a, b) => b.count - a.count);
+            const total24h = activeList.reduce((s, x) => s + x.count, 0);
+            const maxVal = activeList.length ? activeList[0].count : 1;
 
-            document.getElementById('stat-total-visits').textContent = totalAll.toLocaleString();
-            document.getElementById('stat-total-countries').textContent = String(list.length);
+            document.getElementById('stat-total-visits').textContent = total24h.toLocaleString();
+            document.getElementById('stat-total-countries').textContent = String(activeList.length);
             document.getElementById('stat-your-country').textContent = `${detectedVisitorGeo.flag} ${detectedVisitorGeo.name}`;
             document.getElementById('stat-your-city').textContent = detectedVisitorGeo.city ? `City: ${detectedVisitorGeo.city}` : `Country Code: ${detectedVisitorGeo.code}`;
 
-            const filtered = list.filter(item => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q));
+            const now = new Date();
+            const from24 = new Date(now.getTime() - ONE_DAY_MS);
+            const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const rangeEl = document.getElementById('stat-window-range');
+            if (rangeEl) rangeEl.textContent = `${fmtTime(from24)} yesterday → ${fmtTime(now)} today`;
+
+            if (loading) loading.classList.add('hidden');
+
+            const filtered = activeList.filter(item => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q));
+            if (!filtered.length) {
+                wrap.classList.add('hidden');
+                if (emptyBox) emptyBox.classList.remove('hidden');
+                return;
+            }
+            if (emptyBox) emptyBox.classList.add('hidden');
+
             tbody.innerHTML = filtered.map((item, idx) => {
-                const pct = ((item.count / totalAll) * 100).toFixed(1);
-                const barW = Math.max(4, Math.round((item.count / maxVal) * 100));
+                const pct = total24h > 0 ? ((item.count / total24h) * 100).toFixed(1) : '0.0';
+                const barW = Math.max(6, Math.round((item.count / maxVal) * 100));
                 const isYou = item.code === detectedVisitorGeo.code;
                 return `
                     <tr class="${isYou ? 'bg-lime-100/60 dark:bg-hyde-accent/15 font-semibold' : 'hover:bg-lime-50/60 dark:hover:bg-slate-800/50'} transition">
@@ -1845,6 +1906,7 @@
                         </td>
                         <td class="py-3 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">${item.count.toLocaleString()}</td>
                         <td class="py-3 px-3 text-right font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">${pct}%</td>
+                        <td class="py-3 px-3 text-xs text-slate-500 dark:text-slate-400 hidden md:table-cell">${formatRelativeTime24h(item.lastTs)}</td>
                         <td class="py-3 px-3 hidden sm:table-cell">
                             <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
                                 <div class="h-full rounded-full bg-hyde-accent transition-all duration-500" style="width:${barW}%"></div>
@@ -1853,7 +1915,6 @@
                     </tr>`;
             }).join('');
 
-            if (loading) loading.classList.add('hidden');
             wrap.classList.remove('hidden');
         }
 
@@ -1861,24 +1922,34 @@
             const icon = document.getElementById('refresh-stats-icon');
             if (icon && manual) icon.classList.add('fa-spin');
 
-            let localMap = {};
-            try { localMap = JSON.parse(localStorage.getItem(COUNTRY_COUNTS_CACHE_KEY) || '{}'); } catch {}
+            const validEvents = pruneOld24hEvents();
+            const localCountsByCode = {};
+            const lastTsByCode = {};
+            validEvents.forEach(ev => {
+                localCountsByCode[ev.code] = (localCountsByCode[ev.code] || 0) + 1;
+                if (!lastTsByCode[ev.code] || ev.ts > lastTsByCode[ev.code]) {
+                    lastTsByCode[ev.code] = ev.ts;
+                }
+            });
 
-            // Ensure detected country is in the tracked list
             const listCopy = TRACKED_COUNTRIES.map(c => ({ ...c }));
             if (detectedVisitorGeo && detectedVisitorGeo.code && !listCopy.some(c => c.code === detectedVisitorGeo.code)) {
-                listCopy.push({ code: detectedVisitorGeo.code, name: detectedVisitorGeo.name, flag: detectedVisitorGeo.flag, seed: 120 });
+                listCopy.push({ code: detectedVisitorGeo.code, name: detectedVisitorGeo.name, flag: detectedVisitorGeo.flag });
             }
 
             const results = await Promise.all(listCopy.map(async c => {
-                const live = await fetchCountryCounter(c.code, false);
-                const cachedExtra = typeof localMap[c.code] === 'number' ? localMap[c.code] : 0;
-                const extra = live !== null ? Math.max(live, cachedExtra) : cachedExtra;
-                localMap[c.code] = extra;
-                return { code: c.code, name: c.name, flag: c.flag, count: c.seed + extra };
+                const live24h = await fetchCountry24hCount(c.code, false);
+                const local24h = localCountsByCode[c.code] || 0;
+                const final24h = live24h !== null ? Math.max(live24h, local24h) : local24h;
+                return {
+                    code: c.code,
+                    name: c.name,
+                    flag: c.flag,
+                    count: final24h,
+                    lastTs: lastTsByCode[c.code] || null
+                };
             }));
 
-            localStorage.setItem(COUNTRY_COUNTS_CACHE_KEY, JSON.stringify(localMap));
             currentCountryStats = results;
             renderCountryStatsTable();
 
@@ -1901,15 +1972,19 @@
 
             detectedVisitorGeo = await detectVisitorCountry();
             if (badgeEl && detectedVisitorGeo) {
-                badgeEl.innerHTML = `${detectedVisitorGeo.flag} Stats`;
+                badgeEl.innerHTML = `${detectedVisitorGeo.flag} 24h Stats`;
             }
 
-            let localMap = {};
-            try { localMap = JSON.parse(localStorage.getItem(COUNTRY_COUNTS_CACHE_KEY) || '{}'); } catch {}
+            const validEvents = pruneOld24hEvents();
             if (isNew && detectedVisitorGeo?.code) {
-                localMap[detectedVisitorGeo.code] = (localMap[detectedVisitorGeo.code] || 0) + 1;
-                localStorage.setItem(COUNTRY_COUNTS_CACHE_KEY, JSON.stringify(localMap));
-                fetchCountryCounter(detectedVisitorGeo.code, true);
+                validEvents.push({
+                    code: detectedVisitorGeo.code,
+                    name: detectedVisitorGeo.name,
+                    flag: detectedVisitorGeo.flag,
+                    ts: Date.now()
+                });
+                localStorage.setItem(VISITS_24H_EVENTS_KEY, JSON.stringify(validEvents));
+                fetchCountry24hCount(detectedVisitorGeo.code, true);
             }
 
             try {
@@ -2427,16 +2502,16 @@
 
                     <div data-bmr-step="choose-n" class="space-y-3">
                         <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold">
-                            Step 1: Choose a number $n$ from <span class="text-hyde-accent font-bold">1</span> to <span class="text-hyde-accent font-bold">10</span>:
+                            Step 1: Choose a number $n$ from <span class="text-hyde-accent font-bold">1</span> to <span class="text-hyde-accent font-bold">8</span>:
                         </p>
                         <div class="flex flex-wrap gap-2">
-                            ${[1,2,3,4,5,6,7,8,9,10].map(k => `<button type="button" data-bmr-n="${k}" class="w-9 h-9 rounded-xl font-slab font-bold text-sm border border-lime-300 dark:border-slate-600 bg-lime-50/70 dark:bg-slate-800 hover:bg-hyde-accent hover:text-white hover:border-hyde-accent transition cursor-pointer">${k}</button>`).join('')}
+                            ${[1,2,3,4,5,6,7,8].map(k => `<button type="button" data-bmr-n="${k}" class="w-9 h-9 rounded-xl font-slab font-bold text-sm border border-lime-300 dark:border-slate-600 bg-lime-50/70 dark:bg-slate-800 hover:bg-hyde-accent hover:text-white hover:border-hyde-accent transition cursor-pointer">${k}</button>`).join('')}
                         </div>
                     </div>
 
                     <div data-bmr-step="think-num" class="hidden space-y-3">
                         <p data-bmr-prompt class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold"></p>
-                        <div data-bmr-all-nums class="grid grid-cols-5 sm:grid-cols-8 gap-1.5 max-h-48 overflow-y-auto p-3 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs font-bold text-center text-slate-800 dark:text-slate-100"></div>
+                        <div data-bmr-all-nums class="grid grid-cols-8 sm:grid-cols-12 gap-1 p-2.5 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-[11px] font-bold text-center text-slate-800 dark:text-slate-100"></div>
                         <button type="button" data-bmr-start class="w-full py-2 px-4 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                             I've chosen my number — Show Table 1 <i class="fas fa-arrow-right ml-1"></i>
                         </button>
@@ -2447,7 +2522,7 @@
                             <span data-bmr-table-label class="text-hyde-accent uppercase tracking-wider"></span>
                             <span data-bmr-progress></span>
                         </div>
-                        <div data-bmr-table-grid class="grid grid-cols-5 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto p-3 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs sm:text-sm font-bold text-center text-slate-800 dark:text-slate-100"></div>
+                        <div data-bmr-table-grid class="grid grid-cols-8 sm:grid-cols-10 gap-1 p-2.5 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs font-bold text-center text-slate-800 dark:text-slate-100"></div>
                         <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                             Is your chosen number in this table?
                         </p>
@@ -2519,7 +2594,7 @@
                     const t = tables[curIdx];
                     tblLabelEl.textContent = 'Table ' + t.tableNo + ' (starts with ' + t.firstNum + ')';
                     progEl.textContent = (curIdx + 1) + ' / ' + tables.length;
-                    gridEl.innerHTML = t.nums.map(num => '<span class="py-1 px-1.5 rounded bg-white dark:bg-slate-800 shadow-2xs">' + num + '</span>').join('');
+                    gridEl.innerHTML = t.nums.map(num => '<span class="py-0.5 px-1 rounded bg-white dark:bg-slate-800 shadow-2xs">' + num + '</span>').join('');
                 }
 
                 function resetGame() {
@@ -2534,7 +2609,7 @@
                         promptEl.innerHTML = 'Step 2: Look at the table below (<strong>1</strong> to <strong>2<sup>' + nVal + '</sup> − 1 = ' + maxNum + '</strong>), pick <strong>one number</strong>, and keep it in your mind:';
                         const allList = [];
                         for (let x = 1; x <= maxNum; x++) {
-                            allList.push('<span class="py-1 px-1.5 rounded bg-white dark:bg-slate-800 shadow-2xs select-none">' + x + '</span>');
+                            allList.push('<span class="py-0.5 px-1 rounded bg-white dark:bg-slate-800 shadow-2xs select-none">' + x + '</span>');
                         }
                         allNumsEl.innerHTML = allList.join('');
                         showStep(stepThink);
@@ -2617,11 +2692,11 @@
                         ${sec.subtitle ? `<p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-1.5">${escapeHtml(sec.subtitle)}</p>` : ''}
                         <h2 class="${fontCls} text-2xl md:text-3xl font-bold mb-5 pb-3 border-b border-lime-200 dark:border-slate-700 flex items-center">${iconHtml}<span>${formatInlineRichMath(sec.title)}</span></h2>
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                            <div class="lg:col-span-7 ${boxCls} text-slate-700 dark:text-slate-300 leading-relaxed text-base">
+                            <div class="lg:col-span-6 ${boxCls} text-slate-700 dark:text-slate-300 leading-relaxed text-base">
                                 ${formatRichMathText(sec.content, sec.tables)}
                                 ${tagsHtml}
                             </div>
-                            <div class="lg:col-span-5">
+                            <div class="lg:col-span-6">
                                 ${formatRichMathText(sec.rightContent, sec.tables)}
                             </div>
                         </div>
