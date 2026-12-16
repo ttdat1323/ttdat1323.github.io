@@ -116,7 +116,7 @@
             <option value="rain">🌧️ Light Rain</option>
             <option value="valentine">💖 Valentine Hearts</option>
             <option value="christmas">❄️ Christmas Snow</option>
-            <option value="tet">🌼 Spring Blossoms</option>
+            <option value="tet">🏮 Vietnamese Tết (Lion Dance &amp; Couplets)</option>
             <option value="peace">🕊️ Peace Doves</option>
             <option value="autumn">🍁 Autumn Leaves</option>
             <option value="sakura">🌸 Sakura Petals</option>
@@ -1491,6 +1491,282 @@
                 });
             }
 
+
+            function drawTetVietnameseScene(w, h) {
+                const leftOffset = getVisibleLeftOffset();
+                const usableW = Math.max(320, w - leftOffset);
+                const centerX = leftOffset + usableW * 0.5;
+
+                // 1. Pháo hoa rực rỡ trên bầu trời
+                if (Math.random() < 0.032) {
+                    const fx = leftOffset + usableW * (0.15 + Math.random() * 0.70);
+                    const fy = h * (0.12 + Math.random() * 0.34);
+                    const fwColors = ['#ef4444', '#f59e0b', '#eab308', '#ec4899', '#10b981', '#fb7185'];
+                    const col = fwColors[Math.floor(Math.random() * fwColors.length)];
+                    for (let i = 0; i < 24; i++) {
+                        const a = (Math.PI * 2 * i) / 24;
+                        const sp = 0.9 + Math.random() * 2.1;
+                        bursts.push({ x: fx, y: fy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+                    }
+                }
+                bursts = bursts.filter(b => b.life > 0.02);
+                bursts.forEach(b => {
+                    b.x += b.vx; b.y += b.vy; b.vy += 0.018; b.life *= 0.968;
+                    ctx.save();
+                    ctx.globalAlpha = b.life * 0.75;
+                    ctx.fillStyle = b.col;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 2. Cành hoa mai vàng nở rộ góc trên phải
+                ctx.save();
+                const branchStartX = w + 10;
+                const branchStartY = 38;
+                ctx.strokeStyle = 'rgba(120, 53, 15, 0.42)';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(branchStartX, branchStartY);
+                ctx.quadraticCurveTo(w - 110, 62, w - 220, 34);
+                ctx.moveTo(w - 95, 52);
+                ctx.quadraticCurveTo(w - 145, 92, w - 185, 86);
+                ctx.stroke();
+
+                const maiNodes = [
+                    [w - 48, 44, 7], [w - 86, 56, 8], [w - 125, 48, 7.5],
+                    [w - 168, 40, 8], [w - 216, 35, 6.5], [w - 142, 78, 7], [w - 182, 86, 7.5]
+                ];
+                maiNodes.forEach(([mx, my, mr], idx) => {
+                    const pulse = 1 + Math.sin(tick * 2.5 + idx) * 0.06;
+                    ctx.save();
+                    ctx.translate(mx, my);
+                    ctx.scale(pulse, pulse);
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+                    for (let p = 0; p < 5; p++) {
+                        ctx.rotate((Math.PI * 2) / 5);
+                        ctx.beginPath();
+                        ctx.ellipse(mr * 0.65, 0, mr * 0.52, mr * 0.34, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, mr * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+                ctx.restore();
+
+                // 3. Cặp câu đối đỏ thư pháp hai bên khung nội dung
+                if (usableW >= 540) {
+                    const scrollW = 30;
+                    const scrollH = Math.min(210, h * 0.32);
+                    const scrollY = Math.max(88, h * 0.17);
+                    const leftScrollX = leftOffset + 14;
+                    const rightScrollX = w - scrollW - 14;
+                    const couplets = [
+                        { x: leftScrollX, chars: ['CHÚC', 'MỪNG', 'NĂM', 'MỚI'] },
+                        { x: rightScrollX, chars: ['VẠN', 'SỰ', 'NHƯ', 'Ý'] }
+                    ];
+                    couplets.forEach((cp, ci) => {
+                        const swayX = Math.sin(tick * 1.6 + ci) * 2.5;
+                        ctx.save();
+                        ctx.translate(cp.x + swayX, scrollY);
+                        // Dây treo
+                        ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(scrollW / 2, -14);
+                        ctx.lineTo(scrollW / 2, 0);
+                        ctx.stroke();
+                        // Thân liễn đỏ viền vàng
+                        ctx.fillStyle = 'rgba(185, 28, 28, 0.78)';
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.roundRect(0, 0, scrollW, scrollH, 4);
+                        ctx.fill();
+                        ctx.stroke();
+                        // Thanh trục vàng trên & dưới
+                        ctx.fillStyle = 'rgba(234, 179, 8, 0.9)';
+                        ctx.fillRect(-3, -3, scrollW + 6, 5);
+                        ctx.fillRect(-3, scrollH - 2, scrollW + 6, 5);
+                        // Chữ vàng
+                        ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+                        ctx.font = 'bold 9px "Roboto Slab", serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        cp.chars.forEach((word, wi) => {
+                            const wy = (scrollH / (cp.chars.length + 1)) * (wi + 1);
+                            ctx.fillText(word, scrollW / 2, wy);
+                        });
+                        ctx.restore();
+                    });
+                }
+
+                // 4. Rồng vàng & Phụng hoàng bay lượn uốn lượn phía trên
+                const dragonProg = (tick * 0.14) % 1;
+                const dragonX = leftOffset - 90 + (usableW + 180) * dragonProg;
+                const dragonY = h * 0.22 + Math.sin(tick * 2.2) * 18;
+                ctx.save();
+                for (let seg = 14; seg >= 0; seg--) {
+                    const sx = dragonX - seg * 9;
+                    const sy = dragonY + Math.sin(tick * 4 - seg * 0.55) * 9;
+                    const rad = seg === 0 ? 8.5 : Math.max(2.5, 7 - seg * 0.3);
+                    ctx.fillStyle = seg % 2 === 0 ? 'rgba(234, 179, 8, 0.65)' : 'rgba(220, 38, 38, 0.58)';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (seg === 0) {
+                        // Sừng & râu rồng
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(sx - 2, sy - 6); ctx.lineTo(sx - 10, sy - 14);
+                        ctx.moveTo(sx + 6, sy); ctx.quadraticCurveTo(sx + 15, sy - 6, sx + 18, sy - 2);
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+
+                // Phụng hoàng bay đối xứng từ phải qua trái
+                const phoenixProg = (tick * 0.13 + 0.5) % 1;
+                const phX = w + 90 - (usableW + 180) * phoenixProg;
+                const phY = h * 0.31 + Math.cos(tick * 2.0) * 16;
+                ctx.save();
+                ctx.translate(phX, phY);
+                const wingFlap = Math.sin(tick * 6.5) * 12;
+                // Đuôi phụng 3 dải lụa đỏ-vàng
+                for (let t = -1; t <= 1; t++) {
+                    ctx.strokeStyle = t === 0 ? 'rgba(250, 204, 21, 0.68)' : 'rgba(244, 63, 94, 0.58)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(8, 0);
+                    ctx.quadraticCurveTo(28, t * 10 + Math.sin(tick * 5 + t) * 6, 48, t * 14);
+                    ctx.stroke();
+                }
+                // Thân & cánh phụng
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.72)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 10, 5, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(-2, -2);
+                ctx.quadraticCurveTo(4, -14 - wingFlap, 14, -6 - wingFlap * 0.5);
+                ctx.stroke();
+                ctx.restore();
+
+                // 5. Cánh hoa mai vàng & hoa đào hồng rơi bay trong gió
+                particles.forEach(p => {
+                    p.x += p.vx + Math.sin(tick + p.rot) * 0.35;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    if (p.y > h + 15) { p.y = -15; p.x = leftOffset + Math.random() * usableW; }
+                    if (p.x > w + 15) p.x = leftOffset - 15;
+                    const col = p.variant ? 'rgba(250, 204, 21, 0.62)' : 'rgba(244, 63, 94, 0.42)';
+                    drawPetal(p.x, p.y, p.size, p.rot, col);
+                });
+
+                // 6. Đoàn Múa Lân Sư Rồng & Ông Địa nhảy múa dưới chân trang
+                const groundY = h - 14;
+                const lionX = centerX + Math.sin(tick * 0.85) * Math.min(180, usableW * 0.26);
+                const lionDir = Math.cos(tick * 0.85) >= 0 ? 1 : -1;
+                const lionJump = Math.abs(Math.sin(tick * 5.2)) * 11;
+                const ly = groundY - 18 - lionJump;
+
+                ctx.save();
+                ctx.translate(lionX, ly);
+                ctx.scale(lionDir, 1);
+
+                // Thân lân uốn lượn phía sau (2 người múa)
+                for (let b = 3; b >= 1; b--) {
+                    const bx = -b * 15;
+                    const by = Math.sin(tick * 5.2 - b * 0.7) * 5;
+                    ctx.fillStyle = b % 2 === 1 ? 'rgba(220, 38, 38, 0.85)' : 'rgba(234, 179, 8, 0.85)';
+                    ctx.beginPath();
+                    ctx.arc(bx, by + 2, 11 - b * 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Chân người múa lân
+                    ctx.strokeStyle = '#991b1b';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(bx - 3, by + 10);
+                    ctx.lineTo(bx - 5 + Math.sin(tick * 8 + b) * 4, groundY - ly);
+                    ctx.moveTo(bx + 3, by + 10);
+                    ctx.lineTo(bx + 5 - Math.sin(tick * 8 + b) * 4, groundY - ly);
+                    ctx.stroke();
+                }
+
+                // Đầu Lân đỏ viền lông vàng
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(6, -2, 14, 0, Math.PI * 2);
+                ctx.fill();
+                // Bờm & viền vàng
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(6, -2, 14, 0.4, Math.PI * 1.7);
+                ctx.stroke();
+                // Sừng lân
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(4, -15); ctx.lineTo(9, -24); ctx.lineTo(12, -14);
+                ctx.closePath();
+                ctx.fill();
+                // Mắt lân to tròn chớp chớp
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(13, -6, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(14, -6, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+                // Miệng lân mở đóng nhịp trống
+                const mouthOpen = Math.abs(Math.sin(tick * 6)) * 5;
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(12, 2, 9, 2.5 + mouthOpen * 0.4);
+                ctx.restore();
+
+                // Ông Địa cầm quạt mo nhảy bên cạnh Lân
+                const diaX = lionX + lionDir * 44;
+                const diaHop = Math.abs(Math.cos(tick * 5.2)) * 7;
+                const dy = groundY - 14 - diaHop;
+                ctx.save();
+                ctx.translate(diaX, dy);
+                // Áo vàng bụng phệ
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(0, 2, 9.5, 0, Math.PI * 2);
+                ctx.fill();
+                // Đầu Ông Địa cười tươi
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(0, -10, 7, 0, Math.PI * 2);
+                ctx.fill();
+                // Khăn đóng đỏ
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(-6, -15, 12, 3);
+                // Quạt mo vẫy
+                ctx.save();
+                ctx.translate(9, -2);
+                ctx.rotate(Math.sin(tick * 9) * 0.5);
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.ellipse(5, -3, 6, 4.5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+                ctx.restore();
+            }
+
             function drawMountainsScene(w, h) {
                 ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.68); ctx.lineTo(w * 0.18, h * 0.48);
                 ctx.lineTo(w * 0.36, h * 0.64); ctx.lineTo(w * 0.56, h * 0.42); ctx.lineTo(w * 0.76, h * 0.62);
@@ -1648,16 +1924,16 @@
                         if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
                         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
                     });
-                } else if (currentEffect === 'tet' || currentEffect === 'sakura' || currentEffect === 'autumn') {
+                } else if (currentEffect === 'tet') {
+                    drawTetVietnameseScene(w, h);
+                } else if (currentEffect === 'sakura' || currentEffect === 'autumn') {
                     particles.forEach(p => {
                         p.x += p.vx + Math.sin(tick + p.rot) * 0.3; p.y += p.vy; p.rot += p.vrot;
                         if (p.y > h + 15) { p.y = -15; p.x = Math.random() * w; }
                         if (p.x > w + 15) p.x = -15;
-                        const col = currentEffect === 'tet'
-                            ? (p.variant ? 'rgba(234, 179, 8, 0.42)' : 'rgba(244, 63, 94, 0.32)')
-                            : currentEffect === 'sakura'
-                                ? 'rgba(244, 114, 182, 0.35)'
-                                : (p.variant ? 'rgba(234, 88, 12, 0.34)' : 'rgba(217, 119, 6, 0.34)');
+                        const col = currentEffect === 'sakura'
+                            ? 'rgba(244, 114, 182, 0.35)'
+                            : (p.variant ? 'rgba(234, 88, 12, 0.34)' : 'rgba(217, 119, 6, 0.34)');
                         drawPetal(p.x, p.y, p.size, p.rot, col);
                     });
                 } else if (currentEffect === 'peace') {

@@ -163,7 +163,7 @@
                             <option value="rain">🌧️ Light Rain (Mưa nhẹ)</option>
                             <option value="sakura">🌸 Sakura Petals (Hoa anh đào)</option>
                             <option value="autumn">🍁 Autumn Leaves (Lá thu rơi)</option>
-                            <option value="tet">🌼 Spring Blossoms (Hoa mai &amp; đào)</option>
+                            <option value="tet">🏮 Vietnamese Tết (Múa lân, câu đối, pháo hoa, rồng phụng)</option>
                             <option value="christmas">❄️ Christmas Snow (Tuyết rơi)</option>
                             <option value="valentine">💖 Valentine Hearts (Trái tim)</option>
                             <option value="peace">🕊️ Peace Doves (Chim bồ câu)</option>
@@ -355,7 +355,7 @@
                                 <option value="dog-fetch">🌳 Owner &amp; Puppy Fetch on Lawn</option>
                                 <option value="valentine">💖 Valentine Hearts</option>
                                 <option value="christmas">❄️ Christmas Snow</option>
-                                <option value="tet">🌼 Spring Blossoms</option>
+                                <option value="tet">🏮 Vietnamese Tết (Múa lân, câu đối, pháo hoa, rồng phụng)</option>
                                 <option value="peace">🕊️ Peace Doves</option>
                                 <option value="fireworks">🎆 Fireworks</option>
                             </optgroup>
@@ -918,7 +918,7 @@
                 rain: '🌧️ Light Rain',
                 valentine: '💖 Valentine Hearts',
                 christmas: '❄️ Christmas Snow',
-                tet: '🌼 Spring Blossoms',
+                tet: '🏮 Vietnamese Tết (Lion Dance & Couplets)',
                 peace: '🕊️ Peace Doves',
                 autumn: '🍁 Autumn Leaves',
                 sakura: '🌸 Sakura Petals',
@@ -1354,6 +1354,81 @@
                 drawFractalBranch(ctx, x2, y2, len * 0.74, angle + 0.36 + sway, depth - 1, sway);
             }
 
+
+            function drawTetPreviewScene(ctx, w, h) {
+                // Pháo hoa
+                if (Math.random() < 0.035) {
+                    const cx = w * (0.2 + Math.random() * 0.6), cy = h * (0.14 + Math.random() * 0.32);
+                    const cols = ['#ef4444', '#f59e0b', '#eab308', '#ec4899'];
+                    const col = cols[Math.floor(Math.random() * cols.length)];
+                    for (let i = 0; i < 16; i++) {
+                        const a = (Math.PI * 2 * i) / 16, sp = 0.8 + Math.random() * 1.5;
+                        bursts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+                    }
+                }
+                bursts = bursts.filter(b => b.life > 0.02);
+                bursts.forEach(b => {
+                    b.x += b.vx; b.y += b.vy; b.vy += 0.015; b.life *= 0.965;
+                    ctx.globalAlpha = b.life * 0.72; ctx.fillStyle = b.col;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, 1.8, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                });
+
+                // Cặp câu đối đỏ 2 bên
+                const sw = 22, sh = Math.min(130, h * 0.32), sy = 44;
+                [
+                    { x: 10, chars: ['CHÚC', 'MỪNG', 'NĂM', 'MỚI'] },
+                    { x: w - sw - 10, chars: ['VẠN', 'SỰ', 'NHƯ', 'Ý'] }
+                ].forEach((cp, ci) => {
+                    ctx.save();
+                    ctx.translate(cp.x + Math.sin(tick * 1.6 + ci) * 2, sy);
+                    ctx.fillStyle = 'rgba(185, 28, 28, 0.82)';
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                    ctx.lineWidth = 1.2;
+                    ctx.fillRect(0, 0, sw, sh);
+                    ctx.strokeRect(0, 0, sw, sh);
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+                    ctx.font = 'bold 7px sans-serif';
+                    ctx.textAlign = 'center';
+                    cp.chars.forEach((wd, wi) => ctx.fillText(wd, sw / 2, (sh / 5) * (wi + 1)));
+                    ctx.restore();
+                });
+
+                // Rồng & Phụng bay lượn
+                const dx = -50 + (w + 100) * ((tick * 0.16) % 1);
+                const dy = h * 0.24 + Math.sin(tick * 2.2) * 10;
+                for (let s = 10; s >= 0; s--) {
+                    ctx.fillStyle = s % 2 === 0 ? 'rgba(234, 179, 8, 0.7)' : 'rgba(220, 38, 38, 0.65)';
+                    ctx.beginPath();
+                    ctx.arc(dx - s * 6, dy + Math.sin(tick * 4 - s * 0.5) * 6, s === 0 ? 6 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Hoa mai & đào rơi
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+                    if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+                    if (p.x > w + 10) p.x = -10;
+                    drawPetal(ctx, p.x, p.y, p.size, p.rot, p.variant ? 'rgba(250, 204, 21, 0.6)' : 'rgba(244, 63, 94, 0.42)');
+                });
+
+                // Múa lân & Ông Địa phía dưới
+                const gy = h - 10;
+                const lx = w * 0.5 + Math.sin(tick * 0.9) * (w * 0.24);
+                const ldir = Math.cos(tick * 0.9) >= 0 ? 1 : -1;
+                const ly = gy - 14 - Math.abs(Math.sin(tick * 5)) * 8;
+                ctx.save();
+                ctx.translate(lx, ly);
+                ctx.scale(ldir, 1);
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.arc(4, 0, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(4, 0, 10, 0.4, Math.PI * 1.7); ctx.stroke();
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath(); ctx.arc(-10, 2, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
             function spawnFirework(w, h) {
                 const cx = w * (0.2 + Math.random() * 0.6), cy = h * (0.2 + Math.random() * 0.45);
                 const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
@@ -1623,16 +1698,16 @@
                         if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
                         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
                     });
-                } else if (currentEffect === 'tet' || currentEffect === 'sakura' || currentEffect === 'autumn') {
+                } else if (currentEffect === 'tet') {
+                    drawTetPreviewScene(ctx, w, h);
+                } else if (currentEffect === 'sakura' || currentEffect === 'autumn') {
                     particles.forEach(p => {
                         p.x += p.vx + Math.sin(tick + p.rot) * 0.25; p.y += p.vy; p.rot += p.vrot;
                         if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
                         if (p.x > w + 12) p.x = -12;
-                        const col = currentEffect === 'tet'
-                            ? (p.variant ? 'rgba(234, 179, 8, 0.5)' : 'rgba(244, 63, 94, 0.38)')
-                            : currentEffect === 'sakura'
-                                ? 'rgba(244, 114, 182, 0.42)'
-                                : (p.variant ? 'rgba(234, 88, 12, 0.42)' : 'rgba(217, 119, 6, 0.42)');
+                        const col = currentEffect === 'sakura'
+                            ? 'rgba(244, 114, 182, 0.42)'
+                            : (p.variant ? 'rgba(234, 88, 12, 0.42)' : 'rgba(217, 119, 6, 0.42)');
                         drawPetal(ctx, p.x, p.y, p.size, p.rot, col);
                     });
                 } else if (currentEffect === 'peace') {
