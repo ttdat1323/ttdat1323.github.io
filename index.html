@@ -107,6 +107,9 @@
             <option value="fractal">🌿 Fractal Tree</option>
             <option value="network">🕸️ Network Graph</option>
             <option value="ocean">🌊 Ocean &amp; Seagulls</option>
+            <option value="sunrise-ocean">🌅 Ocean Sunrise/Sunset &amp; Gulls</option>
+            <option value="chaotic-nebula">🌌 Cosmic Chaotic Nebulae</option>
+            <option value="milky-way">🌠 Milky Way Galaxy</option>
             <option value="mountains">🏔️ Mountains &amp; Mist</option>
             <option value="wind">🍃 Gentle Breeze</option>
             <option value="rain">🌧️ Light Rain</option>
@@ -616,6 +619,71 @@
                     for (let i = 0; i < 70; i++) {
                         particles.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.8, phase: Math.random() * Math.PI * 2 });
                     }
+                } else if (type === 'sunrise-ocean') {
+                    for (let i = 0; i < 11; i++) {
+                        particles.push({
+                            depth: 0.25 + Math.random() * 0.75,
+                            x: Math.random() * w,
+                            yOffset: (Math.random() - 0.5) * 70,
+                            wing: Math.random() * Math.PI * 2,
+                            speed: 0.002 + Math.random() * 0.0025
+                        });
+                    }
+                } else if (type === 'chaotic-nebula') {
+                    const palettes = [
+                        ['rgba(168, 85, 247, 0.16)', 'rgba(236, 72, 153, 0.09)', 'rgba(59, 130, 246, 0)'],
+                        ['rgba(14, 165, 233, 0.16)', 'rgba(16, 185, 129, 0.09)', 'rgba(99, 102, 241, 0)'],
+                        ['rgba(244, 63, 94, 0.15)', 'rgba(245, 158, 11, 0.08)', 'rgba(139, 92, 246, 0)'],
+                        ['rgba(99, 102, 241, 0.17)', 'rgba(236, 72, 153, 0.09)', 'rgba(14, 165, 233, 0)']
+                    ];
+                    for (let i = 0; i < 11; i++) {
+                        particles.push({
+                            kind: 'cloud',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.45,
+                            vy: (Math.random() - 0.5) * 0.45,
+                            rx: 110 + Math.random() * 170,
+                            ry: 75 + Math.random() * 120,
+                            rot: Math.random() * Math.PI * 2,
+                            vrot: (Math.random() - 0.5) * 0.006,
+                            phase: Math.random() * Math.PI * 2,
+                            pal: palettes[i % palettes.length]
+                        });
+                    }
+                    for (let i = 0; i < 65; i++) {
+                        particles.push({
+                            kind: 'spark',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.35,
+                            vy: (Math.random() - 0.5) * 0.35,
+                            r: 0.8 + Math.random() * 1.9,
+                            phase: Math.random() * Math.PI * 2
+                        });
+                    }
+                } else if (type === 'milky-way') {
+                    for (let i = 0; i < 230; i++) {
+                        const t = Math.random();
+                        const spread = (Math.random() - 0.5) * (Math.random() - 0.5) * 2.2;
+                        particles.push({
+                            kind: 'band',
+                            t,
+                            spread,
+                            r: 0.6 + Math.random() * 1.7,
+                            phase: Math.random() * Math.PI * 2,
+                            hue: i % 5 === 0 ? '253, 224, 71' : (i % 3 === 0 ? '147, 197, 253' : '226, 232, 240')
+                        });
+                    }
+                    for (let i = 0; i < 45; i++) {
+                        particles.push({
+                            kind: 'bg',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            r: 0.7 + Math.random() * 1.3,
+                            phase: Math.random() * Math.PI * 2
+                        });
+                    }
                 }
             }
 
@@ -791,6 +859,203 @@
                 });
             }
 
+            function drawSunriseOceanScene(w, h) {
+                const horizonY = h * 0.68;
+                // Continuous cycle: sun rises from ocean, climbs high, descends and sets into ocean, then rises again
+                const cycle = tick * 0.24;
+                const sinVal = Math.sin(cycle); // -1 (deep under sea) -> +1 (high sky) -> -1
+                const sunX = w * 0.64 + Math.cos(cycle) * (w * 0.14);
+                const sunY = horizonY - sinVal * (h * 0.34);
+                const altitude = Math.max(0, sinVal); // 0 at/below horizon, 1 at zenith
+                const glowFactor = Math.max(0, Math.min(1, (sinVal + 0.22) / 1.22));
+
+                // 1. Sky atmospheric glow above horizon
+                if (glowFactor > 0.01) {
+                    const skyGrad = ctx.createRadialGradient(sunX, Math.min(sunY, horizonY), 10, sunX, horizonY, Math.max(w, h) * 0.62);
+                    const rCol = Math.round(251 - altitude * 10);
+                    const gCol = Math.round(146 + altitude * 70);
+                    const bCol = Math.round(60 + altitude * 80);
+                    skyGrad.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${0.34 * glowFactor})`);
+                    skyGrad.addColorStop(0.45, `rgba(244, 114, 182, ${0.14 * glowFactor * (1 - altitude * 0.5)})`);
+                    skyGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+                    ctx.fillStyle = skyGrad;
+                    ctx.fillRect(0, 0, w, horizonY);
+                }
+
+                // 2. Clip above horizon so sun cleanly emerges from and sinks behind the sea
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 0, w, horizonY);
+                ctx.clip();
+
+                const sunR = Math.min(w, h) * 0.055;
+                const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 3.4);
+                sunHalo.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                sunHalo.addColorStop(0.35, 'rgba(251, 146, 60, 0.42)');
+                sunHalo.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = sunHalo;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, sunR * 3.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = altitude > 0.45 ? 'rgba(254, 249, 195, 0.92)' : 'rgba(253, 186, 116, 0.90)';
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 3. Ocean water & shimmering sun reflection path
+                const seaGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+                seaGrad.addColorStop(0, `rgba(2, 132, 199, ${0.22 + glowFactor * 0.08})`);
+                seaGrad.addColorStop(1, 'rgba(3, 105, 161, 0.30)');
+                ctx.fillStyle = seaGrad;
+                ctx.fillRect(0, horizonY, w, h - horizonY);
+
+                // Horizon line
+                ctx.strokeStyle = 'rgba(14, 116, 144, 0.28)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, horizonY);
+                ctx.lineTo(w, horizonY);
+                ctx.stroke();
+
+                // Shimmering reflection on water
+                if (glowFactor > 0.05) {
+                    for (let row = 0; row < 12; row++) {
+                        const prog = row / 12;
+                        const ry = horizonY + 6 + prog * (h - horizonY - 10);
+                        const halfSpan = (12 + prog * 55) * glowFactor;
+                        const shimmer = Math.sin(tick * 3.2 + row * 1.3) * 8;
+                        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.34 - prog * 0.22) * glowFactor})`;
+                        ctx.lineWidth = 1.6 + prog * 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(sunX - halfSpan + shimmer, ry);
+                        ctx.lineTo(sunX + halfSpan + shimmer, ry);
+                        ctx.stroke();
+                    }
+                }
+
+                // Gentle foreground waves
+                const waveDefs = [
+                    { y: horizonY + (h - horizonY) * 0.32, amp: 6, freq: 0.011, sp: 1.1, col: 'rgba(14, 165, 233, 0.14)' },
+                    { y: horizonY + (h - horizonY) * 0.65, amp: 9, freq: 0.015, sp: -1.4, col: 'rgba(2, 132, 199, 0.18)' }
+                ];
+                waveDefs.forEach(wv => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    for (let x = 0; x <= w; x += 20) {
+                        ctx.lineTo(x, wv.y + Math.sin(x * wv.freq + tick * wv.sp) * wv.amp);
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.closePath();
+                    ctx.fillStyle = wv.col;
+                    ctx.fill();
+                });
+
+                // 4. Seagulls flying toward the horizon (perspective shrinking as depth -> 0)
+                particles.forEach(g => {
+                    g.depth -= g.speed;
+                    if (g.depth <= 0.04) {
+                        g.depth = 1.0;
+                        g.x = w * (0.15 + Math.random() * 0.75);
+                        g.yOffset = (Math.random() - 0.5) * 60;
+                    }
+                    // Perspective convergence toward (sunX, horizonY - 12)
+                    const targetX = sunX + g.yOffset * 0.6;
+                    const targetY = horizonY - 10;
+                    const gx = targetX + (g.x - targetX) * g.depth;
+                    const gy = targetY - (h * 0.36) * (g.depth * g.depth) + Math.sin(tick * 2 + g.wing) * (5 * g.depth);
+                    const birdSize = Math.max(2.2, 13 * g.depth);
+                    const alpha = Math.min(0.58, 0.14 + g.depth * 0.48);
+                    drawDove(ctx, gx, gy, birdSize, Math.sin(tick * 4.5 + g.wing), `rgba(51, 65, 85, ${alpha})`);
+                });
+            }
+
+            function drawChaoticNebulaScene(w, h) {
+                particles.forEach(p => {
+                    if (p.kind === 'cloud') {
+                        p.x += p.vx + Math.sin(tick * 0.6 + p.phase) * 0.25;
+                        p.y += p.vy + Math.cos(tick * 0.5 + p.phase) * 0.25;
+                        p.rot += p.vrot;
+                        if (p.x < -p.rx) p.x = w + p.rx;
+                        if (p.x > w + p.rx) p.x = -p.rx;
+                        if (p.y < -p.ry) p.y = h + p.ry;
+                        if (p.y > h + p.ry) p.y = -p.ry;
+
+                        const pulse = 0.72 + 0.28 * Math.sin(tick * 1.1 + p.phase);
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.scale(1, p.ry / p.rx);
+                        ctx.globalAlpha = pulse;
+                        const grad = ctx.createRadialGradient(0, 0, p.rx * 0.08, 0, 0, p.rx);
+                        grad.addColorStop(0, p.pal[0]);
+                        grad.addColorStop(0.55, p.pal[1]);
+                        grad.addColorStop(1, p.pal[2]);
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.rx, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    } else {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+                        if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+                        const tw = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 3 + p.phase));
+                        ctx.fillStyle = `rgba(168, 85, 247, ${tw})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+            }
+
+            function drawMilkyWayScene(w, h) {
+                const startX = -w * 0.05, startY = h * 0.85;
+                const endX = w * 1.05, endY = h * 0.12;
+                const dx = endX - startX, dy = endY - startY;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = -dy / len, ny = dx / len;
+                const bandWidth = Math.min(w, h) * 0.22;
+
+                // Soft galactic dust glow along the diagonal band
+                ctx.save();
+                const angle = Math.atan2(dy, dx);
+                ctx.translate((startX + endX) / 2, (startY + endY) / 2);
+                ctx.rotate(angle);
+                const bandGrad = ctx.createLinearGradient(0, -bandWidth, 0, bandWidth);
+                bandGrad.addColorStop(0, 'rgba(99, 102, 241, 0)');
+                bandGrad.addColorStop(0.32, 'rgba(99, 102, 241, 0.08)');
+                bandGrad.addColorStop(0.5, 'rgba(236, 72, 153, 0.11)');
+                bandGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.08)');
+                bandGrad.addColorStop(1, 'rgba(99, 102, 241, 0)');
+                ctx.fillStyle = bandGrad;
+                ctx.fillRect(-len * 0.6, -bandWidth, len * 1.2, bandWidth * 2);
+                ctx.restore();
+
+                // Flowing stars inside the Milky Way stream + background stars
+                particles.forEach(p => {
+                    if (p.kind === 'band') {
+                        p.t = (p.t + 0.00035) % 1;
+                        const wave = Math.sin(p.t * Math.PI * 2 + tick * 0.35) * 24;
+                        const px = startX + dx * p.t + nx * (p.spread * bandWidth + wave);
+                        const py = startY + dy * p.t + ny * (p.spread * bandWidth + wave);
+                        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 2.4 + p.phase));
+                        ctx.fillStyle = `rgba(${p.hue}, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const alpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(tick * 1.8 + p.phase));
+                        ctx.fillStyle = `rgba(100, 116, 139, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+            }
+
             function drawMountainsScene(w, h) {
                 ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.68); ctx.lineTo(w * 0.18, h * 0.48);
                 ctx.lineTo(w * 0.36, h * 0.64); ctx.lineTo(w * 0.56, h * 0.42); ctx.lineTo(w * 0.76, h * 0.62);
@@ -909,6 +1174,12 @@
                     }
                 } else if (currentEffect === 'ocean') {
                     drawOceanScene(w, h);
+                } else if (currentEffect === 'sunrise-ocean') {
+                    drawSunriseOceanScene(w, h);
+                } else if (currentEffect === 'chaotic-nebula') {
+                    drawChaoticNebulaScene(w, h);
+                } else if (currentEffect === 'milky-way') {
+                    drawMilkyWayScene(w, h);
                 } else if (currentEffect === 'mountains') {
                     drawMountainsScene(w, h);
                 } else if (currentEffect === 'fractal') {
@@ -1319,12 +1590,28 @@
             s = s.replace(/\\url\{([^}]+)\}/g, (m, u) => storeLink(u, u));
             s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, l, u) => storeLink(u, l));
 
+            const FONT_CLASS_MAP = {
+                sans: 'font-sans',
+                serif: 'font-serif',
+                slab: 'font-slab',
+                mono: 'font-mono'
+            };
             for (let pass = 0; pass < 3; pass++) {
                 s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, (m, col, inner) => {
                     const c = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(col) ? col : 'inherit';
                     return `<span style="color:${c}">${inner}</span>`;
                 });
+                s = s.replace(/\[\[FONT:([a-zA-Z0-9_-]+)\]\]([\s\S]*?)\[\[\/FONT\]\]/gi, (m, fKey, inner) => {
+                    const cls = FONT_CLASS_MAP[fKey.toLowerCase()];
+                    if (cls) return `<span class="${cls}">${inner}</span>`;
+                    const safeFamily = fKey.replace(/[^a-zA-Z0-9 _-]/g, '');
+                    return `<span style="font-family:'${safeFamily}', sans-serif">${inner}</span>`;
+                });
             }
+            s = s.replace(/\[\[TAB(?::(\d+))?\]\]/gi, (_, n) => {
+                const count = Math.max(1, Math.min(12, Number(n || 1)));
+                return `<span class="inline-block" style="width:${count * 2}em"></span>`;
+            });
             s = s.replace(/~~([\s\S]+?)~~/g, '<del class="line-through opacity-80">$1</del>');
             s = s.replace(/\*\*\*([\s\S]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
@@ -1396,6 +1683,19 @@
             const tables = tablesMap || {};
             const specialBlocks = [];
             let working = text;
+
+            working = working.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
+                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="my-3 ${alignCls}">${formatRichMathText(body.trim(), tables)}</div>`);
+                return token;
+            });
+
+            working = working.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="my-3" style="padding-left:${pad}">${formatRichMathText(body.trim(), tables)}</div>`);
+                return token;
+            });
 
             working = working.replace(/\[\[BOX:([^\]]*)\]\]([\s\S]*?)\[\[\/BOX\]\]/gi, (m, meta, body) => {
                 const [st = 'card', col = 'teal', ...titleParts] = meta.split('|').map(x => x.trim());

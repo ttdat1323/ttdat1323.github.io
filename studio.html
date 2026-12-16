@@ -275,6 +275,9 @@
                                 <option value="fractal">🌿 Fractal Tree</option>
                                 <option value="network">🕸️ Network Graph</option>
                                 <option value="ocean">🌊 Ocean &amp; Seagulls</option>
+                                <option value="sunrise-ocean">🌅 Ocean Sunrise/Sunset &amp; Horizon Gulls</option>
+                                <option value="chaotic-nebula">🌌 Cosmic Chaotic Nebulae</option>
+                                <option value="milky-way">🌠 Milky Way Galaxy</option>
                                 <option value="mountains">🏔️ Mountains &amp; Mist</option>
                                 <option value="wind">🍃 Gentle Breeze</option>
                                 <option value="rain">🌧️ Light Rain</option>
@@ -326,7 +329,58 @@
                             <button type="button" onclick="toggleImageBuilder()" class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-300 hover:bg-purple-100"><i class="fas fa-images mr-1"></i>+ Chèn / Paste Hình</button>
                             <button type="button" onclick="insertSnippet('heading')" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">+ Heading TOC</button>
                             <button type="button" onclick="insertSnippet('pdf')" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">+ PDF Lật trang</button>
+                            <button type="button" onclick="toggleLinkBuilder()" class="px-2.5 py-1 rounded-md bg-cyan-50 text-cyan-800 border border-cyan-300 hover:bg-cyan-100"><i class="fas fa-link mr-1"></i>+ Chèn Link</button>
+                            <button type="button" onclick="toggleIconPicker()" class="px-2.5 py-1 rounded-md bg-pink-50 text-pink-800 border border-pink-300 hover:bg-pink-100"><i class="fas fa-icons mr-1"></i>+ Icon</button>
+                            <span class="inline-flex items-center rounded-md border border-slate-300 bg-white overflow-hidden">
+                                <button type="button" onclick="wrapSelectionWithAlign('left')" title="Canh trái" class="px-2 py-1 text-slate-700 hover:bg-slate-100 border-r border-slate-200"><i class="fas fa-align-left"></i></button>
+                                <button type="button" onclick="wrapSelectionWithAlign('center')" title="Canh giữa" class="px-2 py-1 text-slate-700 hover:bg-slate-100 border-r border-slate-200"><i class="fas fa-align-center"></i></button>
+                                <button type="button" onclick="wrapSelectionWithAlign('right')" title="Canh phải" class="px-2 py-1 text-slate-700 hover:bg-slate-100 border-r border-slate-200"><i class="fas fa-align-right"></i></button>
+                                <button type="button" onclick="wrapSelectionWithAlign('justify')" title="Canh đều 2 bên" class="px-2 py-1 text-slate-700 hover:bg-slate-100 border-r border-slate-200"><i class="fas fa-align-justify"></i></button>
+                                <button type="button" onclick="insertTabIndent()" title="Thụt đầu dòng (Tab)" class="px-2 py-1 text-slate-700 hover:bg-slate-100"><i class="fas fa-indent mr-0.5"></i>Tab</button>
+                            </span>
+                            <select id="toolbar-font-select" onchange="applyFontSelection(this.value); this.value='';" title="Đổi Font chữ cho đoạn đang chọn" class="px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer hover:border-hyde-accent">
+                                <option value="">Aa Font chữ...</option>
+                                <option value="sans">Sans-serif (Noto Sans)</option>
+                                <option value="serif">Serif (Georgia cổ điển)</option>
+                                <option value="slab">Roboto Slab (Tiêu đề)</option>
+                                <option value="mono">Monospace (Fira Code)</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <!-- KHUNG CHÈN LINK NHANH -->
+                    <div id="link-builder-panel" class="hidden p-3.5 rounded-xl bg-cyan-50/80 border border-cyan-200 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-slab font-bold text-cyan-900"><i class="fas fa-link mr-1.5"></i>Chèn Liên kết (URL / File PDF)</span>
+                            <button type="button" onclick="toggleLinkBuilder()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="grid sm:grid-cols-12 gap-2 items-end">
+                            <div class="sm:col-span-5">
+                                <label class="block font-bold text-slate-600 mb-1">Chữ hiển thị (Label)</label>
+                                <input id="lk-label" type="text" placeholder="VD: My Erdős number is 4." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label class="block font-bold text-slate-600 mb-1">Đường dẫn URL / Tên file PDF</label>
+                                <input id="lk-url" type="text" placeholder="https://... hoặc ten-file.pdf" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="button" onclick="insertCustomLink()" class="w-full px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold shadow-sm">
+                                    Chèn Link
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KHUNG CHỌN BIỂU TƯỢNG ICON NHANH -->
+                    <div id="icon-picker-panel" class="hidden p-3.5 rounded-xl bg-pink-50/80 border border-pink-200 space-y-2.5 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-slab font-bold text-pink-900"><i class="fas fa-icons mr-1.5"></i>Chọn Biểu tượng Icon &amp; Emoji (bấm để chèn ngay)</span>
+                            <div class="flex items-center gap-2">
+                                <input id="icon-search-input" type="text" oninput="renderIconPickerGrid(this.value)" placeholder="Tìm icon (book, math, star...)" class="px-2.5 py-1 rounded-lg border border-pink-300 bg-white text-xs">
+                                <button type="button" onclick="toggleIconPicker()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div id="icon-picker-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-44 overflow-y-auto p-1 bg-white rounded-lg border border-pink-200"></div>
                     </div>
 
                     <!-- KHUNG TẠO KHUNG NHẤN TRONG BÀI ([[BOX:...]]) -->
@@ -754,6 +808,9 @@
                 'puppies-flowers': '🐶 5 Puppies & Flowers',
                 dog: '🐕 Single Puppy',
                 ocean: '🌊 Ocean & Seagulls',
+                'sunrise-ocean': '🌅 Ocean Sunrise/Sunset & Gulls',
+                'chaotic-nebula': '🌌 Cosmic Chaotic Nebulae',
+                'milky-way': '🌠 Milky Way Galaxy',
                 mountains: '🏔️ Mountains & Mist',
                 network: '🕸️ Network Graph',
                 fractal: '🌿 Fractal Tree',
@@ -880,6 +937,70 @@
                 } else if (type === 'starry') {
                     for (let i = 0; i < 40; i++) {
                         particles.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.6, phase: Math.random() * Math.PI * 2 });
+                    }
+                } else if (type === 'sunrise-ocean') {
+                    for (let i = 0; i < 9; i++) {
+                        particles.push({
+                            depth: 0.25 + Math.random() * 0.75,
+                            x: Math.random() * w,
+                            yOffset: (Math.random() - 0.5) * 45,
+                            wing: Math.random() * Math.PI * 2,
+                            speed: 0.0025 + Math.random() * 0.0025
+                        });
+                    }
+                } else if (type === 'chaotic-nebula') {
+                    const palettes = [
+                        ['rgba(168, 85, 247, 0.22)', 'rgba(236, 72, 153, 0.12)', 'rgba(59, 130, 246, 0)'],
+                        ['rgba(14, 165, 233, 0.22)', 'rgba(16, 185, 129, 0.12)', 'rgba(99, 102, 241, 0)'],
+                        ['rgba(244, 63, 94, 0.20)', 'rgba(245, 158, 11, 0.11)', 'rgba(139, 92, 246, 0)']
+                    ];
+                    for (let i = 0; i < 8; i++) {
+                        particles.push({
+                            kind: 'cloud',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.45,
+                            vy: (Math.random() - 0.5) * 0.45,
+                            rx: 65 + Math.random() * 85,
+                            ry: 45 + Math.random() * 65,
+                            rot: Math.random() * Math.PI * 2,
+                            vrot: (Math.random() - 0.5) * 0.008,
+                            phase: Math.random() * Math.PI * 2,
+                            pal: palettes[i % palettes.length]
+                        });
+                    }
+                    for (let i = 0; i < 36; i++) {
+                        particles.push({
+                            kind: 'spark',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 0.35,
+                            vy: (Math.random() - 0.5) * 0.35,
+                            r: 0.8 + Math.random() * 1.5,
+                            phase: Math.random() * Math.PI * 2
+                        });
+                    }
+                } else if (type === 'milky-way') {
+                    for (let i = 0; i < 130; i++) {
+                        const t = Math.random();
+                        const spread = (Math.random() - 0.5) * (Math.random() - 0.5) * 2.2;
+                        particles.push({
+                            kind: 'band',
+                            t,
+                            spread,
+                            r: 0.6 + Math.random() * 1.5,
+                            phase: Math.random() * Math.PI * 2,
+                            hue: i % 5 === 0 ? '253, 224, 71' : (i % 3 === 0 ? '147, 197, 253' : '226, 232, 240')
+                        });
+                    }
+                    for (let i = 0; i < 25; i++) {
+                        particles.push({
+                            kind: 'bg',
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            r: 0.7 + Math.random() * 1.2,
+                            phase: Math.random() * Math.PI * 2
+                        });
                     }
                 }
             }
@@ -1015,6 +1136,123 @@
                     particles.forEach(b => {
                         b.x += b.vx; if (b.x > w + 20) b.x = -20;
                         drawDove(ctx, b.x, b.y + Math.sin(tick * 1.5 + b.wing) * 5, b.size, Math.sin(tick * 3.5 + b.wing));
+                    });
+                } else if (currentEffect === 'sunrise-ocean') {
+                    const horizonY = h * 0.68;
+                    const cycle = tick * 0.28;
+                    const sinVal = Math.sin(cycle);
+                    const sunX = w * 0.62 + Math.cos(cycle) * (w * 0.14);
+                    const sunY = horizonY - sinVal * (h * 0.34);
+                    const altitude = Math.max(0, sinVal);
+                    const glowFactor = Math.max(0, Math.min(1, (sinVal + 0.22) / 1.22));
+
+                    if (glowFactor > 0.01) {
+                        const skyGrad = ctx.createRadialGradient(sunX, Math.min(sunY, horizonY), 6, sunX, horizonY, Math.max(w, h) * 0.65);
+                        skyGrad.addColorStop(0, `rgba(251, ${Math.round(146 + altitude * 70)}, ${Math.round(60 + altitude * 80)}, ${0.38 * glowFactor})`);
+                        skyGrad.addColorStop(0.5, `rgba(244, 114, 182, ${0.16 * glowFactor * (1 - altitude * 0.5)})`);
+                        skyGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+                        ctx.fillStyle = skyGrad;
+                        ctx.fillRect(0, 0, w, horizonY);
+                    }
+
+                    ctx.save();
+                    ctx.beginPath(); ctx.rect(0, 0, w, horizonY); ctx.clip();
+                    const sunR = Math.min(w, h) * 0.065;
+                    const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 3.2);
+                    sunHalo.addColorStop(0, 'rgba(254, 240, 138, 0.88)');
+                    sunHalo.addColorStop(0.4, 'rgba(251, 146, 60, 0.45)');
+                    sunHalo.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                    ctx.fillStyle = sunHalo;
+                    ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 3.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = altitude > 0.45 ? 'rgba(254, 249, 195, 0.94)' : 'rgba(253, 186, 116, 0.92)';
+                    ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+
+                    ctx.fillStyle = `rgba(2, 132, 199, ${0.24 + glowFactor * 0.08})`;
+                    ctx.fillRect(0, horizonY, w, h - horizonY);
+                    if (glowFactor > 0.05) {
+                        for (let row = 0; row < 8; row++) {
+                            const prog = row / 8;
+                            const ry = horizonY + 4 + prog * (h - horizonY - 8);
+                            const halfSpan = (8 + prog * 34) * glowFactor;
+                            const shimmer = Math.sin(tick * 3.2 + row * 1.3) * 5;
+                            ctx.strokeStyle = `rgba(254, 240, 138, ${(0.36 - prog * 0.22) * glowFactor})`;
+                            ctx.lineWidth = 1.4 + prog;
+                            ctx.beginPath();
+                            ctx.moveTo(sunX - halfSpan + shimmer, ry);
+                            ctx.lineTo(sunX + halfSpan + shimmer, ry);
+                            ctx.stroke();
+                        }
+                    }
+
+                    particles.forEach(g => {
+                        g.depth -= g.speed;
+                        if (g.depth <= 0.05) {
+                            g.depth = 1.0;
+                            g.x = w * (0.15 + Math.random() * 0.75);
+                            g.yOffset = (Math.random() - 0.5) * 40;
+                        }
+                        const targetX = sunX + g.yOffset * 0.5;
+                        const targetY = horizonY - 8;
+                        const gx = targetX + (g.x - targetX) * g.depth;
+                        const gy = targetY - (h * 0.34) * (g.depth * g.depth) + Math.sin(tick * 2 + g.wing) * (3.5 * g.depth);
+                        const birdSize = Math.max(2, 9 * g.depth);
+                        drawDove(ctx, gx, gy, birdSize, Math.sin(tick * 4.5 + g.wing));
+                    });
+                } else if (currentEffect === 'chaotic-nebula') {
+                    particles.forEach(p => {
+                        if (p.kind === 'cloud') {
+                            p.x += p.vx + Math.sin(tick * 0.6 + p.phase) * 0.2;
+                            p.y += p.vy + Math.cos(tick * 0.5 + p.phase) * 0.2;
+                            p.rot += p.vrot;
+                            if (p.x < -p.rx) p.x = w + p.rx; if (p.x > w + p.rx) p.x = -p.rx;
+                            if (p.y < -p.ry) p.y = h + p.ry; if (p.y > h + p.ry) p.y = -p.ry;
+                            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, p.ry / p.rx);
+                            ctx.globalAlpha = 0.75 + 0.25 * Math.sin(tick * 1.1 + p.phase);
+                            const grad = ctx.createRadialGradient(0, 0, p.rx * 0.08, 0, 0, p.rx);
+                            grad.addColorStop(0, p.pal[0]); grad.addColorStop(0.55, p.pal[1]); grad.addColorStop(1, p.pal[2]);
+                            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, p.rx, 0, Math.PI * 2); ctx.fill();
+                            ctx.restore();
+                        } else {
+                            p.x += p.vx; p.y += p.vy;
+                            if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+                            if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+                            const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 3 + p.phase));
+                            ctx.fillStyle = `rgba(168, 85, 247, ${tw})`;
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                        }
+                    });
+                } else if (currentEffect === 'milky-way') {
+                    const startX = -w * 0.05, startY = h * 0.85, endX = w * 1.05, endY = h * 0.12;
+                    const dx = endX - startX, dy = endY - startY, len = Math.hypot(dx, dy) || 1;
+                    const nx = -dy / len, ny = dx / len, bandWidth = Math.min(w, h) * 0.24;
+                    ctx.save();
+                    ctx.translate((startX + endX) / 2, (startY + endY) / 2);
+                    ctx.rotate(Math.atan2(dy, dx));
+                    const bandGrad = ctx.createLinearGradient(0, -bandWidth, 0, bandWidth);
+                    bandGrad.addColorStop(0, 'rgba(99, 102, 241, 0)');
+                    bandGrad.addColorStop(0.35, 'rgba(99, 102, 241, 0.12)');
+                    bandGrad.addColorStop(0.5, 'rgba(236, 72, 153, 0.15)');
+                    bandGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.12)');
+                    bandGrad.addColorStop(1, 'rgba(99, 102, 241, 0)');
+                    ctx.fillStyle = bandGrad;
+                    ctx.fillRect(-len * 0.6, -bandWidth, len * 1.2, bandWidth * 2);
+                    ctx.restore();
+
+                    particles.forEach(p => {
+                        if (p.kind === 'band') {
+                            p.t = (p.t + 0.0004) % 1;
+                            const wave = Math.sin(p.t * Math.PI * 2 + tick * 0.4) * 14;
+                            const px = startX + dx * p.t + nx * (p.spread * bandWidth + wave);
+                            const py = startY + dy * p.t + ny * (p.spread * bandWidth + wave);
+                            const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 2.4 + p.phase));
+                            ctx.fillStyle = `rgba(${p.hue}, ${alpha})`;
+                            ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+                        } else {
+                            const alpha = 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(tick * 1.8 + p.phase));
+                            ctx.fillStyle = `rgba(100, 116, 139, ${alpha})`;
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                        }
                     });
                 } else if (currentEffect === 'mountains') {
                     ctx.fillStyle = 'rgba(63, 98, 18, 0.20)';
@@ -1232,6 +1470,15 @@
                 return k;
             };
 
+            // 0. Canh lề & Thụt lề khối [[ALIGN:...]] / [[INDENT:...]]
+            raw = raw.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
+                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
+                return storeBlock(`<div class="my-2.5 ${alignCls}">${quickRender(body.trim(), tables)}</div>`);
+            });
+            raw = raw.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
+                return storeBlock(`<div class="my-2.5" style="padding-left:${pad}">${quickRender(body.trim(), tables)}</div>`);
+            });
+
             // 1. Khung tuỳ chỉnh [[BOX:style|color|title]]...[[/BOX]]
             raw = raw.replace(/\[\[BOX:([^\]]*)\]\]([\s\S]*?)\[\[\/BOX\]\]/gi, (m, meta, body) => {
                 const [st = 'card', col = 'teal', ...titleParts] = meta.split('|').map(x => x.trim());
@@ -1308,6 +1555,20 @@
 
             s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)/g, (m, u1, l1, l2, u2) => `<a href="${u1 || u2}" target="_blank" class="text-hyde-accent underline font-semibold">${l1 || l2}</a>`);
             s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+            s = s.replace(/\[\[FONT:([a-zA-Z0-9_-]+)\]\]([\s\S]*?)\[\[\/FONT\]\]/gi, (m, fKey, inner) => {
+                const map = { sans: 'font-sans', serif: 'font-serif', slab: 'font-slab', mono: 'font-mono' };
+                const cls = map[fKey.toLowerCase()];
+                return cls ? `<span class="${cls}">${inner}</span>` : `<span style="font-family:'${fKey}', sans-serif">${inner}</span>`;
+            });
+            s = s.replace(/\[\[TAB(?::(\d+))?\]\]/gi, (_, n) => {
+                const count = Math.max(1, Math.min(12, Number(n || 1)));
+                return `<span class="inline-block" style="width:${count * 2}em"></span>`;
+            });
+            s = s.replace(/\[\[ICON:\s*([a-zA-Z0-9\-]+)(?:\s*\|\s*([#a-zA-Z0-9]+))?\s*\]\]/gi, (m, iconCls, col) => {
+                const safeIcon = /^fa-[a-z0-9-]+$/i.test(iconCls) ? iconCls : 'fa-star';
+                const safeCol = col ? ` style="color:${col}"` : '';
+                return `<i class="fas ${safeIcon} mr-1"${safeCol}></i>`;
+            });
             s = s.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
             s = s.replace(/\*\*\*([\s\S]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
@@ -1370,6 +1631,126 @@
             ta.focus();
             ta.selectionStart = ta.selectionEnd = start + snippet.length;
             updateLivePreview();
+        }
+
+        function wrapSelectionWithAlign(dir) {
+            const ta = document.getElementById('f-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.slice(start, end) || 'Nội dung canh lề...';
+            const wrapped = `\n[[ALIGN:${dir}]]\n${selected}\n[[/ALIGN]]\n`;
+            ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + wrapped.length;
+            updateLivePreview();
+        }
+
+        function insertTabIndent() {
+            insertAtCursor('[[TAB]] ');
+        }
+
+        function applyFontSelection(fontKey) {
+            if (!fontKey) return;
+            const ta = document.getElementById('f-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.slice(start, end) || 'Văn bản đổi font...';
+            const wrapped = `[[FONT:${fontKey}]]${selected}[[/FONT]]`;
+            ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + wrapped.length;
+            updateLivePreview();
+        }
+
+        function toggleLinkBuilder() {
+            const panel = document.getElementById('link-builder-panel');
+            const willShow = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (willShow) {
+                const ta = document.getElementById('f-content');
+                const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim();
+                if (sel) document.getElementById('lk-label').value = sel;
+                document.getElementById('lk-url').focus();
+            }
+        }
+
+        function insertCustomLink() {
+            const label = document.getElementById('lk-label').value.trim();
+            const url = document.getElementById('lk-url').value.trim();
+            if (!url) {
+                showToast('Vui lòng nhập đường dẫn URL hoặc tên file PDF!', 'err');
+                return;
+            }
+            const display = label || url;
+            insertAtCursor(`[${display}](${url})`);
+            document.getElementById('lk-label').value = '';
+            document.getElementById('lk-url').value = '';
+            document.getElementById('link-builder-panel').classList.add('hidden');
+            showToast('Đã chèn liên kết vào bài!');
+        }
+
+        const STUDIO_ICONS = [
+            { code: '📖', label: 'book read', isEmoji: true },
+            { code: '📐', label: 'math geometry triangle', isEmoji: true },
+            { code: '💡', label: 'idea lightbulb problem', isEmoji: true },
+            { code: '✅', label: 'check solved done', isEmoji: true },
+            { code: '⚠️', label: 'warning note remark', isEmoji: true },
+            { code: '📌', label: 'pin important fact', isEmoji: true },
+            { code: '🎓', label: 'graduation academic phd', isEmoji: true },
+            { code: '🔬', label: 'research science lab', isEmoji: true },
+            { code: '✨', label: 'sparkle star highlight', isEmoji: true },
+            { code: '🎯', label: 'target goal', isEmoji: true },
+            { code: '📝', label: 'note write edit', isEmoji: true },
+            { code: '🔥', label: 'hot fire key', isEmoji: true },
+            { code: 'fa-book-open', label: 'book open read', isEmoji: false },
+            { code: 'fa-lightbulb', label: 'lightbulb idea problem', isEmoji: false },
+            { code: 'fa-check-circle', label: 'check circle solved', isEmoji: false },
+            { code: 'fa-exclamation-circle', label: 'warning alert note', isEmoji: false },
+            { code: 'fa-star', label: 'star favorite', isEmoji: false },
+            { code: 'fa-graduation-cap', label: 'graduation cap phd', isEmoji: false },
+            { code: 'fa-atom', label: 'atom science math', isEmoji: false },
+            { code: 'fa-square-root-alt', label: 'square root math', isEmoji: false },
+            { code: 'fa-infinity', label: 'infinity math', isEmoji: false },
+            { code: 'fa-award', label: 'award prize olympiad', isEmoji: false },
+            { code: 'fa-university', label: 'university unsw', isEmoji: false },
+            { code: 'fa-link', label: 'link url', isEmoji: false }
+        ];
+
+        function toggleIconPicker() {
+            const panel = document.getElementById('icon-picker-panel');
+            const willShow = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (willShow) {
+                renderIconPickerGrid('');
+                document.getElementById('icon-search-input')?.focus();
+            }
+        }
+
+        function renderIconPickerGrid(filterText = '') {
+            const grid = document.getElementById('icon-picker-grid');
+            if (!grid) return;
+            const q = filterText.trim().toLowerCase();
+            const items = STUDIO_ICONS.filter(it => !q || it.code.toLowerCase().includes(q) || it.label.includes(q));
+            grid.innerHTML = items.map(it => {
+                const visual = it.isEmoji
+                    ? `<span class="text-base">${it.code}</span>`
+                    : `<i class="fas ${it.code} text-hyde-accent text-sm"></i>`;
+                const shortLbl = it.isEmoji ? it.label.split(' ')[0] : it.code.replace('fa-', '');
+                return `<button type="button" onclick="pickStudioIcon('${it.code}', ${it.isEmoji})" title="${it.code}"
+                    class="p-1.5 rounded-lg border border-slate-200 hover:border-pink-400 hover:bg-pink-50 flex flex-col items-center justify-center gap-0.5 transition">
+                    ${visual}
+                    <span class="text-[9px] text-slate-500 truncate w-full text-center">${shortLbl}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function pickStudioIcon(code, isEmoji) {
+            if (currentTab === 'about' && !isEmoji) {
+                document.getElementById('f-icon').value = code;
+                showToast(`Đã điền icon "${code}" vào mục About!`);
+            } else {
+                insertAtCursor(isEmoji ? `${code} ` : `[[ICON:${code}]] `);
+            }
         }
 
         function insertSnippet(type) {
@@ -2583,6 +2964,14 @@
             document.getElementById('gh-repo').value = localStorage.getItem('gh_repo') || 'ttdat1323/ttdat1323.github.io';
             document.getElementById('gh-branch').value = localStorage.getItem('gh_branch') || 'main';
             document.getElementById('gh-token').value = localStorage.getItem('gh_token') || '';
+
+            // Hỗ trợ bấm phím Tab trực tiếp trong ô soạn thảo để thụt đầu dòng
+            document.getElementById('f-content')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    insertAtCursor('[[TAB]] ');
+                }
+            });
 
             // Bắt sự kiện dán nhiều ảnh cùng lúc (Ctrl+V / Cmd+V) toàn trang khi đang ở workspace soạn thảo
             document.addEventListener('paste', (e) => {
