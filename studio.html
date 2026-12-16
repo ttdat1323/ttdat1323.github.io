@@ -288,6 +288,7 @@
                             <optgroup label="Seasonal &amp; Playful">
                                 <option value="puppies-flowers">🐶 5 Puppies &amp; Flowers</option>
                                 <option value="dog">🐕 Single Puppy</option>
+                                <option value="dog-fetch">🌳 Owner &amp; Puppy Fetch on Lawn</option>
                                 <option value="valentine">💖 Valentine Hearts</option>
                                 <option value="christmas">❄️ Christmas Snow</option>
                                 <option value="tet">🌼 Spring Blossoms</option>
@@ -345,7 +346,40 @@
                                 <option value="slab">Roboto Slab (Tiêu đề)</option>
                                 <option value="mono">Monospace (Fira Code)</option>
                             </select>
+                            <span class="inline-flex items-center rounded-md border border-slate-300 bg-white overflow-hidden">
+                                <button type="button" onclick="wrapInlineFormat('bold')" title="In đậm (**...**)" class="px-2.5 py-1 text-slate-800 font-extrabold hover:bg-slate-100 border-r border-slate-200">B</button>
+                                <button type="button" onclick="wrapInlineFormat('italic')" title="In nghiêng (*...*)" class="px-2.5 py-1 text-slate-800 italic font-serif font-bold hover:bg-slate-100 border-r border-slate-200">I</button>
+                                <button type="button" onclick="wrapInlineFormat('underline')" title="Gạch dưới ([[U]]...[[/U]])" class="px-2.5 py-1 text-slate-800 underline font-bold hover:bg-slate-100 border-r border-slate-200">U</button>
+                                <button type="button" onclick="toggleColorPalette('text')" title="Chọn màu chữ (16 màu)" class="px-2.5 py-1 text-slate-700 hover:bg-slate-100 border-r border-slate-200 flex items-center gap-1">
+                                    <span class="font-bold text-rose-600 underline decoration-2">A</span>
+                                    <span class="text-[10px]">Màu chữ</span>
+                                </button>
+                                <button type="button" onclick="toggleColorPalette('bg')" title="Tô màu nền chữ / đoạn văn (16 màu)" class="px-2.5 py-1 text-slate-700 hover:bg-slate-100 flex items-center gap-1">
+                                    <i class="fas fa-highlighter text-amber-500"></i>
+                                    <span class="text-[10px]">Tô màu nền</span>
+                                </button>
+                            </span>
                         </div>
+                    </div>
+
+                    <!-- BẢNG CHỌN 16 MÀU CHỮ & TÔ MÀU NỀN ĐOẠN VĂN -->
+                    <div id="color-picker-panel" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2.5 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="color-picker-title" class="font-slab font-bold text-slate-800"><i class="fas fa-palette text-hyde-accent mr-1.5"></i>Chọn Màu chữ (16 màu)</span>
+                                <div class="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden text-[11px] font-bold">
+                                    <button type="button" id="cp-mode-text" onclick="toggleColorPalette('text', true)" class="px-2.5 py-1 bg-hyde-accent text-white">Màu chữ</button>
+                                    <button type="button" id="cp-mode-bg" onclick="toggleColorPalette('bg', true)" class="px-2.5 py-1 text-slate-600 hover:bg-slate-100">Tô màu nền</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <label id="cp-block-mode-wrap" class="hidden inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                                    <input id="cp-whole-block" type="checkbox" checked class="rounded text-hyde-accent"> Tô cả khối đoạn văn (<code>[[BG:...]]</code>)
+                                </label>
+                                <button type="button" onclick="document.getElementById('color-picker-panel').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div id="color-swatches-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
                     </div>
 
                     <!-- KHUNG CHÈN LINK NHANH -->
@@ -807,6 +841,7 @@
                 'pi-digits': '🥧 Pi Spiral & Digits',
                 'puppies-flowers': '🐶 5 Puppies & Flowers',
                 dog: '🐕 Single Puppy',
+                'dog-fetch': '🌳 Owner & Puppy Fetch on Lawn',
                 ocean: '🌊 Ocean & Seagulls',
                 'sunrise-ocean': '🌅 Ocean Sunrise/Sunset & Gulls',
                 'chaotic-nebula': '🌌 Cosmic Chaotic Nebulae',
@@ -836,7 +871,211 @@
             let bursts = [];
             let miniPuppies = [];
             let miniFlowers = [];
+            let fetchState = null;
             let tick = 0;
+
+            function resetPreviewFetchState(w) {
+                const baseW = w || 400;
+                const ownerX = Math.max(42, Math.min(72, baseW * 0.14));
+                fetchState = {
+                    phase: 'windup',
+                    timer: 0,
+                    throwCount: 0,
+                    ownerX: ownerX,
+                    armAngle: -0.4,
+                    dogX: ownerX + 34,
+                    dogDir: 1,
+                    dogBounce: 0,
+                    stickX: ownerX + 14,
+                    stickY: 0,
+                    stickStartX: ownerX + 14,
+                    stickStartY: 0,
+                    stickTargetX: ownerX + 110,
+                    stickAngle: 0.3,
+                    flightT: 0,
+                    flightDur: 40
+                };
+            }
+
+            function drawPreviewStick(ctx, x, y, angle) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-8, 0);
+                ctx.lineTo(8, 0);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawPreviewFetchPuppy(ctx, x, groundY, dir, bounce, hasStick) {
+                const hop = Math.abs(Math.sin(bounce)) * 3.5;
+                const y = groundY - 9 - hop;
+                const legSwing = Math.sin(bounce) * 4;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(dir, 1);
+
+                // Tail
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-9, -1);
+                ctx.lineTo(-14, -8 + Math.sin(tick * 14) * 3);
+                ctx.stroke();
+
+                // Legs
+                ctx.beginPath();
+                ctx.moveTo(-5, 3); ctx.lineTo(-7 - legSwing, 9);
+                ctx.moveTo(6, 3);  ctx.lineTo(8 + legSwing, 9);
+                ctx.stroke();
+
+                // Body & Head
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath(); ctx.ellipse(0, 0, 10, 5.8, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(10, -5, 5.8, 0, Math.PI * 2); ctx.fill();
+
+                // Muzzle & Ear
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.ellipse(15, -4, 3.8, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath(); ctx.ellipse(7, -5, 2.2, 4.5, 0.2, 0, Math.PI * 2); ctx.fill();
+
+                if (hasStick) drawPreviewStick(ctx, 17, -3, 0.12);
+                ctx.restore();
+            }
+
+            function drawDogFetchPreview(ctx, w, h) {
+                if (!fetchState) resetPreviewFetchState(w);
+                const st = fetchState;
+                st.ownerX = Math.max(42, Math.min(72, w * 0.14));
+                const groundY = h - 16;
+                const treeX = Math.max(24, st.ownerX - 20);
+
+                // Green lawn
+                const grassGrad = ctx.createLinearGradient(0, groundY - 4, 0, h);
+                grassGrad.addColorStop(0, 'rgba(101, 163, 13, 0.26)');
+                grassGrad.addColorStop(1, 'rgba(54, 83, 20, 0.44)');
+                ctx.fillStyle = grassGrad;
+                ctx.fillRect(0, groundY - 3, w, h - groundY + 3);
+
+                // Tree trunk & canopy
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
+                ctx.fillRect(treeX - 5, groundY - 76, 10, 78);
+                const sway = Math.sin(tick * 1.3) * 2;
+                [
+                    { dx: -12 + sway, dy: -82, r: 24, col: 'rgba(63, 98, 18, 0.50)' },
+                    { dx: 16 + sway,  dy: -80, r: 27, col: 'rgba(77, 124, 15, 0.52)' },
+                    { dx: 2 + sway,   dy: -96, r: 30, col: 'rgba(101, 163, 13, 0.54)' }
+                ].forEach(cl => {
+                    ctx.fillStyle = cl.col;
+                    ctx.beginPath(); ctx.arc(treeX + cl.dx, groundY + cl.dy, cl.r, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // Owner under canopy
+                const ox = st.ownerX, oy = groundY;
+                ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(ox - 2, oy - 18); ctx.lineTo(ox - 4, oy);
+                ctx.moveTo(ox + 2, oy - 18); ctx.lineTo(ox + 5, oy); ctx.stroke();
+
+                ctx.fillStyle = '#0ea5e9';
+                ctx.fillRect(ox - 5, oy - 35, 10, 18);
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath(); ctx.arc(ox, oy - 41, 5.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#334155';
+                ctx.beginPath(); ctx.arc(ox - 1, oy - 42.5, 5.8, Math.PI, Math.PI * 2); ctx.fill();
+
+                const shoulderX = ox + 2, shoulderY = oy - 32;
+                const handX = shoulderX + Math.cos(st.armAngle) * 14;
+                const handY = shoulderY + Math.sin(st.armAngle) * 14;
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.8;
+                ctx.beginPath(); ctx.moveTo(shoulderX, shoulderY); ctx.lineTo(handX, handY); ctx.stroke();
+
+                const minThrow = Math.min(95, w * 0.24);
+                const maxThrow = Math.max(minThrow + 40, w - st.ownerX - 35);
+                const stepDist = Math.max(35, (maxThrow - minThrow) / 4);
+                const desiredTarget = st.ownerX + Math.min(maxThrow, minThrow + st.throwCount * stepDist);
+
+                st.timer++;
+                if (st.phase === 'windup') {
+                    const p = Math.min(1, st.timer / 30);
+                    st.armAngle = -0.3 - p * 1.9;
+                    st.stickX = handX; st.stickY = handY;
+                    st.dogBounce += 0.22;
+                    drawPreviewStick(ctx, st.stickX, st.stickY, st.armAngle + Math.PI / 2);
+                    drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, st.dogBounce, false);
+                    if (st.timer >= 30) {
+                        st.phase = 'flying'; st.timer = 0; st.flightT = 0;
+                        st.stickStartX = handX; st.stickStartY = handY;
+                        st.stickTargetX = desiredTarget;
+                        st.flightDur = Math.max(34, Math.round((st.stickTargetX - st.stickStartX) / 6));
+                    }
+                } else if (st.phase === 'flying') {
+                    st.armAngle = Math.min(0.45, st.armAngle + 0.28);
+                    st.flightT++;
+                    const u = Math.min(1, st.flightT / st.flightDur);
+                    const arcH = Math.min(h * 0.32, 45 + (st.stickTargetX - st.stickStartX) * 0.22);
+                    st.stickX = st.stickStartX + (st.stickTargetX - st.stickStartX) * u;
+                    st.stickY = st.stickStartY * (1 - u) + (groundY - 3) * u - 4 * arcH * u * (1 - u);
+                    st.stickAngle += 0.24;
+                    const sp = 2.8 + Math.min(2.0, st.throwCount * 0.3);
+                    if (st.dogX < st.stickTargetX - 14) {
+                        st.dogX = Math.min(st.stickTargetX - 14, st.dogX + sp);
+                        st.dogBounce += 0.38;
+                    }
+                    drawPreviewStick(ctx, st.stickX, st.stickY, st.stickAngle);
+                    drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, st.dogBounce, false);
+                    if (u >= 1) {
+                        st.stickX = st.stickTargetX; st.stickY = groundY - 2; st.stickAngle = 0.08;
+                        st.phase = 'run_to_stick'; st.timer = 0;
+                    }
+                } else if (st.phase === 'run_to_stick') {
+                    st.armAngle += (0.85 - st.armAngle) * 0.1;
+                    const sp = 3.0 + Math.min(2.2, st.throwCount * 0.3);
+                    if (st.dogX < st.stickX - 12) {
+                        st.dogX = Math.min(st.stickX - 12, st.dogX + sp);
+                        st.dogBounce += 0.4;
+                        drawPreviewStick(ctx, st.stickX, st.stickY, st.stickAngle);
+                        drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, st.dogBounce, false);
+                    } else {
+                        st.phase = 'pickup'; st.timer = 0;
+                        drawPreviewStick(ctx, st.stickX, st.stickY, st.stickAngle);
+                        drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, 0, false);
+                    }
+                } else if (st.phase === 'pickup') {
+                    drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, 0, st.timer > 6);
+                    if (st.timer >= 14) { st.phase = 'run_back'; st.timer = 0; st.dogDir = -1; }
+                } else if (st.phase === 'run_back') {
+                    const sp = 2.8 + Math.min(2.0, st.throwCount * 0.3);
+                    const stopX = st.ownerX + 32;
+                    if (st.dogX > stopX) {
+                        st.dogX = Math.max(stopX, st.dogX - sp);
+                        st.dogBounce += 0.36;
+                        drawPreviewFetchPuppy(ctx, st.dogX, groundY, -1, st.dogBounce, true);
+                    } else {
+                        st.dogDir = 1; st.phase = 'celebrate'; st.timer = 0;
+                        drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, 0, true);
+                    }
+                } else if (st.phase === 'celebrate') {
+                    st.armAngle = 0.45; st.dogBounce += 0.25;
+                    const inMouth = st.timer < 12;
+                    if (!inMouth) drawPreviewStick(ctx, handX, handY, 0.3);
+                    drawPreviewFetchPuppy(ctx, st.dogX, groundY, 1, st.dogBounce, inMouth);
+                    if (st.timer >= 24) {
+                        st.throwCount = (st.stickTargetX >= st.ownerX + maxThrow - 10) ? 0 : st.throwCount + 1;
+                        st.phase = 'windup'; st.timer = 0;
+                    }
+                }
+
+                ctx.font = '600 10px sans-serif';
+                ctx.fillStyle = 'rgba(54, 83, 20, 0.72)';
+                const distM = Math.round((desiredTarget - st.ownerX) / 9);
+                ctx.fillText(`🪵 Throw #${st.throwCount + 1} (${distM}m)`, Math.max(10, st.ownerX - 28), groundY - 128);
+            }
 
             function getCanvasAndCtx() {
                 const canvas = document.getElementById('preview-bg-canvas');
@@ -1051,7 +1290,9 @@
                 ctx.clearRect(0, 0, w, h);
                 tick += 0.016;
 
-                if (currentEffect === 'puppies-flowers' || currentEffect === 'dog') {
+                if (currentEffect === 'dog-fetch') {
+                    drawDogFetchPreview(ctx, w, h);
+                } else if (currentEffect === 'puppies-flowers' || currentEffect === 'dog') {
                     const withFlowers = currentEffect === 'puppies-flowers';
                     miniPuppies.forEach(p => {
                         p.x += p.dir * p.speed;
@@ -1357,7 +1598,8 @@
                 syncCanvasSize();
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 if (currentEffect !== 'none' && previewVisible) {
-                    initParticles(currentEffect);
+                    if (currentEffect === 'dog-fetch') resetPreviewFetchState(canvas.width);
+                    else initParticles(currentEffect);
                     loop();
                 }
             };
@@ -1470,16 +1712,13 @@
                 return k;
             };
 
-            // 0. Canh lề & Thụt lề khối [[ALIGN:...]] / [[INDENT:...]]
-            raw = raw.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
-                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
-                return storeBlock(`<div class="my-2.5 ${alignCls}">${quickRender(body.trim(), tables)}</div>`);
-            });
-            raw = raw.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
-                return storeBlock(`<div class="my-2.5" style="padding-left:${pad}">${quickRender(body.trim(), tables)}</div>`);
+            // 0. Khối tô màu nền đoạn văn [[BG:#hex]]...[[/BG]]
+            raw = raw.replace(/\[\[BG:([#a-zA-Z0-9]+)\]\]([\s\S]*?)\[\[\/BG\]\]/gi, (m, bgCol, body) => {
+                const c = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(bgCol) ? bgCol : '#fef08a';
+                return storeBlock(`<div class="my-2.5 px-3.5 py-2.5 rounded-xl" style="background-color:${c}; color:#1e293b">${quickRender(body.trim(), tables)}</div>`);
             });
 
-            // 1. Khung tuỳ chỉnh [[BOX:style|color|title]]...[[/BOX]]
+            // 1. Khung tuỳ chỉnh [[BOX:style|color|title]]...[[/BOX]] (chạy trước ALIGN để lồng nhau chuẩn)
             raw = raw.replace(/\[\[BOX:([^\]]*)\]\]([\s\S]*?)\[\[\/BOX\]\]/gi, (m, meta, body) => {
                 const [st = 'card', col = 'teal', ...titleParts] = meta.split('|').map(x => x.trim());
                 const title = titleParts.join('|').trim();
@@ -1487,6 +1726,15 @@
                 const cls = getPreviewBoxClasses(st, col);
                 const titleHtml = title ? `<div class="font-slab font-bold text-sm ${c.title} mb-1.5">${escapeHtml(title)}</div>` : '';
                 return storeBlock(`<div class="my-3 ${cls}">${titleHtml}<div class="text-slate-800">${quickRender(body.trim(), tables)}</div></div>`);
+            });
+
+            // 1b. Canh lề & Thụt lề khối [[ALIGN:...]] / [[INDENT:...]]
+            raw = raw.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
+                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
+                return storeBlock(`<div class="my-2.5 ${alignCls}">${quickRender(body.trim(), tables)}</div>`);
+            });
+            raw = raw.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
+                return storeBlock(`<div class="my-2.5" style="padding-left:${pad}">${quickRender(body.trim(), tables)}</div>`);
             });
 
             // 2. Xử lý khối ẩn/hiện \begin{solution} TRƯỚC và khóa lại bằng @@BLK_i@@
@@ -1554,7 +1802,11 @@
             });
 
             s = s.replace(/\\href\{([^}]+)\}\{([^}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)/g, (m, u1, l1, l2, u2) => `<a href="${u1 || u2}" target="_blank" class="text-hyde-accent underline font-semibold">${l1 || l2}</a>`);
-            s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+            for (let pass = 0; pass < 3; pass++) {
+                s = s.replace(/\[color=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+                s = s.replace(/\[bg=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/bg\]/g, '<mark class="px-1 py-0.5 rounded" style="background-color:$1; color:inherit">$2</mark>');
+                s = s.replace(/\[\[U\]\]([\s\S]*?)\[\[\/U\]\]/gi, '<u class="underline decoration-2 underline-offset-2">$1</u>');
+            }
             s = s.replace(/\[\[FONT:([a-zA-Z0-9_-]+)\]\]([\s\S]*?)\[\[\/FONT\]\]/gi, (m, fKey, inner) => {
                 const map = { sans: 'font-sans', serif: 'font-serif', slab: 'font-slab', mono: 'font-mono' };
                 const cls = map[fKey.toLowerCase()];
@@ -1630,6 +1882,119 @@
             ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(ta.selectionEnd);
             ta.focus();
             ta.selectionStart = ta.selectionEnd = start + snippet.length;
+            updateLivePreview();
+        }
+
+        function wrapInlineFormat(kind) {
+            const ta = document.getElementById('f-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.slice(start, end) || (kind === 'bold' ? 'chữ in đậm' : kind === 'italic' ? 'chữ in nghiêng' : 'chữ gạch dưới');
+            let wrapped = selected;
+            if (kind === 'bold') wrapped = `**${selected}**`;
+            else if (kind === 'italic') wrapped = `*${selected}*`;
+            else if (kind === 'underline') wrapped = `[[U]]${selected}[[/U]]`;
+            ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + wrapped.length;
+            updateLivePreview();
+        }
+
+        const TEXT_16_COLORS = [
+            { name: 'Đen than', hex: '#1e293b' },
+            { name: 'Xám đậm', hex: '#475569' },
+            { name: 'Đỏ tươi', hex: '#dc2626' },
+            { name: 'Đỏ hồng', hex: '#e11d48' },
+            { name: 'Cam đậm', hex: '#ea580c' },
+            { name: 'Vàng nâu', hex: '#b45309' },
+            { name: 'Xanh lá mạ', hex: '#65a30d' },
+            { name: 'Xanh ngọc', hex: '#059669' },
+            { name: 'Xanh cổ vịt', hex: '#0d9488' },
+            { name: 'Xanh dương', hex: '#0284c7' },
+            { name: 'Xanh coban', hex: '#2563eb' },
+            { name: 'Chàm', hex: '#4f46e5' },
+            { name: 'Tím Huế', hex: '#7c3aed' },
+            { name: 'Tím hồng', hex: '#c026d3' },
+            { name: 'Nâu đất', hex: '#78350f' },
+            { name: 'Trắng', hex: '#ffffff' }
+        ];
+
+        const BG_16_COLORS = [
+            { name: 'Vàng chanh nhạt', hex: '#fef08a' },
+            { name: 'Vàng kem', hex: '#fef9c3' },
+            { name: 'Cam đào nhạt', hex: '#fed7aa' },
+            { name: 'Hồng phấn', hex: '#fecdd3' },
+            { name: 'Đỏ nhạt', hex: '#fee2e2' },
+            { name: 'Tím oải hương', hex: '#e9d5ff' },
+            { name: 'Chàm nhạt', hex: '#e0e7ff' },
+            { name: 'Xanh trời nhạt', hex: '#bae6fd' },
+            { name: 'Xanh băng', hex: '#cffafe' },
+            { name: 'Xanh bạc hà', hex: '#a7f3d0' },
+            { name: 'Xanh lá non', hex: '#d9f99d' },
+            { name: 'Xanh rêu nhạt', hex: '#ecfccb' },
+            { name: 'Xám sương', hex: '#f1f5f9' },
+            { name: 'Xám ấm', hex: '#e7e5e4' },
+            { name: 'Nâu cát nhạt', hex: '#fde68a' },
+            { name: 'Trắng tinh', hex: '#ffffff' }
+        ];
+
+        let activeColorPickerMode = 'text';
+
+        function toggleColorPalette(mode = 'text', forceOpen = false) {
+            const panel = document.getElementById('color-picker-panel');
+            if (!forceOpen && !panel.classList.contains('hidden') && activeColorPickerMode === mode) {
+                panel.classList.add('hidden');
+                return;
+            }
+            activeColorPickerMode = mode;
+            panel.classList.remove('hidden');
+
+            const isText = mode === 'text';
+            document.getElementById('color-picker-title').innerHTML = isText
+                ? '<i class="fas fa-palette text-hyde-accent mr-1.5"></i>Chọn Màu chữ (16 màu)'
+                : '<i class="fas fa-highlighter text-amber-500 mr-1.5"></i>Tô màu nền chữ / đoạn văn (16 màu)';
+
+            document.getElementById('cp-mode-text').className = isText
+                ? 'px-2.5 py-1 bg-hyde-accent text-white'
+                : 'px-2.5 py-1 text-slate-600 hover:bg-slate-100';
+            document.getElementById('cp-mode-bg').className = !isText
+                ? 'px-2.5 py-1 bg-amber-500 text-white'
+                : 'px-2.5 py-1 text-slate-600 hover:bg-slate-100';
+            document.getElementById('cp-block-mode-wrap').classList.toggle('hidden', isText);
+
+            const list = isText ? TEXT_16_COLORS : BG_16_COLORS;
+            document.getElementById('color-swatches-grid').innerHTML = list.map(c => `
+                <button type="button" onclick="applyPickedColor('${c.hex}')" title="${c.name} (${c.hex})"
+                    class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-hyde-accent hover:shadow-xs transition text-left">
+                    <span class="w-4 h-4 rounded-full border border-slate-300 shrink-0" style="background-color:${c.hex}"></span>
+                    <span class="text-[10px] font-medium text-slate-700 truncate">${c.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function applyPickedColor(hex) {
+            const ta = document.getElementById('f-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.slice(start, end);
+
+            let wrapped = '';
+            if (activeColorPickerMode === 'text') {
+                const inner = selected || 'văn bản có màu';
+                wrapped = `[color=${hex}]${inner}[/color]`;
+            } else {
+                const wholeBlock = document.getElementById('cp-whole-block')?.checked;
+                const inner = selected || 'Nội dung đoạn văn được tô màu nền...';
+                if (wholeBlock) {
+                    wrapped = `\n[[BG:${hex}]]\n${inner}\n[[/BG]]\n`;
+                } else {
+                    wrapped = `[bg=${hex}]${inner}[/bg]`;
+                }
+            }
+
+            ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + wrapped.length;
             updateLivePreview();
         }
 

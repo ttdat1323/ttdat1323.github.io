@@ -101,6 +101,7 @@
             <option value="none">Static Background</option>
             <option value="puppies-flowers" selected>🐶 5 Puppies &amp; Flowers</option>
             <option value="dog">🐕 Single Puppy</option>
+            <option value="dog-fetch">🌳 Owner &amp; Puppy Fetch on Lawn</option>
             <option value="mobius">♾️ Möbius Strip</option>
             <option value="abstract-math">🔮 Abstract Math</option>
             <option value="pi-digits">🥧 Pi Spiral &amp; Digits</option>
@@ -436,6 +437,365 @@
 
             let animId = null, currentEffect = DEFAULT_EFFECT, particles = [], bursts = [], trailFlowers = [], tick = 0;
             let puppies = [];
+            let fetchState = null;
+
+            function resetFetchState(w) {
+                const baseW = w || window.innerWidth || 1000;
+                const ownerX = Math.max(58, Math.min(115, baseW * 0.08));
+                fetchState = {
+                    phase: 'windup', // windup -> flying -> run_to_stick -> pickup -> run_back -> celebrate
+                    timer: 0,
+                    throwCount: 0,
+                    ownerX: ownerX,
+                    armAngle: -0.4,
+                    dogX: ownerX + 46,
+                    dogDir: 1,
+                    dogBounce: 0,
+                    dogHasStick: false,
+                    stickX: ownerX + 18,
+                    stickY: 0,
+                    stickStartX: ownerX + 18,
+                    stickStartY: 0,
+                    stickTargetX: ownerX + 180,
+                    stickAngle: 0.3,
+                    flightT: 0,
+                    flightDur: 55
+                };
+            }
+
+            function drawTreeAndOwner(w, h, st) {
+                const groundY = h - 22;
+                const treeX = Math.max(38, st.ownerX - 28);
+
+                // Lush green lawn strip at the bottom
+                const grassGrad = ctx.createLinearGradient(0, groundY - 6, 0, h);
+                grassGrad.addColorStop(0, 'rgba(101, 163, 13, 0.24)');
+                grassGrad.addColorStop(0.45, 'rgba(77, 124, 15, 0.34)');
+                grassGrad.addColorStop(1, 'rgba(54, 83, 20, 0.44)');
+                ctx.fillStyle = grassGrad;
+                ctx.fillRect(0, groundY - 4, w, h - groundY + 4);
+
+                // Grass blades along the lawn
+                ctx.strokeStyle = 'rgba(63, 98, 18, 0.42)';
+                ctx.lineWidth = 1.3;
+                for (let gx = 10; gx < w; gx += 26) {
+                    const sway = Math.sin(tick * 2.2 + gx * 0.05) * 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, groundY);
+                    ctx.lineTo(gx - 3 + sway, groundY - 7);
+                    ctx.moveTo(gx + 5, groundY);
+                    ctx.lineTo(gx + 7 + sway, groundY - 6);
+                    ctx.stroke();
+                }
+
+                // Tree trunk & branches
+                ctx.save();
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
+                ctx.beginPath();
+                ctx.moveTo(treeX - 10, groundY + 2);
+                ctx.quadraticCurveTo(treeX - 6, groundY - 55, treeX - 4, groundY - 105);
+                ctx.lineTo(treeX + 7, groundY - 105);
+                ctx.quadraticCurveTo(treeX + 8, groundY - 55, treeX + 13, groundY + 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Canopy (layered foliage clusters swaying gently)
+                const canopySway = Math.sin(tick * 1.3) * 2.5;
+                const clusters = [
+                    { dx: -16 + canopySway, dy: -115, r: 34, col: 'rgba(63, 98, 18, 0.48)' },
+                    { dx: 24 + canopySway,  dy: -112, r: 38, col: 'rgba(77, 124, 15, 0.50)' },
+                    { dx: 4 + canopySway,   dy: -135, r: 42, col: 'rgba(101, 163, 13, 0.52)' },
+                    { dx: 42 + canopySway,  dy: -98,  r: 26, col: 'rgba(132, 204, 22, 0.44)' }
+                ];
+                clusters.forEach(cl => {
+                    ctx.fillStyle = cl.col;
+                    ctx.beginPath();
+                    ctx.arc(treeX + cl.dx, groundY + cl.dy, cl.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+
+                // Person standing under the tree canopy
+                const ox = st.ownerX;
+                const oy = groundY;
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                // Legs
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(ox - 3, oy - 24);
+                ctx.lineTo(ox - 6, oy);
+                ctx.moveTo(ox + 3, oy - 24);
+                ctx.lineTo(ox + 7, oy);
+                ctx.stroke();
+
+                // Torso (shirt)
+                ctx.fillStyle = '#0ea5e9';
+                ctx.beginPath();
+                ctx.roundRect(ox - 7, oy - 46, 14, 24, 5);
+                ctx.fill();
+
+                // Head
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(ox, oy - 54, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hair / Cap
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.arc(ox - 1, oy - 56, 7.5, Math.PI, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(ox, oy - 57, 10, 2.2); // cap visor facing right
+
+                // Throwing arm
+                const shoulderX = ox + 3;
+                const shoulderY = oy - 42;
+                const armLen = 19;
+                const handX = shoulderX + Math.cos(st.armAngle) * armLen;
+                const handY = shoulderY + Math.sin(st.armAngle) * armLen;
+
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 3.6;
+                ctx.beginPath();
+                ctx.moveTo(shoulderX, shoulderY);
+                ctx.lineTo(handX, handY);
+                ctx.stroke();
+                ctx.restore();
+
+                return { groundY, handX, handY };
+            }
+
+            function drawWoodenStick(x, y, angle) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-11, 0);
+                ctx.lineTo(11, 0);
+                ctx.stroke();
+                // Small twig knot
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(2, 0);
+                ctx.lineTo(6, -4);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawFetchPuppy(x, groundY, dir, bounce, hasStick) {
+                const hop = Math.abs(Math.sin(bounce)) * 4.5;
+                const y = groundY - 12 - hop;
+                const legSwing = Math.sin(bounce) * 5;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(dir, 1);
+
+                // Tail wagging
+                const tailWag = Math.sin(tick * 14) * 0.35;
+                ctx.save();
+                ctx.translate(-12, -2);
+                ctx.rotate(tailWag);
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-7, -7, -4, -12);
+                ctx.stroke();
+                ctx.restore();
+
+                // Back legs
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-7, 4); ctx.lineTo(-9 - legSwing, 12);
+                ctx.moveTo(7, 4);  ctx.lineTo(5 - legSwing, 12);
+                ctx.stroke();
+
+                // Body
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 13, 7.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Front legs
+                ctx.strokeStyle = '#b45309';
+                ctx.beginPath();
+                ctx.moveTo(-4, 4); ctx.lineTo(-2 + legSwing, 12);
+                ctx.moveTo(9, 4);  ctx.lineTo(11 + legSwing, 12);
+                ctx.stroke();
+
+                // Head & Muzzle
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(13, -7, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.ellipse(20, -5.5, 4.8, 3.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nose & Eye
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(24, -6.8, 1.6, 0, Math.PI * 2);
+                ctx.arc(15, -9, 1.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Floppy Ear
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.ellipse(9.5, -7, 2.8, 5.8, 0.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Collar
+                ctx.strokeStyle = '#65a30d';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(7, -3);
+                ctx.quadraticCurveTo(11, 1, 14, -2);
+                ctx.stroke();
+
+                // Stick carried in mouth
+                if (hasStick) {
+                    drawWoodenStick(22, -4, 0.12);
+                }
+                ctx.restore();
+            }
+
+            function drawDogFetchScene(w, h) {
+                if (!fetchState) resetFetchState(w);
+                const st = fetchState;
+                st.ownerX = Math.max(58, Math.min(115, w * 0.08));
+                const { groundY, handX, handY } = drawTreeAndOwner(w, h, st);
+
+                const minThrowDist = Math.min(170, w * 0.22);
+                const maxThrowDist = Math.max(minThrowDist + 60, w - st.ownerX - 55);
+                // Progressive distance: each throw goes further until reaching maxThrowDist, then cycles back
+                const stepDist = Math.max(65, (maxThrowDist - minThrowDist) / 5);
+                const desiredTarget = st.ownerX + Math.min(maxThrowDist, minThrowDist + st.throwCount * stepDist);
+
+                st.timer++;
+
+                if (st.phase === 'windup') {
+                    // Owner winds arm back, puppy waits excitedly
+                    const p = Math.min(1, st.timer / 36);
+                    st.armAngle = -0.3 - p * 1.9; // pulls arm back overhead
+                    st.stickX = handX;
+                    st.stickY = handY;
+                    st.stickAngle = st.armAngle + Math.PI / 2;
+                    st.dogDir = 1;
+                    st.dogBounce += 0.22; // excited hopping in place
+                    drawWoodenStick(st.stickX, st.stickY, st.stickAngle);
+                    drawFetchPuppy(st.dogX, groundY, st.dogDir, st.dogBounce, false);
+
+                    if (st.timer >= 36) {
+                        st.phase = 'flying';
+                        st.timer = 0;
+                        st.flightT = 0;
+                        st.stickStartX = handX;
+                        st.stickStartY = handY;
+                        st.stickTargetX = desiredTarget;
+                        st.flightDur = Math.max(42, Math.round((st.stickTargetX - st.stickStartX) / 9));
+                    }
+                } else if (st.phase === 'flying') {
+                    // Arm follows through, stick flies in a parabolic arc, puppy starts sprinting
+                    st.armAngle = Math.min(0.45, st.armAngle + 0.28);
+                    st.flightT++;
+                    const u = Math.min(1, st.flightT / st.flightDur);
+                    const arcHeight = Math.min(h * 0.34, 65 + (st.stickTargetX - st.stickStartX) * 0.24);
+                    st.stickX = st.stickStartX + (st.stickTargetX - st.stickStartX) * u;
+                    st.stickY = st.stickStartY * (1 - u) + (groundY - 4) * u - 4 * arcHeight * u * (1 - u);
+                    st.stickAngle += 0.24;
+
+                    // Puppy chases right after the stick
+                    const runSpeed = 3.4 + Math.min(2.6, st.throwCount * 0.35);
+                    if (st.dogX < st.stickTargetX - 18) {
+                        st.dogX = Math.min(st.stickTargetX - 18, st.dogX + runSpeed);
+                        st.dogBounce += 0.38;
+                    }
+                    drawWoodenStick(st.stickX, st.stickY, st.stickAngle);
+                    drawFetchPuppy(st.dogX, groundY, 1, st.dogBounce, false);
+
+                    if (u >= 1) {
+                        st.stickX = st.stickTargetX;
+                        st.stickY = groundY - 3;
+                        st.stickAngle = 0.08;
+                        st.phase = 'run_to_stick';
+                        st.timer = 0;
+                    }
+                } else if (st.phase === 'run_to_stick') {
+                    st.armAngle += (0.85 - st.armAngle) * 0.1; // relax arm
+                    const runSpeed = 3.6 + Math.min(2.8, st.throwCount * 0.35);
+                    if (st.dogX < st.stickX - 16) {
+                        st.dogX = Math.min(st.stickX - 16, st.dogX + runSpeed);
+                        st.dogBounce += 0.40;
+                        drawWoodenStick(st.stickX, st.stickY, st.stickAngle);
+                        drawFetchPuppy(st.dogX, groundY, 1, st.dogBounce, false);
+                    } else {
+                        st.phase = 'pickup';
+                        st.timer = 0;
+                        drawWoodenStick(st.stickX, st.stickY, st.stickAngle);
+                        drawFetchPuppy(st.dogX, groundY, 1, 0, false);
+                    }
+                } else if (st.phase === 'pickup') {
+                    drawFetchPuppy(st.dogX, groundY, 1, 0, st.timer > 8);
+                    if (st.timer >= 16) {
+                        st.phase = 'run_back';
+                        st.timer = 0;
+                        st.dogDir = -1;
+                    }
+                } else if (st.phase === 'run_back') {
+                    const returnSpeed = 3.4 + Math.min(2.5, st.throwCount * 0.3);
+                    const stopX = st.ownerX + 44;
+                    if (st.dogX > stopX) {
+                        st.dogX = Math.max(stopX, st.dogX - returnSpeed);
+                        st.dogBounce += 0.36;
+                        drawFetchPuppy(st.dogX, groundY, -1, st.dogBounce, true);
+                    } else {
+                        st.dogDir = 1;
+                        st.phase = 'celebrate';
+                        st.timer = 0;
+                        drawFetchPuppy(st.dogX, groundY, 1, 0, true);
+                    }
+                } else if (st.phase === 'celebrate') {
+                    // Owner reaches down to take stick, puppy hops happily
+                    st.armAngle = 0.45;
+                    st.dogBounce += 0.25;
+                    const stillInMouth = st.timer < 14;
+                    if (!stillInMouth) {
+                        drawWoodenStick(handX, handY, 0.3);
+                    }
+                    drawFetchPuppy(st.dogX, groundY, 1, st.dogBounce, stillInMouth);
+
+                    if (st.timer >= 28) {
+                        // Next throw will go further! (reset cycle after reaching far end of screen)
+                        if (st.stickTargetX >= st.ownerX + maxThrowDist - 15) {
+                            st.throwCount = 0;
+                        } else {
+                            st.throwCount += 1;
+                        }
+                        st.phase = 'windup';
+                        st.timer = 0;
+                    }
+                }
+
+                // Subtle throw counter badge near the tree
+                ctx.save();
+                ctx.font = '600 11px "Noto Sans", sans-serif';
+                ctx.fillStyle = 'rgba(54, 83, 20, 0.65)';
+                const distMeters = Math.round((desiredTarget - st.ownerX) / 14);
+                ctx.fillText(`🪵 Throw #${st.throwCount + 1} (${distMeters}m)`, Math.max(14, st.ownerX - 38), groundY - 178);
+                ctx.restore();
+            }
 
             const PI_STR = '3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
             const ABSTRACT_SYMBOLS = ['∑', '∫', '∞', 'ζ(s)', '⊕', '⊗', '∀', '∃', '∂', '∇', 'ℝ', 'ℤ', 'ℚ', 'ℂ', 'π', 'φ', 'λ', '≅', '⊂', '∆'];
@@ -1151,6 +1511,8 @@
 
                 if (currentEffect === 'puppies-flowers' || currentEffect === 'dog') {
                     updatePuppiesAndFlowers(w, h);
+                } else if (currentEffect === 'dog-fetch') {
+                    drawDogFetchScene(w, h);
                 } else if (currentEffect === 'mobius') {
                     drawMobiusScene(w, h);
                 } else if (currentEffect === 'abstract-math') {
@@ -1265,7 +1627,10 @@
                     loop();
                 } else {
                     if (dogLayer) dogLayer.classList.add('hidden');
-                    if (currentEffect !== 'none') {
+                    if (currentEffect === 'dog-fetch') {
+                        resetFetchState(canvas.width);
+                        loop();
+                    } else if (currentEffect !== 'none') {
                         initParticles(currentEffect);
                         loop();
                     }
@@ -1601,6 +1966,11 @@
                     const c = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(col) ? col : 'inherit';
                     return `<span style="color:${c}">${inner}</span>`;
                 });
+                s = s.replace(/\[bg=([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/bg\]/g, (m, bgCol, inner) => {
+                    const c = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(bgCol) ? bgCol : 'transparent';
+                    return `<mark class="px-1 py-0.5 rounded" style="background-color:${c}; color:inherit">${inner}</mark>`;
+                });
+                s = s.replace(/\[\[U\]\]([\s\S]*?)\[\[\/U\]\]/gi, '<u class="underline decoration-2 underline-offset-2">$1</u>');
                 s = s.replace(/\[\[FONT:([a-zA-Z0-9_-]+)\]\]([\s\S]*?)\[\[\/FONT\]\]/gi, (m, fKey, inner) => {
                     const cls = FONT_CLASS_MAP[fKey.toLowerCase()];
                     if (cls) return `<span class="${cls}">${inner}</span>`;
@@ -1684,16 +2054,10 @@
             const specialBlocks = [];
             let working = text;
 
-            working = working.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
-                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
+            working = working.replace(/\[\[BG:([#a-zA-Z0-9]+)\]\]([\s\S]*?)\[\[\/BG\]\]/gi, (m, bgCol, body) => {
+                const c = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(bgCol) ? bgCol : '#fef08a';
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<div class="my-3 ${alignCls}">${formatRichMathText(body.trim(), tables)}</div>`);
-                return token;
-            });
-
-            working = working.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
-                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
-                specialBlocks.push(`<div class="my-3" style="padding-left:${pad}">${formatRichMathText(body.trim(), tables)}</div>`);
+                specialBlocks.push(`<div class="my-3 px-4 py-3 rounded-xl" style="background-color:${c}; color:#1e293b">${formatRichMathText(body.trim(), tables)}</div>`);
                 return token;
             });
 
@@ -1705,6 +2069,19 @@
                 const titleHtml = title ? `<div class="font-slab font-bold text-base ${c.icon} mb-2">${formatInlineRichMath(title)}</div>` : '';
                 const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
                 specialBlocks.push(`<div class="my-5 ${boxCls}">${titleHtml}<div class="text-slate-700 dark:text-slate-200 leading-relaxed">${formatRichMathText(body.trim(), tables)}</div></div>`);
+                return token;
+            });
+
+            working = working.replace(/\[\[ALIGN:(left|center|right|justify)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/gi, (m, dir, body) => {
+                const alignCls = { left: 'text-left', center: 'text-center', right: 'text-right', justify: 'text-justify' }[dir.toLowerCase()] || 'text-left';
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="my-3 ${alignCls}">${formatRichMathText(body.trim(), tables)}</div>`);
+                return token;
+            });
+
+            working = working.replace(/\[\[INDENT:([0-9.]+(?:px|rem|em|%))\]\]([\s\S]*?)\[\[\/INDENT\]\]/gi, (m, pad, body) => {
+                const token = `\n\n@@SB_${specialBlocks.length}@@\n\n`;
+                specialBlocks.push(`<div class="my-3" style="padding-left:${pad}">${formatRichMathText(body.trim(), tables)}</div>`);
                 return token;
             });
 
