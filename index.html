@@ -2169,6 +2169,165 @@
                 return `<p class="mb-3 last:mb-0">${lines.map(l => formatInlineRichMath(l)).join('<br>')}</p>`;
             }).join('');
 
+            finalHtml = finalHtml.replace(/\[\[BINARY_MIND_READER\]\]/gi, () => {
+                const uid = 'bmr_' + Math.random().toString(36).slice(2, 9);
+                return `
+                <div id="${uid}" class="my-4 p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-300/80 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-lime-200 dark:border-slate-700">
+                        <div class="font-slab text-sm font-bold text-hyde-accent flex items-center gap-2">
+                            <i class="fas fa-hat-wizard"></i> <span>Binary Number Mind Reader</span>
+                        </div>
+                        <button type="button" data-bmr-reset class="px-2.5 py-1 rounded-lg text-xs font-bold bg-lime-100 hover:bg-lime-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                            <i class="fas fa-redo mr-1"></i> Reset
+                        </button>
+                    </div>
+
+                    <!-- Step 1: Choose n in 1..7 -->
+                    <div data-bmr-step="choose-n" class="space-y-3">
+                        <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold">
+                            Step 1: Choose a number $n$ from <span class="text-hyde-accent font-bold">1</span> to <span class="text-hyde-accent font-bold">7</span>:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            ${[1,2,3,4,5,6,7].map(k => `<button type="button" data-bmr-n="${k}" class="w-9 h-9 rounded-xl font-slab font-bold text-sm border border-lime-300 dark:border-slate-600 bg-lime-50/70 dark:bg-slate-800 hover:bg-hyde-accent hover:text-white hover:border-hyde-accent transition cursor-pointer">${k}</button>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Think of a secret number in 1 .. 2^n - 1 -->
+                    <div data-bmr-step="think-num" class="hidden space-y-3">
+                        <p data-bmr-prompt class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold"></p>
+                        <button type="button" data-bmr-start class="px-4 py-2 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                            I've picked a number — Show Table 1 <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Step 3: Show tables one by one with Yes / No -->
+                    <div data-bmr-step="ask-table" class="hidden space-y-3">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+                            <span data-bmr-table-label class="text-hyde-accent uppercase tracking-wider"></span>
+                            <span data-bmr-progress></span>
+                        </div>
+                        <div data-bmr-table-grid class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 p-3 rounded-xl bg-lime-50/60 dark:bg-slate-900/60 border border-lime-200 dark:border-slate-700 font-mono text-xs sm:text-sm font-bold text-center text-slate-800 dark:text-slate-100"></div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                            Is your chosen number in this table?
+                        </p>
+                        <div class="flex items-center gap-3">
+                            <button type="button" data-bmr-answer="yes" class="flex-1 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                                <i class="fas fa-check mr-1.5"></i> Yes
+                            </button>
+                            <button type="button" data-bmr-answer="no" class="flex-1 py-2 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer">
+                                <i class="fas fa-times mr-1.5"></i> No
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Reveal result by summing first numbers of "Yes" tables -->
+                    <div data-bmr-step="result" class="hidden space-y-3">
+                        <div class="p-4 rounded-xl bg-lime-100/70 dark:bg-hyde-accent/15 border border-lime-300 dark:border-lime-700 text-center space-y-1">
+                            <div class="text-xs uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300">Your Secret Number Is</div>
+                            <div data-bmr-final-num class="font-slab text-3xl sm:text-4xl font-extrabold text-hyde-accent"></div>
+                            <div data-bmr-sum-detail class="text-xs text-slate-600 dark:text-slate-300 font-mono pt-1"></div>
+                        </div>
+                        <button type="button" data-bmr-play-again class="px-4 py-2 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white text-xs font-bold transition cursor-pointer">
+                            Play Again
+                        </button>
+                    </div>
+                </div>
+                <script>
+                (function() {
+                    const root = document.getElementById('${uid}');
+                    if (!root || root.dataset.bmrInit) return;
+                    root.dataset.bmrInit = '1';
+
+                    const stepN = root.querySelector('[data-bmr-step="choose-n"]');
+                    const stepThink = root.querySelector('[data-bmr-step="think-num"]');
+                    const stepAsk = root.querySelector('[data-bmr-step="ask-table"]');
+                    const stepRes = root.querySelector('[data-bmr-step="result"]');
+                    const promptEl = root.querySelector('[data-bmr-prompt]');
+                    const tblLabelEl = root.querySelector('[data-bmr-table-label]');
+                    const progEl = root.querySelector('[data-bmr-progress]');
+                    const gridEl = root.querySelector('[data-bmr-table-grid]');
+                    const finalEl = root.querySelector('[data-bmr-final-num]');
+                    const detailEl = root.querySelector('[data-bmr-sum-detail]');
+
+                    let nVal = 3, maxNum = 7, tables = [], curIdx = 0, yesFirstNums = [];
+
+                    function buildTables(n) {
+                        const limit = Math.pow(2, n) - 1;
+                        const list = [];
+                        for (let bit = 0; bit < n; bit++) {
+                            const mask = 1 << bit;
+                            const nums = [];
+                            for (let x = 1; x <= limit; x++) {
+                                if ((x & mask) !== 0) nums.push(x);
+                            }
+                            list.push({ tableNo: bit + 1, firstNum: nums[0] || mask, nums });
+                        }
+                        return list;
+                    }
+
+                    function showStep(target) {
+                        [stepN, stepThink, stepAsk, stepRes].forEach(el => el.classList.add('hidden'));
+                        target.classList.remove('hidden');
+                    }
+
+                    function renderCurrentTable() {
+                        const t = tables[curIdx];
+                        tblLabelEl.textContent = 'Table ' + t.tableNo + ' (starts with ' + t.firstNum + ')';
+                        progEl.textContent = (curIdx + 1) + ' / ' + tables.length;
+                        gridEl.innerHTML = t.nums.map(num => '<span class="py-1 px-1.5 rounded bg-white dark:bg-slate-800 shadow-2xs">' + num + '</span>').join('');
+                    }
+
+                    function resetGame() {
+                        nVal = 3; maxNum = 7; tables = []; curIdx = 0; yesFirstNums = [];
+                        showStep(stepN);
+                    }
+
+                    root.querySelectorAll('[data-bmr-n]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            nVal = parseInt(btn.getAttribute('data-bmr-n'), 10);
+                            maxNum = Math.pow(2, nVal) - 1;
+                            promptEl.innerHTML = 'Step 2: Pick a secret integer from <strong>1</strong> to <strong>2<sup>' + nVal + '</sup> − 1 = ' + maxNum + '</strong> in your mind.';
+                            showStep(stepThink);
+                            if (window.MathJax && window.MathJax.typesetPromise) {
+                                window.MathJax.typesetPromise([stepThink]).catch(() => {});
+                            }
+                        });
+                    });
+
+                    root.querySelector('[data-bmr-start]').addEventListener('click', () => {
+                        tables = buildTables(nVal);
+                        curIdx = 0;
+                        yesFirstNums = [];
+                        showStep(stepAsk);
+                        renderCurrentTable();
+                    });
+
+                    root.querySelectorAll('[data-bmr-answer]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const ans = btn.getAttribute('data-bmr-answer');
+                            if (ans === 'yes') {
+                                yesFirstNums.push(tables[curIdx].firstNum);
+                            }
+                            curIdx++;
+                            if (curIdx < tables.length) {
+                                renderCurrentTable();
+                            } else {
+                                const total = yesFirstNums.reduce((a, b) => a + b, 0);
+                                finalEl.textContent = String(total);
+                                detailEl.textContent = yesFirstNums.length
+                                    ? 'Yes tables first numbers: ' + yesFirstNums.join(' + ') + ' = ' + total
+                                    : 'No "Yes" tables selected -> 0';
+                                showStep(stepRes);
+                            }
+                        });
+                    });
+
+                    root.querySelector('[data-bmr-reset]').addEventListener('click', resetGame);
+                    root.querySelector('[data-bmr-play-again]').addEventListener('click', resetGame);
+                })();
+                </script>`;
+            });
+
             specialBlocks.forEach((html, i) => finalHtml = finalHtml.replace(`@@SB_${i}@@`, () => html));
             return finalHtml;
         }
