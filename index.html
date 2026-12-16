@@ -66,7 +66,7 @@
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
-<body class="bg-lime-50 dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
+<body class="bg-lime-50/50 dark:bg-hyde-darkbg text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
 
     <!-- AMBIENT BACKGROUND CANVAS (MATH, NATURE, FLOWERS TRAIL) -->
     <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70 transition-opacity duration-500"></canvas>
@@ -127,8 +127,8 @@
 
     <div class="flex flex-col md:flex-row min-h-screen relative z-10">
         <!-- LEFT SIDEBAR -->
-        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-2xl z-20 transition-all duration-300"
-               style="background-image: linear-gradient(rgba(31, 53, 24, 0.90), rgba(31, 53, 24, 0.96)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
+        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-hyde-sidebar/75 backdrop-blur-md text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-xl z-20 transition-all duration-300"
+               style="background-image: linear-gradient(rgba(45, 76, 35, 0.62), rgba(36, 62, 28, 0.72)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
             <div class="flex justify-end">
                 <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
                     <i class="fas fa-adjust text-lg"></i>
@@ -406,7 +406,7 @@
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        const DATA_STORE = { about: [], publications: { journals: [], preprints: [], projects: [] }, problems: [], elementary: [], blog: [] };
+        const DATA_STORE = { about: [], publications: { journals: [], preprints: [], projects: [] }, problems: [], elementary: [], blog: [], settings: { defaultBgEffect: 'puppies-flowers' } };
         let activeTagFilter = 'All';
 
         function openLightbox(src, caption) {
@@ -433,9 +433,11 @@
             const canvas = document.getElementById('ambient-bg-canvas');
             const ctx = canvas.getContext('2d');
             const dogLayer = document.getElementById('running-dog-layer');
-            const DEFAULT_EFFECT = 'puppies-flowers';
+            function getSiteDefaultEffect() {
+                return (DATA_STORE.settings && DATA_STORE.settings.defaultBgEffect) || 'puppies-flowers';
+            }
 
-            let animId = null, currentEffect = DEFAULT_EFFECT, particles = [], bursts = [], trailFlowers = [], tick = 0;
+            let animId = null, currentEffect = 'puppies-flowers', particles = [], bursts = [], trailFlowers = [], tick = 0;
             let puppies = [];
             let fetchState = null;
 
@@ -463,67 +465,74 @@
                 };
             }
 
+            function drawBlackFractalTree(x, y, len, angle, depth, sway, alphaBase) {
+                if (depth <= 0) return;
+                const x2 = x + Math.cos(angle) * len;
+                const y2 = y + Math.sin(angle) * len;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(15, 23, 42, ${Math.min(0.88, alphaBase + depth * 0.06)})`;
+                ctx.lineWidth = Math.max(0.7, depth * 0.65);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                drawBlackFractalTree(x2, y2, len * 0.74, angle - 0.36 + sway, depth - 1, sway, alphaBase);
+                drawBlackFractalTree(x2, y2, len * 0.74, angle + 0.36 + sway, depth - 1, sway, alphaBase);
+            }
+
             function drawTreeAndOwner(w, h, st) {
                 const groundY = h - 22;
-                const treeX = Math.max(38, st.ownerX - 28);
 
-                // Lush green lawn strip at the bottom
-                const grassGrad = ctx.createLinearGradient(0, groundY - 6, 0, h);
-                grassGrad.addColorStop(0, 'rgba(101, 163, 13, 0.24)');
-                grassGrad.addColorStop(0.45, 'rgba(77, 124, 15, 0.34)');
-                grassGrad.addColorStop(1, 'rgba(54, 83, 20, 0.44)');
+                // Subtle black/charcoal silhouette lawn strip
+                const grassGrad = ctx.createLinearGradient(0, groundY - 4, 0, h);
+                grassGrad.addColorStop(0, 'rgba(15, 23, 42, 0.14)');
+                grassGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.24)');
+                grassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.36)');
                 ctx.fillStyle = grassGrad;
-                ctx.fillRect(0, groundY - 4, w, h - groundY + 4);
+                ctx.fillRect(0, groundY - 2, w, h - groundY + 2);
 
-                // Grass blades along the lawn
-                ctx.strokeStyle = 'rgba(63, 98, 18, 0.42)';
-                ctx.lineWidth = 1.3;
-                for (let gx = 10; gx < w; gx += 26) {
-                    const sway = Math.sin(tick * 2.2 + gx * 0.05) * 2.5;
+                // Black grass blades along the lawn
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.lineWidth = 1.2;
+                for (let gx = 8; gx < w; gx += 22) {
+                    const sway = Math.sin(tick * 2.2 + gx * 0.05) * 2.2;
                     ctx.beginPath();
                     ctx.moveTo(gx, groundY);
-                    ctx.lineTo(gx - 3 + sway, groundY - 7);
+                    ctx.lineTo(gx - 2.5 + sway, groundY - 6);
                     ctx.moveTo(gx + 5, groundY);
-                    ctx.lineTo(gx + 7 + sway, groundY - 6);
+                    ctx.lineTo(gx + 6.5 + sway, groundY - 5);
                     ctx.stroke();
                 }
 
-                // Tree trunk & branches
-                ctx.save();
-                ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
-                ctx.beginPath();
-                ctx.moveTo(treeX - 10, groundY + 2);
-                ctx.quadraticCurveTo(treeX - 6, groundY - 55, treeX - 4, groundY - 105);
-                ctx.lineTo(treeX + 7, groundY - 105);
-                ctx.quadraticCurveTo(treeX + 8, groundY - 55, treeX + 13, groundY + 2);
-                ctx.closePath();
-                ctx.fill();
-
-                // Canopy (layered foliage clusters swaying gently)
-                const canopySway = Math.sin(tick * 1.3) * 2.5;
-                const clusters = [
-                    { dx: -16 + canopySway, dy: -115, r: 34, col: 'rgba(63, 98, 18, 0.48)' },
-                    { dx: 24 + canopySway,  dy: -112, r: 38, col: 'rgba(77, 124, 15, 0.50)' },
-                    { dx: 4 + canopySway,   dy: -135, r: 42, col: 'rgba(101, 163, 13, 0.52)' },
-                    { dx: 42 + canopySway,  dy: -98,  r: 26, col: 'rgba(132, 204, 22, 0.44)' }
+                // Dense grove of black fractal trees standing close together near the left side
+                const groveSpecs = [
+                    { dx: -46, len: 34, depth: 6, phase: 0.0, alpha: 0.28 },
+                    { dx: -32, len: 44, depth: 7, phase: 0.8, alpha: 0.38 },
+                    { dx: -18, len: 38, depth: 6, phase: 1.5, alpha: 0.32 },
+                    { dx: -4,  len: 48, depth: 7, phase: 2.2, alpha: 0.42 },
+                    { dx: 12,  len: 36, depth: 6, phase: 2.9, alpha: 0.30 },
+                    { dx: 26,  len: 42, depth: 7, phase: 3.6, alpha: 0.36 },
+                    { dx: 40,  len: 32, depth: 6, phase: 4.3, alpha: 0.26 },
+                    { dx: 54,  len: 39, depth: 6, phase: 5.0, alpha: 0.30 }
                 ];
-                clusters.forEach(cl => {
-                    ctx.fillStyle = cl.col;
-                    ctx.beginPath();
-                    ctx.arc(treeX + cl.dx, groundY + cl.dy, cl.r, 0, Math.PI * 2);
-                    ctx.fill();
+                groveSpecs.forEach(tr => {
+                    const tx = st.ownerX + tr.dx;
+                    if (tx > 6 && tx < w - 20) {
+                        const sway = Math.sin(tick * 1.1 + tr.phase) * 0.06;
+                        drawBlackFractalTree(tx, groundY + 1, tr.len, -Math.PI / 2, tr.depth, sway, tr.alpha);
+                    }
                 });
-                ctx.restore();
 
-                // Person standing under the tree canopy
+                // Person silhouette (all black) standing under the fractal tree grove
                 const ox = st.ownerX;
                 const oy = groundY;
                 ctx.save();
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#0f172a';
 
                 // Legs
-                ctx.strokeStyle = '#1e3a8a';
                 ctx.lineWidth = 4;
                 ctx.beginPath();
                 ctx.moveTo(ox - 3, oy - 24);
@@ -532,24 +541,16 @@
                 ctx.lineTo(ox + 7, oy);
                 ctx.stroke();
 
-                // Torso (shirt)
-                ctx.fillStyle = '#0ea5e9';
+                // Torso
                 ctx.beginPath();
                 ctx.roundRect(ox - 7, oy - 46, 14, 24, 5);
                 ctx.fill();
 
-                // Head
-                ctx.fillStyle = '#fde68a';
+                // Head & Cap
                 ctx.beginPath();
                 ctx.arc(ox, oy - 54, 7.5, 0, Math.PI * 2);
                 ctx.fill();
-
-                // Hair / Cap
-                ctx.fillStyle = '#334155';
-                ctx.beginPath();
-                ctx.arc(ox - 1, oy - 56, 7.5, Math.PI, Math.PI * 2);
-                ctx.fill();
-                ctx.fillRect(ox, oy - 57, 10, 2.2); // cap visor facing right
+                ctx.fillRect(ox, oy - 57, 10, 2.4);
 
                 // Throwing arm
                 const shoulderX = ox + 3;
@@ -558,7 +559,6 @@
                 const handX = shoulderX + Math.cos(st.armAngle) * armLen;
                 const handY = shoulderY + Math.sin(st.armAngle) * armLen;
 
-                ctx.strokeStyle = '#fde68a';
                 ctx.lineWidth = 3.6;
                 ctx.beginPath();
                 ctx.moveTo(shoulderX, shoulderY);
@@ -573,14 +573,13 @@
                 ctx.save();
                 ctx.translate(x, y);
                 ctx.rotate(angle);
-                ctx.strokeStyle = '#78350f';
+                ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 4;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(-11, 0);
                 ctx.lineTo(11, 0);
                 ctx.stroke();
-                // Small twig knot
                 ctx.lineWidth = 2.2;
                 ctx.beginPath();
                 ctx.moveTo(2, 0);
@@ -597,12 +596,14 @@
                 ctx.translate(x, y);
                 ctx.scale(dir, 1);
 
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#0f172a';
+
                 // Tail wagging
                 const tailWag = Math.sin(tick * 14) * 0.35;
                 ctx.save();
                 ctx.translate(-12, -2);
                 ctx.rotate(tailWag);
-                ctx.strokeStyle = '#92400e';
                 ctx.lineWidth = 3;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
@@ -612,7 +613,6 @@
                 ctx.restore();
 
                 // Back legs
-                ctx.strokeStyle = '#92400e';
                 ctx.lineWidth = 3;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
@@ -621,48 +621,28 @@
                 ctx.stroke();
 
                 // Body
-                ctx.fillStyle = '#d97706';
                 ctx.beginPath();
                 ctx.ellipse(0, 0, 13, 7.5, 0, 0, Math.PI * 2);
                 ctx.fill();
 
                 // Front legs
-                ctx.strokeStyle = '#b45309';
                 ctx.beginPath();
                 ctx.moveTo(-4, 4); ctx.lineTo(-2 + legSwing, 12);
                 ctx.moveTo(9, 4);  ctx.lineTo(11 + legSwing, 12);
                 ctx.stroke();
 
                 // Head & Muzzle
-                ctx.fillStyle = '#d97706';
                 ctx.beginPath();
                 ctx.arc(13, -7, 7.5, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
                 ctx.ellipse(20, -5.5, 4.8, 3.5, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Nose & Eye
-                ctx.fillStyle = '#1e293b';
-                ctx.beginPath();
-                ctx.arc(24, -6.8, 1.6, 0, Math.PI * 2);
-                ctx.arc(15, -9, 1.4, 0, Math.PI * 2);
-                ctx.fill();
-
                 // Floppy Ear
-                ctx.fillStyle = '#92400e';
                 ctx.beginPath();
                 ctx.ellipse(9.5, -7, 2.8, 5.8, 0.25, 0, Math.PI * 2);
                 ctx.fill();
-
-                // Collar
-                ctx.strokeStyle = '#65a30d';
-                ctx.lineWidth = 2.4;
-                ctx.beginPath();
-                ctx.moveTo(7, -3);
-                ctx.quadraticCurveTo(11, 1, 14, -2);
-                ctx.stroke();
 
                 // Stick carried in mouth
                 if (hasStick) {
@@ -674,26 +654,24 @@
             function drawDogFetchScene(w, h) {
                 if (!fetchState) resetFetchState(w);
                 const st = fetchState;
-                st.ownerX = Math.max(58, Math.min(115, w * 0.08));
+                st.ownerX = Math.max(64, Math.min(125, w * 0.09));
                 const { groundY, handX, handY } = drawTreeAndOwner(w, h, st);
 
                 const minThrowDist = Math.min(170, w * 0.22);
                 const maxThrowDist = Math.max(minThrowDist + 60, w - st.ownerX - 55);
-                // Progressive distance: each throw goes further until reaching maxThrowDist, then cycles back
                 const stepDist = Math.max(65, (maxThrowDist - minThrowDist) / 5);
                 const desiredTarget = st.ownerX + Math.min(maxThrowDist, minThrowDist + st.throwCount * stepDist);
 
                 st.timer++;
 
                 if (st.phase === 'windup') {
-                    // Owner winds arm back, puppy waits excitedly
                     const p = Math.min(1, st.timer / 36);
-                    st.armAngle = -0.3 - p * 1.9; // pulls arm back overhead
+                    st.armAngle = -0.3 - p * 1.9;
                     st.stickX = handX;
                     st.stickY = handY;
                     st.stickAngle = st.armAngle + Math.PI / 2;
                     st.dogDir = 1;
-                    st.dogBounce += 0.22; // excited hopping in place
+                    st.dogBounce += 0.22;
                     drawWoodenStick(st.stickX, st.stickY, st.stickAngle);
                     drawFetchPuppy(st.dogX, groundY, st.dogDir, st.dogBounce, false);
 
@@ -707,7 +685,6 @@
                         st.flightDur = Math.max(42, Math.round((st.stickTargetX - st.stickStartX) / 9));
                     }
                 } else if (st.phase === 'flying') {
-                    // Arm follows through, stick flies in a parabolic arc, puppy starts sprinting
                     st.armAngle = Math.min(0.45, st.armAngle + 0.28);
                     st.flightT++;
                     const u = Math.min(1, st.flightT / st.flightDur);
@@ -716,7 +693,6 @@
                     st.stickY = st.stickStartY * (1 - u) + (groundY - 4) * u - 4 * arcHeight * u * (1 - u);
                     st.stickAngle += 0.24;
 
-                    // Puppy chases right after the stick
                     const runSpeed = 3.4 + Math.min(2.6, st.throwCount * 0.35);
                     if (st.dogX < st.stickTargetX - 18) {
                         st.dogX = Math.min(st.stickTargetX - 18, st.dogX + runSpeed);
@@ -733,7 +709,7 @@
                         st.timer = 0;
                     }
                 } else if (st.phase === 'run_to_stick') {
-                    st.armAngle += (0.85 - st.armAngle) * 0.1; // relax arm
+                    st.armAngle += (0.85 - st.armAngle) * 0.1;
                     const runSpeed = 3.6 + Math.min(2.8, st.throwCount * 0.35);
                     if (st.dogX < st.stickX - 16) {
                         st.dogX = Math.min(st.stickX - 16, st.dogX + runSpeed);
@@ -767,7 +743,6 @@
                         drawFetchPuppy(st.dogX, groundY, 1, 0, true);
                     }
                 } else if (st.phase === 'celebrate') {
-                    // Owner reaches down to take stick, puppy hops happily
                     st.armAngle = 0.45;
                     st.dogBounce += 0.25;
                     const stillInMouth = st.timer < 14;
@@ -777,7 +752,6 @@
                     drawFetchPuppy(st.dogX, groundY, 1, st.dogBounce, stillInMouth);
 
                     if (st.timer >= 28) {
-                        // Next throw will go further! (reset cycle after reaching far end of screen)
                         if (st.stickTargetX >= st.ownerX + maxThrowDist - 15) {
                             st.throwCount = 0;
                         } else {
@@ -788,12 +762,12 @@
                     }
                 }
 
-                // Subtle throw counter badge near the tree
+                // Black throw counter badge above the fractal grove
                 ctx.save();
                 ctx.font = '600 11px "Noto Sans", sans-serif';
-                ctx.fillStyle = 'rgba(54, 83, 20, 0.65)';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                 const distMeters = Math.round((desiredTarget - st.ownerX) / 14);
-                ctx.fillText(`🪵 Throw #${st.throwCount + 1} (${distMeters}m)`, Math.max(14, st.ownerX - 38), groundY - 178);
+                ctx.fillText(`Throw #${st.throwCount + 1} (${distMeters}m)`, Math.max(14, st.ownerX - 42), groundY - 168);
                 ctx.restore();
             }
 
@@ -1612,7 +1586,7 @@
             }
 
             window.setAmbientEffect = function (type, isManual = false) {
-                currentEffect = type || DEFAULT_EFFECT;
+                currentEffect = type || getSiteDefaultEffect();
                 const sel = document.getElementById('reader-effect-select');
                 if (sel && sel.value !== currentEffect) sel.value = currentEffect;
                 if (isManual) sessionStorage.setItem('reader_effect_override', currentEffect);
@@ -1639,7 +1613,7 @@
 
             window.applyPageAmbientEffect = function (pageEffect) {
                 const override = sessionStorage.getItem('reader_effect_override');
-                window.setAmbientEffect(override !== null ? override : (pageEffect || DEFAULT_EFFECT), false);
+                window.setAmbientEffect(override !== null ? override : (pageEffect || getSiteDefaultEffect()), false);
             };
         })();
 
@@ -2355,7 +2329,7 @@
             const idx = all.findIndex(x => x.id === id);
             if (idx === -1) { closeProblemDetail(pushHash); return; }
             const p = all[idx];
-            window.applyPageAmbientEffect(p.bgEffect || 'puppies-flowers');
+            window.applyPageAmbientEffect(p.bgEffect || '');
 
             document.getElementById('problems-list-view').classList.add('hidden');
             const detailView = document.getElementById('problem-detail-view');
@@ -2397,7 +2371,7 @@
             document.getElementById('problems-list-view').classList.remove('hidden');
             document.getElementById('mobile-toc-fab')?.classList.add('hidden');
             activeTocState = { sections: [], navEl: null, mobileNavEl: null };
-            window.applyPageAmbientEffect('puppies-flowers');
+            window.applyPageAmbientEffect('');
             if (pushHash && window.location.hash !== '#problems') history.pushState(null, null, '#problems');
             renderProblemsList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2434,7 +2408,7 @@
         async function openElementaryDetail(id, pushHash = true) {
             const p = (DATA_STORE.elementary || []).find(x => x.id === id);
             if (!p) { closeElementaryDetail(pushHash); return; }
-            window.applyPageAmbientEffect(p.bgEffect || 'puppies-flowers');
+            window.applyPageAmbientEffect(p.bgEffect || '');
 
             document.getElementById('elementary-list-view').classList.add('hidden');
             const detailView = document.getElementById('elementary-detail-view');
@@ -2464,7 +2438,7 @@
             document.getElementById('elementary-list-view').classList.remove('hidden');
             document.getElementById('mobile-toc-fab')?.classList.add('hidden');
             activeTocState = { sections: [], navEl: null, mobileNavEl: null };
-            window.applyPageAmbientEffect('puppies-flowers');
+            window.applyPageAmbientEffect('');
             if (pushHash && window.location.hash !== '#elementary') history.pushState(null, null, '#elementary');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2500,7 +2474,7 @@
         async function openBlogDetail(id, pushHash = true) {
             const p = (DATA_STORE.blog || []).find(x => x.id === id);
             if (!p) { closeBlogDetail(pushHash); return; }
-            window.applyPageAmbientEffect(p.bgEffect || 'puppies-flowers');
+            window.applyPageAmbientEffect(p.bgEffect || '');
 
             document.getElementById('blog-list-view').classList.add('hidden');
             const detailView = document.getElementById('blog-detail-view');
@@ -2530,7 +2504,7 @@
             document.getElementById('blog-list-view').classList.remove('hidden');
             document.getElementById('mobile-toc-fab')?.classList.add('hidden');
             activeTocState = { sections: [], navEl: null, mobileNavEl: null };
-            window.applyPageAmbientEffect('puppies-flowers');
+            window.applyPageAmbientEffect('');
             if (pushHash && window.location.hash !== '#blog') history.pushState(null, null, '#blog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2544,18 +2518,20 @@
                 try { const r = await fetch(file + v); return r.ok ? await r.json() : fallback; }
                 catch { return fallback; }
             };
-            const [about, publications, problems, elementary, blog] = await Promise.all([
+            const [about, publications, problems, elementary, blog, settings] = await Promise.all([
                 safeFetch('about.json', []),
                 safeFetch('publications.json', { journals: [], preprints: [], projects: [] }),
                 safeFetch('problems.json', []),
                 safeFetch('elementary.json', []),
-                safeFetch('blog.json', [])
+                safeFetch('blog.json', []),
+                safeFetch('settings.json', { defaultBgEffect: 'puppies-flowers' })
             ]);
             DATA_STORE.about = about;
             DATA_STORE.publications = publications;
             DATA_STORE.problems = problems;
             DATA_STORE.elementary = elementary;
             DATA_STORE.blog = blog;
+            DATA_STORE.settings = settings || { defaultBgEffect: 'puppies-flowers' };
             renderAboutPage();
             renderPublicationsPage();
             renderProblemsList();
@@ -2601,8 +2577,8 @@
                 else {
                     document.getElementById('mobile-toc-fab')?.classList.add('hidden');
                     activeTocState = { sections: [], navEl: null, mobileNavEl: null };
-                    const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || 'puppies-flowers';
-                    window.applyPageAmbientEffect(norm === '#about' ? aboutEff : 'puppies-flowers');
+                    const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || '';
+                    window.applyPageAmbientEffect(norm === '#about' ? aboutEff : '');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             }

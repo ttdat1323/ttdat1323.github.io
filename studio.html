@@ -91,6 +91,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button onclick="toggleDefaultBgModal()" class="px-3 py-1.5 rounded-lg bg-purple-600/85 hover:bg-purple-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition" title="Chọn hiệu ứng nền mặc định cho toàn bộ website">
+                    <i class="fas fa-magic text-lime-300"></i> <span>Choose Default Background</span>
+                </button>
                 <button onclick="toggleGithubConfig()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition" title="Cài đặt Push lên GitHub">
                     <i class="fab fa-github"></i> <span class="hidden sm:inline">GitHub</span>
                 </button>
@@ -122,6 +125,67 @@
             <div class="mt-3 flex items-center gap-3">
                 <button onclick="saveGithubConfig()" class="px-4 py-1.5 rounded-lg bg-hyde-accent text-white text-xs font-bold hover:bg-lime-600">Lưu Token</button>
                 <button onclick="clearGithubConfig()" class="px-3 py-1.5 rounded-lg text-xs text-rose-600 hover:bg-rose-50">Xoá Token</button>
+            </div>
+        </div>
+
+        <!-- KHUNG CHỌN HIỆU ỨNG MẶC ĐỊNH CHO TOÀN WEB (settings.json) -->
+        <div id="default-bg-box" class="hidden p-5 rounded-2xl bg-white border border-purple-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-slab text-sm font-bold text-purple-900 flex items-center gap-2">
+                    <i class="fas fa-magic text-purple-600"></i> Choose Default Background (Hiệu ứng nền mặc định khi mở Web &amp; các bài chọn "Mặc định")
+                </h2>
+                <button onclick="toggleDefaultBgModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="grid md:grid-cols-12 gap-4 items-center text-xs">
+                <div class="md:col-span-6 space-y-2">
+                    <label class="block font-bold text-slate-700">Chọn hiệu ứng mặc định toàn trang (lưu vào <code>settings.json</code>):</label>
+                    <select id="default-bg-select" onchange="onDefaultBgSelectChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 bg-purple-50/40 font-semibold text-slate-800 focus:outline-none focus:border-purple-600">
+                        <option value="none">Static Background (Tắt hiệu ứng động)</option>
+                        <optgroup label="Playful &amp; Nature Scenes">
+                            <option value="puppies-flowers">🐶 5 Puppies &amp; Flowers (5 chú chó &amp; hoa nở)</option>
+                            <option value="dog">🐕 Single Puppy (1 chú chó chạy)</option>
+                            <option value="dog-fetch">🌳 Owner &amp; Puppy Fetch on Lawn (Rừng fractal đen &amp; quăng gỗ)</option>
+                            <option value="sunrise-ocean">🌅 Ocean Sunrise/Sunset &amp; Horizon Gulls (Mặt trời mọc/lặn trên biển)</option>
+                            <option value="ocean">🌊 Ocean &amp; Seagulls (Sóng biển &amp; hải âu)</option>
+                            <option value="mountains">🏔️ Mountains &amp; Mist (Núi rừng &amp; sương mù)</option>
+                        </optgroup>
+                        <optgroup label="Cosmic &amp; Mathematics">
+                            <option value="chaotic-nebula">🌌 Cosmic Chaotic Nebulae (Tinh vân hỗn độn)</option>
+                            <option value="milky-way">🌠 Milky Way Galaxy (Dải Ngân Hà)</option>
+                            <option value="mobius">♾️ Möbius Strip (Dải Möbius 3D)</option>
+                            <option value="abstract-math">🔮 Abstract Math (Ký hiệu toán học)</option>
+                            <option value="pi-digits">🥧 Pi Spiral &amp; Digits (Xoắn ốc số Pi)</option>
+                            <option value="fractal">🌿 Fractal Tree (Cây Fractal)</option>
+                            <option value="network">🕸️ Network Graph (Đồ thị mạng)</option>
+                        </optgroup>
+                        <optgroup label="Weather &amp; Seasonal">
+                            <option value="wind">🍃 Gentle Breeze (Gió nhẹ)</option>
+                            <option value="rain">🌧️ Light Rain (Mưa nhẹ)</option>
+                            <option value="sakura">🌸 Sakura Petals (Hoa anh đào)</option>
+                            <option value="autumn">🍁 Autumn Leaves (Lá thu rơi)</option>
+                            <option value="tet">🌼 Spring Blossoms (Hoa mai &amp; đào)</option>
+                            <option value="christmas">❄️ Christmas Snow (Tuyết rơi)</option>
+                            <option value="valentine">💖 Valentine Hearts (Trái tim)</option>
+                            <option value="peace">🕊️ Peace Doves (Chim bồ câu)</option>
+                            <option value="fireworks">🎆 Fireworks (Pháo hoa)</option>
+                            <option value="starry">✨ Starry Sky (Bầu trời sao)</option>
+                        </optgroup>
+                    </select>
+                    <p class="text-[11px] text-slate-500">
+                        * Các bài viết để chế độ <strong>"Mặc định của Web"</strong> sẽ tự động dùng hiệu ứng này. Bấm <strong>Push Default lên GitHub</strong> để áp dụng ngay lên web chính.
+                    </p>
+                </div>
+                <div class="md:col-span-6 flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="previewDefaultBgEffect()" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold transition flex items-center gap-1.5">
+                        <i class="fas fa-play"></i> Chạy thử ở Preview
+                    </button>
+                    <button type="button" onclick="downloadSettingsJson()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fas fa-download"></i> Tải settings.json
+                    </button>
+                    <button type="button" id="btn-push-settings" onclick="pushSettingsJsonToGithub()" class="px-4 py-2 rounded-xl bg-hyde-accent hover:bg-lime-600 text-white font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fas fa-cloud-upload-alt"></i> Push Default lên GitHub
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -792,7 +856,8 @@
             publications: { journals: [], preprints: [], projects: [] },
             problems: [],
             elementary: [],
-            blog: []
+            blog: [],
+            settings: { defaultBgEffect: 'puppies-flowers' }
         };
         let editingId = null;
         let editingPubIndex = -1;
@@ -897,11 +962,26 @@
                 };
             }
 
+            function drawPreviewBlackFractalTree(ctx, x, y, len, angle, depth, sway, alphaBase) {
+                if (depth <= 0) return;
+                const x2 = x + Math.cos(angle) * len;
+                const y2 = y + Math.sin(angle) * len;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(15, 23, 42, ${Math.min(0.88, alphaBase + depth * 0.06)})`;
+                ctx.lineWidth = Math.max(0.6, depth * 0.5);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                drawPreviewBlackFractalTree(ctx, x2, y2, len * 0.74, angle - 0.36 + sway, depth - 1, sway, alphaBase);
+                drawPreviewBlackFractalTree(ctx, x2, y2, len * 0.74, angle + 0.36 + sway, depth - 1, sway, alphaBase);
+            }
+
             function drawPreviewStick(ctx, x, y, angle) {
                 ctx.save();
                 ctx.translate(x, y);
                 ctx.rotate(angle);
-                ctx.strokeStyle = '#78350f';
+                ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 3.2;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
@@ -919,8 +999,10 @@
                 ctx.translate(x, y);
                 ctx.scale(dir, 1);
 
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#0f172a';
+
                 // Tail
-                ctx.strokeStyle = '#92400e';
                 ctx.lineWidth = 2.4;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
@@ -935,14 +1017,11 @@
                 ctx.stroke();
 
                 // Body & Head
-                ctx.fillStyle = '#d97706';
                 ctx.beginPath(); ctx.ellipse(0, 0, 10, 5.8, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.beginPath(); ctx.arc(10, -5, 5.8, 0, Math.PI * 2); ctx.fill();
 
                 // Muzzle & Ear
-                ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.ellipse(15, -4, 3.8, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#92400e';
                 ctx.beginPath(); ctx.ellipse(7, -5, 2.2, 4.5, 0.2, 0, Math.PI * 2); ctx.fill();
 
                 if (hasStick) drawPreviewStick(ctx, 17, -3, 0.12);
@@ -952,47 +1031,49 @@
             function drawDogFetchPreview(ctx, w, h) {
                 if (!fetchState) resetPreviewFetchState(w);
                 const st = fetchState;
-                st.ownerX = Math.max(42, Math.min(72, w * 0.14));
+                st.ownerX = Math.max(46, Math.min(76, w * 0.15));
                 const groundY = h - 16;
-                const treeX = Math.max(24, st.ownerX - 20);
 
-                // Green lawn
+                // Black/charcoal silhouette lawn
                 const grassGrad = ctx.createLinearGradient(0, groundY - 4, 0, h);
-                grassGrad.addColorStop(0, 'rgba(101, 163, 13, 0.26)');
-                grassGrad.addColorStop(1, 'rgba(54, 83, 20, 0.44)');
+                grassGrad.addColorStop(0, 'rgba(15, 23, 42, 0.15)');
+                grassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.36)');
                 ctx.fillStyle = grassGrad;
-                ctx.fillRect(0, groundY - 3, w, h - groundY + 3);
+                ctx.fillRect(0, groundY - 2, w, h - groundY + 2);
 
-                // Tree trunk & canopy
-                ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
-                ctx.fillRect(treeX - 5, groundY - 76, 10, 78);
-                const sway = Math.sin(tick * 1.3) * 2;
+                // Dense grove of black fractal trees
                 [
-                    { dx: -12 + sway, dy: -82, r: 24, col: 'rgba(63, 98, 18, 0.50)' },
-                    { dx: 16 + sway,  dy: -80, r: 27, col: 'rgba(77, 124, 15, 0.52)' },
-                    { dx: 2 + sway,   dy: -96, r: 30, col: 'rgba(101, 163, 13, 0.54)' }
-                ].forEach(cl => {
-                    ctx.fillStyle = cl.col;
-                    ctx.beginPath(); ctx.arc(treeX + cl.dx, groundY + cl.dy, cl.r, 0, Math.PI * 2); ctx.fill();
+                    { dx: -32, len: 24, depth: 5, phase: 0.0, alpha: 0.28 },
+                    { dx: -21, len: 32, depth: 6, phase: 0.9, alpha: 0.38 },
+                    { dx: -10, len: 27, depth: 5, phase: 1.8, alpha: 0.32 },
+                    { dx: 1,   len: 35, depth: 6, phase: 2.7, alpha: 0.42 },
+                    { dx: 13,  len: 26, depth: 5, phase: 3.6, alpha: 0.30 },
+                    { dx: 24,  len: 30, depth: 6, phase: 4.5, alpha: 0.36 },
+                    { dx: 35,  len: 23, depth: 5, phase: 5.4, alpha: 0.26 }
+                ].forEach(tr => {
+                    const tx = st.ownerX + tr.dx;
+                    if (tx > 4 && tx < w - 15) {
+                        const sway = Math.sin(tick * 1.1 + tr.phase) * 0.06;
+                        drawPreviewBlackFractalTree(ctx, tx, groundY + 1, tr.len, -Math.PI / 2, tr.depth, sway, tr.alpha);
+                    }
                 });
 
-                // Owner under canopy
+                // Owner under fractal grove (all black)
                 const ox = st.ownerX, oy = groundY;
-                ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3; ctx.lineCap = 'round';
                 ctx.beginPath(); ctx.moveTo(ox - 2, oy - 18); ctx.lineTo(ox - 4, oy);
                 ctx.moveTo(ox + 2, oy - 18); ctx.lineTo(ox + 5, oy); ctx.stroke();
 
-                ctx.fillStyle = '#0ea5e9';
                 ctx.fillRect(ox - 5, oy - 35, 10, 18);
-                ctx.fillStyle = '#fde68a';
                 ctx.beginPath(); ctx.arc(ox, oy - 41, 5.8, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#334155';
                 ctx.beginPath(); ctx.arc(ox - 1, oy - 42.5, 5.8, Math.PI, Math.PI * 2); ctx.fill();
 
                 const shoulderX = ox + 2, shoulderY = oy - 32;
                 const handX = shoulderX + Math.cos(st.armAngle) * 14;
                 const handY = shoulderY + Math.sin(st.armAngle) * 14;
-                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.8;
+                ctx.lineWidth = 2.8;
                 ctx.beginPath(); ctx.moveTo(shoulderX, shoulderY); ctx.lineTo(handX, handY); ctx.stroke();
 
                 const minThrow = Math.min(95, w * 0.24);
@@ -1072,9 +1153,9 @@
                 }
 
                 ctx.font = '600 10px sans-serif';
-                ctx.fillStyle = 'rgba(54, 83, 20, 0.72)';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                 const distM = Math.round((desiredTarget - st.ownerX) / 9);
-                ctx.fillText(`🪵 Throw #${st.throwCount + 1} (${distM}m)`, Math.max(10, st.ownerX - 28), groundY - 128);
+                ctx.fillText(`Throw #${st.throwCount + 1} (${distM}m)`, Math.max(10, st.ownerX - 30), groundY - 122);
             }
 
             function getCanvasAndCtx() {
@@ -3231,6 +3312,108 @@
             a.click();
         }
 
+        function toggleDefaultBgModal() {
+            const box = document.getElementById('default-bg-box');
+            const willShow = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+            if (willShow) {
+                const cur = (store.settings && store.settings.defaultBgEffect) || 'puppies-flowers';
+                const sel = document.getElementById('default-bg-select');
+                if (sel) sel.value = cur;
+            }
+        }
+
+        function onDefaultBgSelectChange(val) {
+            store.settings = { ...(store.settings || {}), defaultBgEffect: val || 'puppies-flowers' };
+            localStorage.setItem('studio_cache_settings_v1', JSON.stringify(store.settings));
+            updateDefaultEffectOptionLabel();
+            if (document.getElementById('f-effect')?.value === 'none') {
+                setPreviewAmbientEffect(store.settings.defaultBgEffect);
+            }
+        }
+
+        function previewDefaultBgEffect() {
+            const val = document.getElementById('default-bg-select')?.value || 'puppies-flowers';
+            if (currentTab === 'publications') {
+                switchStudioTab('problems');
+            }
+            if (!previewVisible) togglePreviewPane();
+            setPreviewAmbientEffect(val);
+            showToast('Đang chạy thử hiệu ứng mặc định trong khung Live Preview!');
+        }
+
+        function updateDefaultEffectOptionLabel() {
+            const cur = (store.settings && store.settings.defaultBgEffect) || 'puppies-flowers';
+            const sel = document.getElementById('default-bg-select');
+            const optText = sel ? (Array.from(sel.options).find(o => o.value === cur)?.textContent || cur) : cur;
+            const postEffSel = document.getElementById('f-effect');
+            if (postEffSel && postEffSel.options.length > 0) {
+                postEffSel.options[0].textContent = `Mặc định của Web (${optText})`;
+            }
+        }
+
+        function downloadSettingsJson() {
+            const payload = store.settings || { defaultBgEffect: 'puppies-flowers' };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'settings.json';
+            a.click();
+        }
+
+        async function pushSettingsJsonToGithub() {
+            const repo = localStorage.getItem('gh_repo') || document.getElementById('gh-repo').value.trim();
+            const branch = localStorage.getItem('gh_branch') || document.getElementById('gh-branch').value.trim() || 'main';
+            const token = localStorage.getItem('gh_token') || document.getElementById('gh-token').value.trim();
+
+            if (!repo || !token) {
+                document.getElementById('github-config-box').classList.remove('hidden');
+                showToast('Vui lòng nhập GitHub Token ở mục GitHub trước khi Push!', 'err');
+                return;
+            }
+
+            const btn = document.getElementById('btn-push-settings');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang Push...';
+
+            try {
+                const apiUrl = `https://api.github.com/repos/${repo}/contents/settings.json`;
+                let sha = null;
+                const getRes = await fetch(`${apiUrl}?ref=${branch}`, {
+                    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+                });
+                if (getRes.ok) {
+                    const info = await getRes.json();
+                    sha = info.sha;
+                }
+
+                const payload = store.settings || { defaultBgEffect: 'puppies-flowers' };
+                const jsonStr = JSON.stringify(payload, null, 2);
+                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+                const putBody = { message: 'Update default background effect in settings.json via Content Studio', content: encoded, branch };
+                if (sha) putBody.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(putBody)
+                });
+
+                if (!putRes.ok) throw new Error(`GitHub API ${putRes.status}`);
+                showToast('Đã lưu và Push hiệu ứng nền mặc định (settings.json) lên GitHub!');
+                document.getElementById('default-bg-box').classList.add('hidden');
+            } catch (err) {
+                showToast(`Lỗi Push settings.json: ${err.message}`, 'err');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Push Default lên GitHub';
+            }
+        }
+
         function toggleGithubConfig() {
             document.getElementById('github-config-box').classList.toggle('hidden');
         }
@@ -3317,6 +3500,17 @@
                     }
                 } catch {}
             }
+            try {
+                const sr = await fetch('settings.json' + v);
+                if (sr.ok) {
+                    store.settings = await sr.json();
+                    localStorage.setItem('studio_cache_settings_v1', JSON.stringify(store.settings));
+                }
+            } catch {}
+            const defSel = document.getElementById('default-bg-select');
+            if (defSel && store.settings?.defaultBgEffect) defSel.value = store.settings.defaultBgEffect;
+            updateDefaultEffectOptionLabel();
+
             if (currentTab === 'publications') {
                 renderPubItemsList();
             } else {
@@ -3388,6 +3582,11 @@
                     try { store[key] = JSON.parse(cached); } catch {}
                 }
             }
+            const cachedSettings = localStorage.getItem('studio_cache_settings_v1');
+            if (cachedSettings) {
+                try { store.settings = JSON.parse(cachedSettings); } catch {}
+            }
+            updateDefaultEffectOptionLabel();
             await reloadFromGithub();
             switchStudioTab('problems');
         });
