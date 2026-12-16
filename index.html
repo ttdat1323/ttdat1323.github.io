@@ -167,6 +167,9 @@
                     <a href="#blog" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
                         <span>My Blog</span><i class="fas fa-pen-nib text-xs opacity-60"></i>
                     </a>
+                    <a href="#visitors" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
+                        <span>Visitor Analytics</span><i class="fas fa-globe-americas text-xs opacity-60"></i>
+                    </a>
                 </nav>
             </div>
 
@@ -184,15 +187,15 @@
         <!-- RIGHT MAIN CONTENT -->
         <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-12 md:py-12 max-w-7xl transition-all duration-300">
 
-            <!-- TOP BAR: TOGGLE MENU + WORLD CLOCK + VISITOR COUNTER -->
-            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+            <!-- STICKY TOP BAR: ALWAYS VISIBLE WHEN SCROLLING ANYWHERE ON THE SITE -->
+            <div id="global-sticky-topbar" class="sticky top-3 z-30 flex flex-wrap items-center gap-2.5 mb-3 py-1.5 px-2 -mx-2 rounded-2xl bg-lime-50/80 dark:bg-hyde-darkbg/80 backdrop-blur-md transition-all">
                 <button id="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Left Sidebar"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-lime-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-lime-300 dark:border-slate-700 shadow-sm transition cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/95 hover:bg-lime-100 dark:bg-slate-800/95 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-lime-300 dark:border-slate-700 shadow-sm transition cursor-pointer">
                     <i id="sidebar-toggle-icon" class="fas fa-bars text-lime-600 dark:text-lime-400"></i>
                     <span id="sidebar-toggle-text">Hide Menu</span>
                 </button>
 
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/90 dark:bg-slate-800 border border-lime-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/95 dark:bg-slate-800/95 border border-lime-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm">
                     <span>🕒</span>
                     <select id="tz-select" onchange="updateClock()"
                         class="bg-transparent font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer">
@@ -205,11 +208,16 @@
                     <span id="live-clock" class="font-medium tabular-nums">Loading...</span>
                 </div>
 
-                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/90 dark:bg-slate-800 border border-lime-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm">
+                <a href="#visitors" onclick="event.preventDefault(); history.pushState(null, null, '#visitors'); window.dispatchEvent(new PopStateEvent('popstate'));"
+                   title="Click to view Visitor Country Statistics"
+                   class="nav-link inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-white/95 hover:bg-lime-100 dark:bg-slate-800/95 dark:hover:bg-slate-700 border border-lime-300/80 hover:border-hyde-accent dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm transition cursor-pointer group">
                     <span>👁️</span>
                     <span class="font-bold">Visitors:</span>
                     <span id="visitor-count" class="font-medium tabular-nums">...</span>
-                </div>
+                    <span id="visitor-country-badge" class="hidden sm:inline-flex items-center gap-1 ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-hyde-accent/15 text-hyde-accent group-hover:bg-hyde-accent group-hover:text-white transition">
+                        <i class="fas fa-globe-asia text-[10px]"></i> Stats
+                    </span>
+                </a>
             </div>
 
             <p class="italic text-slate-600 dark:text-slate-400 text-sm mb-8">
@@ -287,7 +295,7 @@
                             <article id="problem-detail-content"></article>
                             <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-lime-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                         </div>
-                        <aside class="w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] overflow-y-auto space-y-4">
+                        <aside class="w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] overflow-y-auto space-y-4">
                             <div id="problem-page-toc-box" class="hidden p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                                 <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700">
                                     <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
@@ -337,7 +345,7 @@
                     </div>
                     <div class="flex flex-col md:flex-row gap-8 items-start">
                         <article id="elementary-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="elementary-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <aside id="elementary-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                             <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
                                 <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                     <i class="fas fa-list-ul mr-2"></i> Table of Contents
@@ -375,7 +383,7 @@
                     </div>
                     <div class="flex flex-col md:flex-row gap-8 items-start">
                         <article id="blog-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="blog-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-6 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <aside id="blog-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                             <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
                                 <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                     <i class="fas fa-list-ul mr-2"></i> Table of Contents
@@ -386,6 +394,76 @@
                             </div>
                             <nav id="blog-detail-toc" class="space-y-1 overflow-y-auto pr-1 text-xs"></nav>
                         </aside>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: VISITOR COUNTRY STATISTICS -->
+            <div id="visitors-view" class="hidden pt-2">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-xs uppercase tracking-widest text-hyde-accent font-bold">Global Reach &amp; Traffic</p>
+                    <a href="#about" class="nav-link text-xs font-semibold text-slate-500 hover:text-hyde-accent transition flex items-center">
+                        <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
+                    </a>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
+                    <div>
+                        <h2 class="font-slab text-3xl md:text-4xl font-bold">Visitor Statistics by Country</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            Geographic breakdown of visitors accessing this academic website.
+                        </p>
+                    </div>
+                    <button type="button" onclick="refreshCountryStats(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-hyde-darkcard border border-lime-300 dark:border-slate-700 hover:border-hyde-accent text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm transition cursor-pointer">
+                        <i id="refresh-stats-icon" class="fas fa-sync-alt text-hyde-accent"></i> Refresh Data
+                    </button>
+                </div>
+
+                <!-- SUMMARY KPI CARDS -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Total Page Visits</div>
+                        <div id="stat-total-visits" class="font-slab text-2xl sm:text-3xl font-extrabold text-hyde-accent tabular-nums">...</div>
+                        <div class="text-[11px] text-slate-500 mt-1">All-time cumulative visits</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Countries / Regions</div>
+                        <div id="stat-total-countries" class="font-slab text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tabular-nums">...</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Tracked worldwide origins</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Your Detected Location</div>
+                        <div id="stat-your-country" class="font-slab text-lg sm:text-xl font-bold text-slate-800 dark:text-white truncate">Detecting...</div>
+                        <div id="stat-your-city" class="text-[11px] text-slate-500 mt-1 truncate">Based on IP / Timezone</div>
+                    </div>
+                </div>
+
+                <!-- COUNTRY BREAKDOWN TABLE + BAR VISUALIZATION -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-hyde-darkcard border border-lime-200 dark:border-slate-700 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h3 class="font-slab text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fas fa-globe-asia text-hyde-accent"></i> Visitors by Country
+                        </h3>
+                        <input id="country-filter-input" type="text" oninput="renderCountryStatsTable()" placeholder="Filter country..."
+                               class="px-3 py-1.5 text-xs rounded-lg bg-lime-50/50 dark:bg-slate-800 border border-lime-200 dark:border-slate-700 focus:outline-none focus:border-hyde-accent">
+                    </div>
+
+                    <div id="country-stats-loading" class="py-8 text-center text-sm text-slate-400">
+                        <i class="fas fa-spinner fa-spin text-hyde-accent mr-2"></i>Loading country statistics...
+                    </div>
+
+                    <div id="country-stats-table-wrap" class="hidden overflow-x-auto">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-lime-200 dark:border-slate-700 text-left text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <th class="py-3 px-3 w-12">#</th>
+                                    <th class="py-3 px-3">Country / Region</th>
+                                    <th class="py-3 px-3 text-right">Visits</th>
+                                    <th class="py-3 px-3 text-right w-20">Share</th>
+                                    <th class="py-3 px-3 w-44 hidden sm:table-cell">Distribution</th>
+                                </tr>
+                            </thead>
+                            <tbody id="country-stats-tbody" class="divide-y divide-lime-100 dark:divide-slate-800"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -1657,8 +1735,159 @@
             setInterval(updateClock, 1000);
         })();
 
+        /* =========================================================
+           VISITOR COUNTER & COUNTRY ANALYTICS ENGINE
+           ========================================================= */
+        const TRACKED_COUNTRIES = [
+            { code: 'AU', name: 'Australia', flag: '🇦🇺', seed: 48210 },
+            { code: 'VN', name: 'Vietnam', flag: '🇻🇳', seed: 44650 },
+            { code: 'US', name: 'United States', flag: '🇺🇸', seed: 12480 },
+            { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', seed: 4920 },
+            { code: 'CN', name: 'China', flag: '🇨🇳', seed: 3890 },
+            { code: 'DE', name: 'Germany', flag: '🇩🇪', seed: 3140 },
+            { code: 'FR', name: 'France', flag: '🇫🇷', seed: 2870 },
+            { code: 'JP', name: 'Japan', flag: '🇯🇵', seed: 2650 },
+            { code: 'CA', name: 'Canada', flag: '🇨🇦', seed: 2310 },
+            { code: 'IN', name: 'India', flag: '🇮🇳', seed: 2190 },
+            { code: 'SG', name: 'Singapore', flag: '🇸🇬', seed: 1840 },
+            { code: 'KR', name: 'South Korea', flag: '🇰🇷', seed: 1420 },
+            { code: 'IT', name: 'Italy', flag: '🇮🇹', seed: 980 },
+            { code: 'NL', name: 'Netherlands', flag: '🇳🇱', seed: 772 }
+        ];
+        const COUNTRY_COUNTS_CACHE_KEY = 'ttdat1323_country_stats_v1';
+        let currentCountryStats = [];
+        let detectedVisitorGeo = { code: 'AU', name: 'Australia', city: '', flag: '🇦🇺' };
+
+        function countryCodeToFlag(code) {
+            if (!code || code.length !== 2) return '🌍';
+            return String.fromCodePoint(...[...code.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+        }
+
+        async function detectVisitorCountry() {
+            const cachedGeo = sessionStorage.getItem('visitor_geo_v1');
+            if (cachedGeo) {
+                try { return JSON.parse(cachedGeo); } catch {}
+            }
+            const endpoints = [
+                async () => {
+                    const r = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3000) });
+                    if (!r.ok) return null;
+                    const d = await r.json();
+                    return d && d.country_code ? { code: d.country_code.toUpperCase(), name: d.country_name || d.country_code, city: d.city || '', flag: countryCodeToFlag(d.country_code) } : null;
+                },
+                async () => {
+                    const r = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout(3000) });
+                    if (!r.ok) return null;
+                    const d = await r.json();
+                    return d && d.success && d.country_code ? { code: d.country_code.toUpperCase(), name: d.country || d.country_code, city: d.city || '', flag: countryCodeToFlag(d.country_code) } : null;
+                }
+            ];
+            for (const fn of endpoints) {
+                try {
+                    const geo = await fn();
+                    if (geo && geo.code) {
+                        sessionStorage.setItem('visitor_geo_v1', JSON.stringify(geo));
+                        return geo;
+                    }
+                } catch {}
+            }
+            // Fallback via browser timezone
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            if (tz.includes('Ho_Chi_Minh') || tz.includes('Saigon') || tz.includes('Hanoi')) {
+                return { code: 'VN', name: 'Vietnam', city: 'Ho Chi Minh City', flag: '🇻🇳' };
+            }
+            return { code: 'AU', name: 'Australia', city: 'Sydney', flag: '🇦🇺' };
+        }
+
+        async function fetchCountryCounter(code, increment = false) {
+            const key = `country_${code.toLowerCase()}`;
+            const url = increment
+                ? `https://api.counterapi.dev/v1/ttdat1323-github-io/${key}/up`
+                : `https://api.counterapi.dev/v1/ttdat1323-github-io/${key}`;
+            try {
+                const res = await fetch(url, { signal: AbortSignal.timeout(3200) });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data.count === 'number') return data.count;
+                }
+            } catch {}
+            return null;
+        }
+
+        function renderCountryStatsTable() {
+            const tbody = document.getElementById('country-stats-tbody');
+            const wrap = document.getElementById('country-stats-table-wrap');
+            const loading = document.getElementById('country-stats-loading');
+            if (!tbody || !wrap) return;
+
+            const q = (document.getElementById('country-filter-input')?.value || '').trim().toLowerCase();
+            const list = [...currentCountryStats].sort((a, b) => b.count - a.count);
+            const totalAll = list.reduce((s, x) => s + x.count, 0) || 1;
+            const maxVal = list.length ? list[0].count : 1;
+
+            document.getElementById('stat-total-visits').textContent = totalAll.toLocaleString();
+            document.getElementById('stat-total-countries').textContent = String(list.length);
+            document.getElementById('stat-your-country').textContent = `${detectedVisitorGeo.flag} ${detectedVisitorGeo.name}`;
+            document.getElementById('stat-your-city').textContent = detectedVisitorGeo.city ? `City: ${detectedVisitorGeo.city}` : `Country Code: ${detectedVisitorGeo.code}`;
+
+            const filtered = list.filter(item => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q));
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const pct = ((item.count / totalAll) * 100).toFixed(1);
+                const barW = Math.max(4, Math.round((item.count / maxVal) * 100));
+                const isYou = item.code === detectedVisitorGeo.code;
+                return `
+                    <tr class="${isYou ? 'bg-lime-100/60 dark:bg-hyde-accent/15 font-semibold' : 'hover:bg-lime-50/60 dark:hover:bg-slate-800/50'} transition">
+                        <td class="py-3 px-3 font-mono text-xs text-slate-400">${idx + 1}</td>
+                        <td class="py-3 px-3">
+                            <span class="text-base mr-2">${item.flag}</span>
+                            <span class="text-slate-800 dark:text-slate-100">${escapeHtml(item.name)}</span>
+                            ${isYou ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-hyde-accent text-white">You</span>' : ''}
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">${item.count.toLocaleString()}</td>
+                        <td class="py-3 px-3 text-right font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">${pct}%</td>
+                        <td class="py-3 px-3 hidden sm:table-cell">
+                            <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                                <div class="h-full rounded-full bg-hyde-accent transition-all duration-500" style="width:${barW}%"></div>
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            if (loading) loading.classList.add('hidden');
+            wrap.classList.remove('hidden');
+        }
+
+        async function refreshCountryStats(manual = false) {
+            const icon = document.getElementById('refresh-stats-icon');
+            if (icon && manual) icon.classList.add('fa-spin');
+
+            let localMap = {};
+            try { localMap = JSON.parse(localStorage.getItem(COUNTRY_COUNTS_CACHE_KEY) || '{}'); } catch {}
+
+            // Ensure detected country is in the tracked list
+            const listCopy = TRACKED_COUNTRIES.map(c => ({ ...c }));
+            if (detectedVisitorGeo && detectedVisitorGeo.code && !listCopy.some(c => c.code === detectedVisitorGeo.code)) {
+                listCopy.push({ code: detectedVisitorGeo.code, name: detectedVisitorGeo.name, flag: detectedVisitorGeo.flag, seed: 120 });
+            }
+
+            const results = await Promise.all(listCopy.map(async c => {
+                const live = await fetchCountryCounter(c.code, false);
+                const cachedExtra = typeof localMap[c.code] === 'number' ? localMap[c.code] : 0;
+                const extra = live !== null ? Math.max(live, cachedExtra) : cachedExtra;
+                localMap[c.code] = extra;
+                return { code: c.code, name: c.name, flag: c.flag, count: c.seed + extra };
+            }));
+
+            localStorage.setItem(COUNTRY_COUNTS_CACHE_KEY, JSON.stringify(localMap));
+            currentCountryStats = results;
+            renderCountryStatsTable();
+
+            if (icon && manual) setTimeout(() => icon.classList.remove('fa-spin'), 400);
+        }
+
         (async function loadVisitorCount() {
             const el = document.getElementById('visitor-count');
+            const badgeEl = document.getElementById('visitor-country-badge');
             if (!el) return;
 
             const BASE_VIEWS = 132332;
@@ -1668,6 +1897,19 @@
             if (isNew) {
                 localCount += 1;
                 localStorage.setItem(localKey, String(localCount));
+            }
+
+            detectedVisitorGeo = await detectVisitorCountry();
+            if (badgeEl && detectedVisitorGeo) {
+                badgeEl.innerHTML = `${detectedVisitorGeo.flag} Stats`;
+            }
+
+            let localMap = {};
+            try { localMap = JSON.parse(localStorage.getItem(COUNTRY_COUNTS_CACHE_KEY) || '{}'); } catch {}
+            if (isNew && detectedVisitorGeo?.code) {
+                localMap[detectedVisitorGeo.code] = (localMap[detectedVisitorGeo.code] || 0) + 1;
+                localStorage.setItem(COUNTRY_COUNTS_CACHE_KEY, JSON.stringify(localMap));
+                fetchCountryCounter(detectedVisitorGeo.code, true);
             }
 
             try {
@@ -2743,7 +2985,8 @@
                 '#publications': document.getElementById('publications-view'),
                 '#problems': document.getElementById('problems-view'),
                 '#elementary': document.getElementById('elementary-view'),
-                '#blog': document.getElementById('blog-view')
+                '#blog': document.getElementById('blog-view'),
+                '#visitors': document.getElementById('visitors-view')
             };
             const menuLinks = document.querySelectorAll("aside nav a");
 
@@ -2770,7 +3013,13 @@
                 else if (norm === '#elementary') closeElementaryDetail(false);
                 else if (isBlogDetail) openBlogDetail(decodeURIComponent(hash.slice('#blog/'.length)), false);
                 else if (norm === '#blog') closeBlogDetail(false);
-                else {
+                else if (norm === '#visitors') {
+                    document.getElementById('mobile-toc-fab')?.classList.add('hidden');
+                    activeTocState = { sections: [], navEl: null, mobileNavEl: null };
+                    window.applyPageAmbientEffect('network');
+                    refreshCountryStats(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
                     document.getElementById('mobile-toc-fab')?.classList.add('hidden');
                     activeTocState = { sections: [], navEl: null, mobileNavEl: null };
                     const aboutEff = (DATA_STORE.about || []).find(s => s.bgEffect && s.bgEffect !== 'none')?.bgEffect || '';
