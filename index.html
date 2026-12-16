@@ -1331,6 +1331,12 @@
             s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
             s = s.replace(/~/g, '&nbsp;');
 
+            s = s.replace(/\[\[ICON:\s*([a-zA-Z0-9\-]+)(?:\s*\|\s*([#a-zA-Z0-9]+))?\s*\]\]/gi, (m, iconCls, col) => {
+                const safeIcon = /^fa-[a-z0-9-]+$/i.test(iconCls) ? iconCls : 'fa-star';
+                const safeCol = col && /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/.test(col) ? ` style="color:${col}"` : '';
+                return `<i class="fas ${safeIcon} mr-1"${safeCol}></i>`;
+            });
+
             linkTokens.forEach((t, i) => s = s.replace(`@@LT_${i}@@`, t));
             while (/@@MT_\d+@@/.test(s)) {
                 s = s.replace(/@@MT_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
@@ -1607,8 +1613,24 @@
             return { 'Open': 'bg-rose-500', 'Partially Solved': 'bg-amber-500', 'Conjecture': 'bg-violet-500', 'Solved': 'bg-emerald-500' }[status] || 'bg-rose-500';
         }
 
+        function parsePostDate(item) {
+            if (!item || !item.date) return 0;
+            const parsed = Date.parse(item.date);
+            if (!isNaN(parsed)) return parsed;
+            const yearMatch = String(item.year || item.date).match(/\d{4}/);
+            return yearMatch ? Date.parse(`${yearMatch[0]}-01-01`) : 0;
+        }
+
+        function sortByDateDesc(list) {
+            return [...(list || [])].sort((a, b) => {
+                const diff = parsePostDate(b) - parsePostDate(a);
+                if (diff !== 0) return diff;
+                return String(b.id || '').localeCompare(String(a.id || ''));
+            });
+        }
+
         function renderProblemsList() {
-            const all = (DATA_STORE.problems || []).filter(p => !p.isDraft);
+            const all = sortByDateDesc((DATA_STORE.problems || []).filter(p => !p.isDraft));
             const tagSet = new Set(['All']);
             all.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
             document.getElementById('problem-tag-filters').innerHTML = Array.from(tagSet).map(tag => `
@@ -1652,7 +1674,7 @@
         }
 
         async function openProblemDetail(id, pushHash = true) {
-            const all = (DATA_STORE.problems || []).filter(p => !p.isDraft);
+            const all = sortByDateDesc((DATA_STORE.problems || []).filter(p => !p.isDraft));
             const idx = all.findIndex(x => x.id === id);
             if (idx === -1) { closeProblemDetail(pushHash); return; }
             const p = all[idx];
@@ -1708,7 +1730,7 @@
            4. ELEMENTARY MATH
            ========================================================= */
         function renderElementaryList() {
-            const posts = (DATA_STORE.elementary || []).filter(b => !b.isDraft);
+            const posts = sortByDateDesc((DATA_STORE.elementary || []).filter(b => !b.isDraft));
             const container = document.getElementById('elementary-dynamic-list');
             if (!posts.length) { container.innerHTML = `<p class="text-sm text-slate-400">No Elementary Math posts yet.</p>`; return; }
             const byYear = {};
@@ -1774,7 +1796,7 @@
            5. MY BLOG
            ========================================================= */
         function renderBlogList() {
-            const posts = (DATA_STORE.blog || []).filter(b => !b.isDraft);
+            const posts = sortByDateDesc((DATA_STORE.blog || []).filter(b => !b.isDraft));
             const container = document.getElementById('blog-dynamic-list');
             if (!posts.length) { container.innerHTML = `<p class="text-sm text-slate-400">No blog posts yet.</p>`; return; }
             const byYear = {};
