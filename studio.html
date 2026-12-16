@@ -1977,6 +1977,12 @@
                 const safeCol = col ? ` style="color:${col}"` : '';
                 return `<i class="fas ${safeIcon} mr-1"${safeCol}></i>`;
             });
+            for (let pass = 0; pass < 4; pass++) {
+                s = s.replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>');
+                s = s.replace(/\\textit\{([^{}]*)\}/g, '<em>$1</em>');
+                s = s.replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>');
+                s = s.replace(/\\underline\{([^{}]*)\}/g, '<u class="underline decoration-2 underline-offset-2">$1</u>');
+            }
             s = s.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
             s = s.replace(/\*\*\*([\s\S]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
             s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
