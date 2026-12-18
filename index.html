@@ -126,11 +126,10 @@
     </div>
 
     <div class="flex flex-col md:flex-row min-h-screen relative z-10">
-        <!-- LEFT SIDEBAR -->
-        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-emerald-800/45 backdrop-blur-md text-white flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-xl z-20 transition-all duration-300"
-               style="background-image: linear-gradient(rgba(54, 96, 42, 0.36), rgba(42, 78, 34, 0.44)), url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
+        <!-- LEFT SIDEBAR (HARMONIZED SEMI-TRANSPARENT TONE SO AMBIENT EFFECTS SHOW THROUGH) -->
+        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-lime-100/70 dark:bg-slate-900/75 backdrop-blur-sm border-b md:border-b-0 md:border-r border-lime-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-lg z-20 transition-all duration-300">
             <div class="flex justify-end">
-                <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
+                <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-600 dark:text-slate-300 hover:text-hyde-accent dark:hover:text-white p-2 rounded-full hover:bg-lime-200/60 dark:hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
                     <i class="fas fa-adjust text-lg"></i>
                 </button>
             </div>
@@ -140,44 +139,44 @@
                     <img src="avatar.JPG"
                          onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=84cc16&color=fff&bold=true';"
                          alt="Dat T. Tran"
-                         class="w-28 h-28 rounded-full object-cover object-center border-2 border-lime-400 shadow-lg mx-auto md:mx-0">
+                         class="w-28 h-28 rounded-full object-cover object-center border-2 border-hyde-accent dark:border-lime-400 shadow-lg mx-auto md:mx-0">
                 </a>
-                <h1 class="font-slab text-3xl font-bold tracking-tight mb-1">
-                    <a href="#about" class="nav-link hover:text-lime-400 transition">Dat T. Tran</a>
+                <h1 class="font-slab text-3xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">
+                    <a href="#about" class="nav-link hover:text-hyde-accent dark:hover:text-lime-400 transition">Dat T. Tran</a>
                 </h1>
-                <p class="text-xs text-lime-200/70 uppercase tracking-wider mb-3">Tran Tan Dat</p>
-                <p class="text-slate-200 text-sm leading-relaxed mb-6">
+                <p class="text-xs text-lime-700/80 dark:text-lime-300/80 uppercase tracking-wider font-semibold mb-3">Tran Tan Dat</p>
+                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
                     PhD Student in Mathematics<br>
-                    <span class="text-lime-400 font-semibold">UNSW Sydney</span>
+                    <span class="text-hyde-accent dark:text-lime-400 font-semibold">UNSW Sydney</span>
                 </p>
 
                 <nav class="space-y-2.5 font-slab text-sm">
-                    <a href="#about" class="nav-link block py-1.5 border-b border-lime-400 text-lime-400 font-bold transition flex items-center justify-between">
-                        <span>About &amp; Research Interests</span><i class="fas fa-user text-xs opacity-60"></i>
+                    <a href="#about" class="nav-link block py-1.5 border-b border-hyde-accent dark:border-lime-400 text-hyde-accent dark:text-lime-400 font-bold transition flex items-center justify-between">
+                        <span>About &amp; Research Interests</span><i class="fas fa-user text-xs opacity-70"></i>
                     </a>
-                    <a href="#publications" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
+                    <a href="#publications" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
                         <span>Publications &amp; Projects</span><i class="fas fa-book-open text-xs opacity-60"></i>
                     </a>
-                    <a href="#problems" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
+                    <a href="#problems" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
                         <span>Problems</span><i class="fas fa-lightbulb text-xs opacity-60"></i>
                     </a>
-                    <a href="#elementary" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
+                    <a href="#elementary" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
                         <span>Elementary Math</span><i class="fas fa-square-root-alt text-xs opacity-60"></i>
                     </a>
-                    <a href="#blog" class="nav-link block py-1.5 border-b border-white/10 hover:border-lime-400 hover:text-lime-400 transition flex items-center justify-between">
+                    <a href="#blog" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
                         <span>My Blog</span><i class="fas fa-pen-nib text-xs opacity-60"></i>
                     </a>
                 </nav>
             </div>
 
-            <div class="pt-4 border-t border-white/10 text-center md:text-left">
-                <div class="flex justify-center md:justify-start space-x-5 text-lg text-slate-300 mb-3">
-                    <a href="mailto:ttdat1323@gmail.com" class="hover:text-lime-400 transition" title="Email"><i class="fas fa-envelope"></i></a>
-                    <a href="https://www.researchgate.net/" target="_blank" class="hover:text-lime-400 transition" title="ResearchGate"><i class="fab fa-researchgate"></i></a>
-                    <a href="https://scholar.google.com/" target="_blank" class="hover:text-lime-400 transition" title="Google Scholar"><i class="fas fa-graduation-cap"></i></a>
-                    <a href="https://github.com/ttdat1323" target="_blank" class="hover:text-lime-400 transition" title="GitHub"><i class="fab fa-github"></i></a>
+            <div class="pt-4 border-t border-lime-300/60 dark:border-white/10 text-center md:text-left">
+                <div class="flex justify-center md:justify-start space-x-5 text-lg text-slate-600 dark:text-slate-300 mb-3">
+                    <a href="mailto:ttdat1323@gmail.com" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="Email"><i class="fas fa-envelope"></i></a>
+                    <a href="https://www.researchgate.net/" target="_blank" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="ResearchGate"><i class="fab fa-researchgate"></i></a>
+                    <a href="https://scholar.google.com/" target="_blank" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="Google Scholar"><i class="fas fa-graduation-cap"></i></a>
+                    <a href="https://github.com/ttdat1323" target="_blank" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="GitHub"><i class="fab fa-github"></i></a>
                 </div>
-                <p class="text-xs text-slate-400">© 2026 Dat T. Tran.<br>Powered by GitHub Pages &amp; Hydejack.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">© 2026 Dat T. Tran.<br>Powered by GitHub Pages &amp; Hydejack.</p>
             </div>
         </aside>
 
@@ -362,9 +361,57 @@
                             <i class="fas fa-arrow-left mr-1.5"></i> Back to Home
                         </a>
                     </div>
-                    <h2 class="font-slab text-3xl md:text-4xl font-bold mb-8 pb-4 border-b border-lime-200 dark:border-slate-700">
+                    <h2 class="font-slab text-3xl md:text-4xl font-bold mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">
                         My Blog
                     </h2>
+
+                    <!-- INTERACTIVE PUPPY FETCH PLAYGROUND WINDOW -->
+                    <section id="blog-puppy-playground" class="mb-10 rounded-2xl bg-white/95 dark:bg-hyde-darkcard/95 border border-lime-300/90 dark:border-slate-700 shadow-md overflow-hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-lime-100/70 dark:bg-slate-800/80 border-b border-lime-200 dark:border-slate-700">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-hyde-accent/15 text-hyde-accent flex items-center justify-center text-base">
+                                    <i class="fas fa-dog"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-slab text-sm sm:text-base font-bold text-slate-800 dark:text-white leading-tight">
+                                        Play Fetch with Puppy
+                                    </h3>
+                                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                                        Click &amp; hold anywhere on the lawn to aim from center and charge throw power, then release!
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-lime-300 dark:border-slate-600 text-slate-700 dark:text-slate-200">
+                                    🦴 Fetches: <span data-pf-score class="text-hyde-accent tabular-nums">0</span>
+                                </span>
+                                <button type="button" data-pf-reset class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-lime-50 dark:bg-slate-700 dark:hover:bg-slate-600 border border-lime-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Reset Lawn">
+                                    <i class="fas fa-redo mr-1"></i>Reset
+                                </button>
+                                <button type="button" data-pf-toggle class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-hyde-accent hover:bg-lime-600 text-white transition cursor-pointer">
+                                    <i class="fas fa-chevron-up mr-1"></i><span>Hide</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div data-pf-body class="p-3 sm:p-4 space-y-3">
+                            <div class="relative w-full h-[320px] sm:h-[380px] rounded-xl overflow-hidden border border-lime-300/80 dark:border-slate-700 shadow-inner select-none touch-none bg-emerald-50">
+                                <canvas data-pf-canvas class="w-full h-full block cursor-crosshair"></canvas>
+                                <!-- Floating Power & Status HUD -->
+                                <div class="pointer-events-none absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/80 backdrop-blur-xs border border-lime-300/70 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs">
+                                    <span data-pf-status>🐾 Ready! Hold &amp; release to throw</span>
+                                </div>
+                                <div class="pointer-events-none absolute top-3 right-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/80 backdrop-blur-xs border border-lime-300/70 dark:border-slate-700 shadow-xs">
+                                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Power</span>
+                                    <div class="w-20 sm:w-24 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                        <div data-pf-power-bar class="h-full w-0 rounded-full bg-gradient-to-r from-lime-500 via-amber-400 to-rose-500 transition-[width] duration-75"></div>
+                                    </div>
+                                    <span data-pf-power-text class="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 w-8 text-right tabular-nums">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                     <div id="blog-dynamic-list" class="space-y-10"></div>
                 </div>
 
@@ -2762,6 +2809,35 @@
                 return `<p class="mb-3 last:mb-0">${lines.map(l => formatInlineRichMath(l)).join('<br>')}</p>`;
             }).join('');
 
+            finalHtml = finalHtml.replace(/\[\[PUPPY_FETCH_GAME\]\]/gi, () => {
+                const uid = 'pfg_' + Math.random().toString(36).slice(2, 9);
+                return `
+                <div id="${uid}" data-pf-widget class="my-5 rounded-2xl bg-white/95 dark:bg-hyde-darkcard/95 border border-lime-300/90 dark:border-slate-700 shadow-md overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-lime-100/70 dark:bg-slate-800/80 border-b border-lime-200 dark:border-slate-700">
+                        <div class="font-slab text-sm font-bold text-hyde-accent flex items-center gap-2">
+                            <i class="fas fa-dog"></i> <span>Play Fetch with Puppy</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-lime-300 dark:border-slate-600">🦴 <span data-pf-score>0</span></span>
+                            <button type="button" data-pf-reset class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-lime-50 dark:bg-slate-700 border border-lime-300 dark:border-slate-600 cursor-pointer"><i class="fas fa-redo mr-1"></i>Reset</button>
+                        </div>
+                    </div>
+                    <div data-pf-body class="p-3">
+                        <div class="relative w-full h-[320px] sm:h-[360px] rounded-xl overflow-hidden border border-lime-300/80 dark:border-slate-700 select-none touch-none bg-emerald-50">
+                            <canvas data-pf-canvas class="w-full h-full block cursor-crosshair"></canvas>
+                            <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/80 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                                <span data-pf-status>🐾 Ready! Hold &amp; release to throw</span>
+                            </div>
+                            <div class="pointer-events-none absolute top-2.5 right-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/80">
+                                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Power</span>
+                                <div class="w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div data-pf-power-bar class="h-full w-0 rounded-full bg-gradient-to-r from-lime-500 via-amber-400 to-rose-500"></div></div>
+                                <span data-pf-power-text class="text-[11px] font-mono font-bold w-8 text-right tabular-nums">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
             finalHtml = finalHtml.replace(/\[\[BINARY_MIND_READER\]\]/gi, () => {
                 const uid = 'bmr_' + Math.random().toString(36).slice(2, 9);
                 return `
@@ -3346,6 +3422,7 @@
             await hydratePdfStreams(contentEl);
             hydrateBinaryMindReaders(contentEl);
             buildStickyToc(contentEl, document.getElementById('blog-toc-aside'), document.getElementById('blog-detail-toc'), 'blog-toc');
+            hydratePuppyWidgets(contentEl);
         }
 
         function closeBlogDetail(pushHash = true) {
@@ -3388,6 +3465,614 @@
             renderBlogList();
         }
 
+        /* =========================================================
+           INTERACTIVE PUPPY FETCH PLAYGROUND ENGINE (MY BLOG)
+           ========================================================= */
+        function initPuppyFetchWidget(root) {
+            if (!root || root.dataset.pfInitialized === '1') return;
+            root.dataset.pfInitialized = '1';
+
+            const canvas = root.querySelector('[data-pf-canvas]');
+            const bodyEl = root.querySelector('[data-pf-body]');
+            const toggleBtn = root.querySelector('[data-pf-toggle]');
+            const resetBtn = root.querySelector('[data-pf-reset]');
+            const scoreEl = root.querySelector('[data-pf-score]');
+            const statusEl = root.querySelector('[data-pf-status]');
+            const powerBarEl = root.querySelector('[data-pf-power-bar]');
+            const powerTextEl = root.querySelector('[data-pf-power-text]');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const MAX_HOLD_MS = 1400; // 1.4s hold = 100% power
+            let W = 600, H = 360, dpr = window.devicePixelRatio || 1;
+            let cx = W / 2, cy = H / 2;
+
+            const flowers = Array.from({ length: 22 }, (_, i) => {
+                const angle = (i * 2.39996) + 0.4;
+                const rad = 0.22 + ((i * 37) % 100) / 135;
+                return {
+                    nx: 0.5 + Math.cos(angle) * Math.min(0.46, rad),
+                    ny: 0.5 + Math.sin(angle) * Math.min(0.44, rad),
+                    color: ['#ffffff', '#fef08a', '#fbcfe8', '#fde68a', '#e0f2fe'][i % 5],
+                    size: 3 + (i % 3)
+                };
+            });
+            const tufts = Array.from({ length: 34 }, (_, i) => ({
+                nx: ((i * 29 + 13) % 94 + 3) / 100,
+                ny: ((i * 47 + 7) % 92 + 4) / 100,
+                s: 4 + (i % 3) * 1.5
+            }));
+
+            const state = {
+                phase: 'idle',
+                fetches: 0,
+                tick: 0,
+                isCharging: false,
+                chargeStart: 0,
+                power: 0,
+                aimAngle: -0.4,
+                pointerX: 0,
+                pointerY: 0,
+                hasPointer: false,
+                stickX: 0,
+                stickY: 0,
+                stickZ: 0,
+                stickStartX: 0,
+                stickStartY: 0,
+                stickTargetX: 0,
+                stickTargetY: 0,
+                stickAngle: 0.25,
+                flightT: 0,
+                flightDur: 45,
+                dogX: 0,
+                dogY: 0,
+                dogFacing: 1,
+                dogBounce: 0,
+                dogHasStick: false,
+                phaseTimer: 0,
+                paws: [],
+                particles: []
+            };
+
+            function setStatus(msg) {
+                if (statusEl) statusEl.textContent = msg;
+            }
+            function setPowerUI(p) {
+                const pct = Math.round(Math.max(0, Math.min(1, p)) * 100);
+                if (powerBarEl) powerBarEl.style.width = pct + '%';
+                if (powerTextEl) powerTextEl.textContent = pct + '%';
+            }
+
+            function resetScene(clearScore = false) {
+                if (clearScore) {
+                    state.fetches = 0;
+                    if (scoreEl) scoreEl.textContent = '0';
+                }
+                state.phase = 'idle';
+                state.isCharging = false;
+                state.power = 0;
+                state.dogX = cx + 22;
+                state.dogY = cy + 6;
+                state.dogFacing = 1;
+                state.dogBounce = 0;
+                state.dogHasStick = false;
+                state.stickX = cx;
+                state.stickY = cy;
+                state.stickZ = 0;
+                state.paws = [];
+                state.particles = [];
+                setPowerUI(0);
+                setStatus('🐾 Ready! Hold & release to throw');
+            }
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                if (rect.width < 20 || rect.height < 20) return;
+                const oldCx = cx, oldCy = cy;
+                W = rect.width;
+                H = rect.height;
+                dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                cx = W / 2;
+                cy = H / 2;
+                if (state.dogX === 0 && state.dogY === 0) {
+                    resetScene(false);
+                } else {
+                    const dx = cx - oldCx, dy = cy - oldCy;
+                    state.dogX = Math.max(24, Math.min(W - 24, state.dogX + dx));
+                    state.dogY = Math.max(24, Math.min(H - 24, state.dogY + dy));
+                    state.stickX = Math.max(20, Math.min(W - 20, state.stickX + dx));
+                    state.stickY = Math.max(20, Math.min(H - 20, state.stickY + dy));
+                }
+            }
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resizeCanvas());
+                ro.observe(canvas.parentElement);
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function getCanvasCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            }
+
+            function spawnParticles(x, y, kind, count) {
+                for (let i = 0; i < count; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const sp = kind === 'heart' ? (0.4 + Math.random() * 0.9) : (0.8 + Math.random() * 1.6);
+                    state.particles.push({
+                        x, y,
+                        vx: Math.cos(a) * sp,
+                        vy: kind === 'heart' ? -(0.8 + Math.random() * 1.1) : (Math.sin(a) * sp - 0.5),
+                        life: 1,
+                        kind,
+                        size: kind === 'heart' ? (7 + Math.random() * 4) : (2.5 + Math.random() * 2.5),
+                        color: kind === 'heart' ? ['#f43f5e', '#ec4899', '#f59e0b'][i % 3] : '#84cc16'
+                    });
+                }
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                if (state.phase !== 'idle' && state.phase !== 'celebrate') return;
+                canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+                const pt = getCanvasCoords(e);
+                state.pointerX = pt.x;
+                state.pointerY = pt.y;
+                state.hasPointer = true;
+                const dx = pt.x - cx, dy = pt.y - cy;
+                if (Math.hypot(dx, dy) > 4) state.aimAngle = Math.atan2(dy, dx);
+                state.isCharging = true;
+                state.phase = 'charging';
+                state.chargeStart = performance.now();
+                state.power = 0.08;
+                setStatus('🎯 Charging throw... release to toss!');
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                const pt = getCanvasCoords(e);
+                state.pointerX = pt.x;
+                state.pointerY = pt.y;
+                state.hasPointer = true;
+                const dx = pt.x - cx, dy = pt.y - cy;
+                if (Math.hypot(dx, dy) > 4) {
+                    state.aimAngle = Math.atan2(dy, dx);
+                }
+            });
+
+            function releaseThrow(e) {
+                if (!state.isCharging) return;
+                if (e) {
+                    const pt = getCanvasCoords(e);
+                    const dx = pt.x - cx, dy = pt.y - cy;
+                    if (Math.hypot(dx, dy) > 4) state.aimAngle = Math.atan2(dy, dx);
+                }
+                state.isCharging = false;
+                const p = Math.max(0.12, Math.min(1, state.power));
+
+                const pad = 28;
+                const cosA = Math.cos(state.aimAngle);
+                const sinA = Math.sin(state.aimAngle);
+                const tx = cosA > 0.001 ? (W - pad - cx) / cosA : (cosA < -0.001 ? (pad - cx) / cosA : 9999);
+                const ty = sinA > 0.001 ? (H - pad - cy) / sinA : (sinA < -0.001 ? (pad - cy) / sinA : 9999);
+                const maxRay = Math.max(45, Math.min(tx, ty));
+
+                const minDist = 36;
+                const throwDist = minDist + (maxRay - minDist) * p;
+
+                state.stickStartX = cx;
+                state.stickStartY = cy;
+                state.stickX = cx;
+                state.stickY = cy;
+                state.stickZ = 10;
+                state.stickTargetX = Math.max(pad, Math.min(W - pad, cx + cosA * throwDist));
+                state.stickTargetY = Math.max(pad, Math.min(H - pad, cy + sinA * throwDist));
+                state.flightT = 0;
+                state.flightDur = Math.round(28 + p * 26);
+                state.phase = 'flying';
+                state.dogHasStick = false;
+                setStatus('🪵 Stick flying! Go get it!');
+            }
+
+            canvas.addEventListener('pointerup', releaseThrow);
+            canvas.addEventListener('pointercancel', releaseThrow);
+
+            if (resetBtn) resetBtn.addEventListener('click', () => resetScene(true));
+            if (toggleBtn && bodyEl) {
+                toggleBtn.addEventListener('click', () => {
+                    const hidden = bodyEl.classList.toggle('hidden');
+                    toggleBtn.innerHTML = hidden
+                        ? '<i class="fas fa-chevron-down mr-1"></i><span>Show</span>'
+                        : '<i class="fas fa-chevron-up mr-1"></i><span>Hide</span>';
+                    if (!hidden) setTimeout(resizeCanvas, 30);
+                });
+            }
+
+            function drawLawn() {
+                const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(W, H) * 0.72);
+                bg.addColorStop(0, '#bbf7d0');
+                bg.addColorStop(0.55, '#86efac');
+                bg.addColorStop(1, '#4ade80');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+                const stripeW = 44;
+                for (let x = 0; x < W; x += stripeW * 2) {
+                    ctx.fillRect(x, 0, stripeW, H);
+                }
+
+                ctx.strokeStyle = 'rgba(22, 101, 52, 0.24)';
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = 'round';
+                tufts.forEach(t => {
+                    const gx = t.nx * W, gy = t.ny * H;
+                    const sway = Math.sin(state.tick * 2 + gx * 0.03) * 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, gy); ctx.lineTo(gx - 2 + sway, gy - t.s);
+                    ctx.moveTo(gx, gy); ctx.lineTo(gx + 2.5 + sway, gy - t.s * 0.85);
+                    ctx.stroke();
+                });
+
+                flowers.forEach(f => {
+                    const fx = f.nx * W, fy = f.ny * H;
+                    ctx.fillStyle = f.color;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, f.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#eab308';
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, f.size * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.fill();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(22, 101, 52, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#15803d';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawAimIndicator() {
+                if (state.phase !== 'charging' && !(state.phase === 'idle' && state.hasPointer)) return;
+                const p = state.phase === 'charging' ? state.power : 0.18;
+                const len = 32 + p * Math.min(W, H) * 0.36;
+                const ex = cx + Math.cos(state.aimAngle) * len;
+                const ey = cy + Math.sin(state.aimAngle) * len;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([6, 6]);
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(ex, ey);
+                ctx.strokeStyle = state.phase === 'charging'
+                    ? (p > 0.75 ? 'rgba(225, 29, 72, 0.85)' : p > 0.4 ? 'rgba(217, 119, 6, 0.85)' : 'rgba(21, 128, 61, 0.80)')
+                    : 'rgba(21, 128, 61, 0.35)';
+                ctx.lineWidth = state.phase === 'charging' ? 3 : 2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const headLen = state.phase === 'charging' ? 11 : 8;
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.beginPath();
+                ctx.moveTo(ex, ey);
+                ctx.lineTo(ex - headLen * Math.cos(state.aimAngle - 0.42), ey - headLen * Math.sin(state.aimAngle - 0.42));
+                ctx.lineTo(ex - headLen * Math.cos(state.aimAngle + 0.42), ey - headLen * Math.sin(state.aimAngle + 0.42));
+                ctx.closePath();
+                ctx.fill();
+
+                if (state.phase === 'charging') {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+                    ctx.strokeStyle = p > 0.75 ? '#e11d48' : (p > 0.4 ? '#f59e0b' : '#65a30d');
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawStick(x, y, z, angle) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(x, y + 4, Math.max(6, 13 - z * 0.08), 3.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(x, y - z);
+                ctx.rotate(angle);
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 4.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-12, 0);
+                ctx.lineTo(12, 0);
+                ctx.stroke();
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-9, -1); ctx.lineTo(8, -1);
+                ctx.moveTo(2, 0); ctx.lineTo(7, -5);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawPuppy() {
+                const isRunning = state.phase === 'chasing' || state.phase === 'returning';
+                const isExcited = state.phase === 'charging' || state.phase === 'celebrate';
+                const hop = isRunning ? Math.abs(Math.sin(state.dogBounce)) * 6 : (state.phase === 'celebrate' ? Math.abs(Math.sin(state.tick * 12)) * 8 : 0);
+                const legSwing = isRunning ? Math.sin(state.dogBounce) * 6 : 0;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(state.dogX, state.dogY + 11, 16, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(state.dogX, state.dogY - hop);
+                ctx.scale(state.dogFacing, 1);
+
+                const tailSpeed = isExcited ? 18 : (isRunning ? 14 : 7);
+                const tailWag = Math.sin(state.tick * tailSpeed) * 0.45;
+                ctx.save();
+                ctx.translate(-14, -2);
+                ctx.rotate(tailWag);
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 3.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-8, -8, -4, -14);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 3.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-8, 4); ctx.lineTo(-10 - legSwing, 13);
+                ctx.moveTo(7, 4);  ctx.lineTo(5 - legSwing, 13);
+                ctx.stroke();
+
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 15, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(9, -6);
+                ctx.quadraticCurveTo(13, 0, 10, 5);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 3.8;
+                ctx.beginPath();
+                ctx.moveTo(-5, 4); ctx.lineTo(-3 + legSwing, 13);
+                ctx.moveTo(10, 4); ctx.lineTo(12 + legSwing, 13);
+                ctx.stroke();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(14, -8, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.ellipse(22, -6, 5.5, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(26.5, -7.2, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(17.5, -10, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(18, -10.5, 0.65, 0, Math.PI * 2);
+                ctx.fill();
+
+                const earFlap = isRunning ? Math.sin(state.dogBounce) * 0.25 : 0;
+                ctx.save();
+                ctx.translate(10, -10);
+                ctx.rotate(0.25 + earFlap);
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 3.3, 6.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (state.dogHasStick) {
+                    ctx.save();
+                    ctx.translate(24, -4);
+                    ctx.rotate(0.15);
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            function drawPawsAndParticles() {
+                for (let i = state.paws.length - 1; i >= 0; i--) {
+                    const pw = state.paws[i];
+                    pw.life -= 0.012;
+                    if (pw.life <= 0) { state.paws.splice(i, 1); continue; }
+                    ctx.fillStyle = `rgba(21, 128, 61, ${pw.life * 0.28})`;
+                    ctx.beginPath();
+                    ctx.arc(pw.x, pw.y, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const pt = state.particles[i];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.life -= 0.022;
+                    if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, pt.life);
+                    ctx.fillStyle = pt.color;
+                    if (pt.kind === 'heart') {
+                        ctx.font = `${Math.round(pt.size * 1.4)}px sans-serif`;
+                        ctx.fillText('♥', pt.x, pt.y);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function update() {
+                state.tick += 0.02;
+
+                if (state.phase === 'charging' && state.isCharging) {
+                    const elapsed = performance.now() - state.chargeStart;
+                    state.power = Math.min(1, 0.08 + (elapsed / MAX_HOLD_MS) * 0.92);
+                    setPowerUI(state.power);
+                    state.dogFacing = Math.cos(state.aimAngle) >= 0 ? 1 : -1;
+                } else if (state.phase === 'flying') {
+                    state.flightT++;
+                    const u = Math.min(1, state.flightT / state.flightDur);
+                    const dist = Math.hypot(state.stickTargetX - state.stickStartX, state.stickTargetY - state.stickStartY);
+                    const arcH = Math.min(95, 28 + dist * 0.32);
+                    state.stickX = state.stickStartX + (state.stickTargetX - state.stickStartX) * u;
+                    state.stickY = state.stickStartY + (state.stickTargetY - state.stickStartY) * u;
+                    state.stickZ = 4 * arcH * u * (1 - u);
+                    state.stickAngle += 0.28;
+
+                    const dx = state.stickTargetX - state.dogX;
+                    const dy = state.stickTargetY - state.dogY;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 14) {
+                        const sp = 3.8;
+                        state.dogX += (dx / d) * sp;
+                        state.dogY += (dy / d) * sp;
+                        state.dogFacing = dx >= 0 ? 1 : -1;
+                        state.dogBounce += 0.38;
+                        if (state.flightT % 5 === 0) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
+                    }
+
+                    if (u >= 1) {
+                        state.stickX = state.stickTargetX;
+                        state.stickY = state.stickTargetY;
+                        state.stickZ = 0;
+                        spawnParticles(state.stickX, state.stickY, 'grass', 7);
+                        state.phase = 'chasing';
+                        setStatus('🐕 Puppy is chasing the stick!');
+                    }
+                } else if (state.phase === 'chasing') {
+                    const dx = state.stickX - state.dogX;
+                    const dy = state.stickY - state.dogY;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 14) {
+                        const sp = 4.6;
+                        state.dogX += (dx / d) * sp;
+                        state.dogY += (dy / d) * sp;
+                        state.dogFacing = dx >= 0 ? 1 : -1;
+                        state.dogBounce += 0.42;
+                        if (Math.random() < 0.25) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
+                    } else {
+                        state.phase = 'pickup';
+                        state.phaseTimer = 0;
+                        setStatus('🦴 Got it! Bringing it back...');
+                    }
+                } else if (state.phase === 'pickup') {
+                    state.phaseTimer++;
+                    if (state.phaseTimer >= 12) {
+                        state.dogHasStick = true;
+                        state.phase = 'returning';
+                    }
+                } else if (state.phase === 'returning') {
+                    const targetX = cx + 22;
+                    const targetY = cy + 6;
+                    const dx = targetX - state.dogX;
+                    const dy = targetY - state.dogY;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 5) {
+                        const sp = 4.2;
+                        state.dogX += (dx / d) * sp;
+                        state.dogY += (dy / d) * sp;
+                        state.dogFacing = dx >= 0 ? 1 : -1;
+                        state.dogBounce += 0.38;
+                        if (Math.random() < 0.22) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
+                    } else {
+                        state.dogX = targetX;
+                        state.dogY = targetY;
+                        state.dogHasStick = false;
+                        state.stickX = cx;
+                        state.stickY = cy;
+                        state.stickZ = 0;
+                        state.fetches += 1;
+                        if (scoreEl) scoreEl.textContent = String(state.fetches);
+                        spawnParticles(state.dogX + 8, state.dogY - 14, 'heart', 6);
+                        state.phase = 'celebrate';
+                        state.phaseTimer = 0;
+                        setPowerUI(0);
+                        setStatus('🎉 Good boy! Hold & release to throw again');
+                    }
+                } else if (state.phase === 'celebrate') {
+                    state.phaseTimer++;
+                    if (state.phaseTimer >= 42) {
+                        state.phase = 'idle';
+                    }
+                } else if (state.phase === 'idle' && state.hasPointer) {
+                    state.dogFacing = state.pointerX >= state.dogX ? 1 : -1;
+                }
+            }
+
+            function frame() {
+                if (W > 20 && H > 20) {
+                    update();
+                    drawLawn();
+                    drawPawsAndParticles();
+                    drawAimIndicator();
+                    if (!state.dogHasStick && (state.phase === 'flying' || state.phase === 'chasing' || state.phase === 'pickup' || state.phase === 'idle' || state.phase === 'celebrate' || state.phase === 'charging')) {
+                        drawStick(state.stickX, state.stickY, state.stickZ, state.stickAngle);
+                    }
+                    drawPuppy();
+                }
+                requestAnimationFrame(frame);
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        function hydratePuppyWidgets(scope = document) {
+            const blogPg = document.getElementById('blog-puppy-playground');
+            if (blogPg) initPuppyFetchWidget(blogPg);
+            scope.querySelectorAll('[data-pf-widget]').forEach(el => initPuppyFetchWidget(el));
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
             await loadAllJsonData();
 
@@ -3409,10 +4094,15 @@
 
                 menuLinks.forEach(a => {
                     const active = a.getAttribute('href') === norm;
-                    a.classList.toggle('text-lime-400', active);
+                    a.classList.toggle('text-hyde-accent', active);
+                    a.classList.toggle('dark:text-lime-400', active);
                     a.classList.toggle('font-bold', active);
-                    a.classList.toggle('border-lime-400', active);
-                    a.classList.toggle('border-white/10', !active);
+                    a.classList.toggle('border-hyde-accent', active);
+                    a.classList.toggle('dark:border-lime-400', active);
+                    a.classList.toggle('text-slate-700', !active);
+                    a.classList.toggle('dark:text-slate-200', !active);
+                    a.classList.toggle('border-lime-300/60', !active);
+                    a.classList.toggle('dark:border-white/10', !active);
                 });
 
                 Object.values(views).forEach(el => el.classList.add('hidden'));
@@ -3423,7 +4113,7 @@
                 else if (isElemDetail) openElementaryDetail(decodeURIComponent(hash.slice('#elementary/'.length)), false);
                 else if (norm === '#elementary') closeElementaryDetail(false);
                 else if (isBlogDetail) openBlogDetail(decodeURIComponent(hash.slice('#blog/'.length)), false);
-                else if (norm === '#blog') closeBlogDetail(false);
+                else if (norm === '#blog') { closeBlogDetail(false); setTimeout(() => { hydratePuppyWidgets(); window.dispatchEvent(new Event('resize')); }, 40); }
                 else if (norm === '#visitors') {
                     document.getElementById('mobile-toc-fab')?.classList.add('hidden');
                     activeTocState = { sections: [], navEl: null, mobileNavEl: null };
@@ -3451,6 +4141,7 @@
             });
 
             window.addEventListener('popstate', () => switchView(window.location.hash || '#about'));
+            hydratePuppyWidgets();
             switchView(window.location.hash || '#about');
         });
     </script>
