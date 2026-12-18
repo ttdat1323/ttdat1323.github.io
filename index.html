@@ -126,15 +126,18 @@
     </div>
 
     <div class="flex flex-col md:flex-row min-h-screen relative z-10">
-        <!-- LEFT SIDEBAR (HARMONIZED SEMI-TRANSPARENT TONE SO AMBIENT EFFECTS SHOW THROUGH) -->
-        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-lime-100/70 dark:bg-slate-900/75 backdrop-blur-sm border-b md:border-b-0 md:border-r border-lime-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-lg z-20 transition-all duration-300">
-            <div class="flex justify-end">
-                <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-600 dark:text-slate-300 hover:text-hyde-accent dark:hover:text-white p-2 rounded-full hover:bg-lime-200/60 dark:hover:bg-white/10 transition" title="Toggle Dark/Light Mode">
+        <!-- LEFT SIDEBAR (HARMONIZED SEMI-TRANSPARENT TONE + MATH SEA/SKY & FIREFLY FRACTAL FX) -->
+        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-lime-100/70 dark:bg-slate-950/85 backdrop-blur-sm border-b md:border-b-0 md:border-r border-lime-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-lg z-20 transition-all duration-300">
+            <!-- SIDEBAR DEDICATED FX CANVAS (LIGHT: MATH OCEAN & SKY | DARK: FIREFLIES -> FRACTAL) -->
+            <canvas id="sidebar-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+            <div class="relative z-10 flex justify-end">
+                <button onclick="document.documentElement.classList.toggle('dark')" class="text-slate-600 dark:text-slate-300 hover:text-hyde-accent dark:hover:text-amber-300 p-2 rounded-full hover:bg-lime-200/60 dark:hover:bg-white/10 transition" title="Toggle Dark/Light Mode (Light: Math Sea & Sky / Dark: Fireflies & Fractal)">
                     <i class="fas fa-adjust text-lg"></i>
                 </button>
             </div>
 
-            <div class="my-auto py-4 text-center md:text-left">
+            <div class="relative z-10 my-auto py-4 text-center md:text-left">
                 <a href="#about" class="nav-link inline-block mb-4">
                     <img src="avatar.JPG"
                          onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=84cc16&color=fff&bold=true';"
@@ -169,7 +172,7 @@
                 </nav>
             </div>
 
-            <div class="pt-4 border-t border-lime-300/60 dark:border-white/10 text-center md:text-left">
+            <div class="relative z-10 pt-4 border-t border-lime-300/60 dark:border-white/10 text-center md:text-left">
                 <div class="flex justify-center md:justify-start space-x-5 text-lg text-slate-600 dark:text-slate-300 mb-3">
                     <a href="mailto:ttdat1323@gmail.com" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="Email"><i class="fas fa-envelope"></i></a>
                     <a href="https://www.researchgate.net/" target="_blank" class="hover:text-hyde-accent dark:hover:text-lime-400 transition" title="ResearchGate"><i class="fab fa-researchgate"></i></a>
@@ -4072,6 +4075,502 @@
             if (blogPg) initPuppyFetchWidget(blogPg);
             scope.querySelectorAll('[data-pf-widget]').forEach(el => initPuppyFetchWidget(el));
         }
+
+        /* =========================================================
+           SIDEBAR FX ENGINE:
+           - LIGHT MODE: Mathematical Ocean (geometric mesh waves),
+             Math-symbol Seagulls (3, γ, π, λ, ω...), Math Clouds,
+             and Vector-Field Wind Streamlines.
+           - DARK MODE: Fireflies turning on their lights one by one,
+             followed by a glowing recursive Fractal blooming.
+           ========================================================= */
+        (function initSidebarFxEngine() {
+            const sidebar = document.getElementById('left-sidebar');
+            const canvas = document.getElementById('sidebar-fx-canvas');
+            if (!sidebar || !canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let W = 320, H = 720, dpr = window.devicePixelRatio || 1;
+            let tick = 0;
+            let isDark = document.documentElement.classList.contains('dark');
+
+            // ---------- LIGHT MODE: MATH SKY, CLOUDS, WIND, SEAGULLS, OCEAN ----------
+            const CLOUD_SYMS = ['{ }', '∅', '∞', '⊕', '∑', '∫', '∂', '∇', 'ℝ', 'ℂ', '∈', '⊂', '≈', '⊗'];
+            const BIRD_SYMS = [
+                { sym: '3', tilt: -Math.PI / 2, scale: 1.15 }, // sideways 3 looks just like a seagull!
+                { sym: 'γ', tilt: 0.12, scale: 1.05 },
+                { sym: 'ω', tilt: 0, scale: 1.05 },
+                { sym: 'π', tilt: 0.08, scale: 1.0 },
+                { sym: 'λ', tilt: -0.1, scale: 0.95 },
+                { sym: 'ε', tilt: -Math.PI / 2, scale: 1.0 },
+                { sym: 'ζ', tilt: 0.05, scale: 0.95 },
+                { sym: '3', tilt: -Math.PI / 2, scale: 0.95 },
+                { sym: 'γ', tilt: -0.08, scale: 0.95 },
+                { sym: 'φ', tilt: 0.06, scale: 0.9 }
+            ];
+            const WIND_SYMS = ['→', 'dx', 'dt', '∼', '∂x', '∇'];
+
+            let clouds = [];
+            let birds = [];
+            let windStreams = [];
+
+            function initLightScene() {
+                clouds = Array.from({ length: 5 }, (_, i) => {
+                    const puffCount = 4 + (i % 3);
+                    const puffs = Array.from({ length: puffCount }, (__, j) => ({
+                        ox: (j - (puffCount - 1) / 2) * 16 + (Math.random() - 0.5) * 6,
+                        oy: (j % 2 === 0 ? -5 : 4) + (Math.random() - 0.5) * 5,
+                        r: 13 + Math.random() * 11,
+                        sym: CLOUD_SYMS[(i * 5 + j * 3) % CLOUD_SYMS.length],
+                        isPoly: (i + j) % 2 === 0
+                    }));
+                    return {
+                        x: (i / 5) * (W + 120) - 40,
+                        y: 38 + (i % 3) * 58 + Math.random() * 24,
+                        vx: 0.14 + (i % 3) * 0.07,
+                        puffs
+                    };
+                });
+
+                birds = Array.from({ length: 9 }, (_, i) => {
+                    const spec = BIRD_SYMS[i % BIRD_SYMS.length];
+                    return {
+                        x: Math.random() * W,
+                        y: 65 + Math.random() * Math.max(120, H * 0.42),
+                        vx: 0.32 + Math.random() * 0.38,
+                        phase: Math.random() * Math.PI * 2,
+                        amp: 5 + Math.random() * 7,
+                        size: (13 + Math.random() * 7) * spec.scale,
+                        sym: spec.sym,
+                        baseTilt: spec.tilt
+                    };
+                });
+
+                windStreams = Array.from({ length: 7 }, (_, i) => ({
+                    x: Math.random() * W,
+                    y: 90 + (i / 7) * Math.max(180, H * 0.52),
+                    len: 55 + Math.random() * 55,
+                    vx: 0.55 + Math.random() * 0.55,
+                    amp: 5 + Math.random() * 6,
+                    freq: 0.045 + Math.random() * 0.025,
+                    phase: Math.random() * Math.PI * 2,
+                    sym: WIND_SYMS[i % WIND_SYMS.length]
+                }));
+            }
+
+            function drawMathCloud(c) {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+
+                // Soft geometric overlapping circles / polygons forming a mathematical cloud
+                c.puffs.forEach((pf, idx) => {
+                    ctx.beginPath();
+                    if (pf.isPoly) {
+                        const sides = 6;
+                        for (let s = 0; s <= sides; s++) {
+                            const a = (Math.PI * 2 * s) / sides + tick * 0.08;
+                            const px = pf.ox + Math.cos(a) * pf.r;
+                            const py = pf.oy + Math.sin(a) * pf.r * 0.72;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                    } else {
+                        ctx.ellipse(pf.ox, pf.oy, pf.r, pf.r * 0.72, 0, 0, Math.PI * 2);
+                    }
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(77, 124, 15, 0.16)';
+                    ctx.lineWidth = 0.9;
+                    ctx.stroke();
+
+                    // Tiny math symbol nestled inside each cloud lobe
+                    ctx.font = 'italic 10px Georgia, serif';
+                    ctx.fillStyle = 'rgba(63, 98, 18, 0.28)';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(pf.sym, pf.ox, pf.oy);
+                });
+                ctx.restore();
+            }
+
+            function drawMathWind(st) {
+                ctx.save();
+                ctx.beginPath();
+                const steps = 16;
+                let endX = st.x, endY = st.y, prevX = st.x, prevY = st.y;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const px = st.x + t * st.len;
+                    const py = st.y + Math.sin(px * st.freq + tick * 1.6 + st.phase) * st.amp;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                    if (i === steps - 1) { prevX = px; prevY = py; }
+                    if (i === steps) { endX = px; endY = py; }
+                }
+                const grad = ctx.createLinearGradient(st.x, st.y, endX, endY);
+                grad.addColorStop(0, 'rgba(14, 116, 144, 0)');
+                grad.addColorStop(0.5, 'rgba(14, 116, 144, 0.18)');
+                grad.addColorStop(1, 'rgba(77, 124, 15, 0.24)');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                // Tiny vector arrowhead at end of streamline
+                const ang = Math.atan2(endY - prevY, endX - prevX);
+                ctx.fillStyle = 'rgba(77, 124, 15, 0.28)';
+                ctx.beginPath();
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(endX - 5 * Math.cos(ang - 0.5), endY - 5 * Math.sin(ang - 0.5));
+                ctx.lineTo(endX - 5 * Math.cos(ang + 0.5), endY - 5 * Math.sin(ang + 0.5));
+                ctx.closePath();
+                ctx.fill();
+
+                // Floating wind differential symbol
+                ctx.font = 'italic 9.5px "Fira Code", monospace';
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.24)';
+                ctx.fillText(st.sym, st.x + st.len * 0.52, st.y - st.amp - 2);
+                ctx.restore();
+            }
+
+            function drawMathBird(b) {
+                const y = b.y + Math.sin(tick * 2.1 + b.phase) * b.amp;
+                const flap = Math.sin(tick * 5.2 + b.phase);
+                const scaleY = 0.82 + flap * 0.22;
+                ctx.save();
+                ctx.translate(b.x, y);
+                ctx.rotate(b.baseTilt + flap * 0.12);
+                ctx.scale(1, scaleY);
+                ctx.font = `italic 600 ${Math.round(b.size)}px Georgia, serif`;
+                ctx.fillStyle = 'rgba(30, 58, 42, 0.34)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.sym, 0, 0);
+                ctx.restore();
+            }
+
+            function drawMathOcean() {
+                const seaTop = H * 0.67;
+                const layers = [
+                    { baseY: seaTop,            amp1: 9,  amp2: 4, freq1: 0.018, freq2: 0.041, sp: 0.95, fill: 'rgba(14, 165, 233, 0.07)', stroke: 'rgba(2, 132, 199, 0.22)', mesh: true },
+                    { baseY: seaTop + H * 0.08, amp1: 11, amp2: 5, freq1: 0.022, freq2: 0.052, sp: -1.15, fill: 'rgba(16, 185, 129, 0.09)', stroke: 'rgba(15, 118, 110, 0.24)', mesh: true },
+                    { baseY: seaTop + H * 0.17, amp1: 12, amp2: 6, freq1: 0.026, freq2: 0.060, sp: 1.35, fill: 'rgba(101, 163, 13, 0.10)', stroke: 'rgba(63, 98, 18, 0.26)', mesh: true }
+                ];
+
+                const step = 18;
+                const prevCurves = [];
+
+                layers.forEach((ly, li) => {
+                    const pts = [];
+                    for (let x = -step; x <= W + step; x += step) {
+                        const y = ly.baseY
+                            + Math.sin(x * ly.freq1 + tick * ly.sp) * ly.amp1
+                            + Math.cos(x * ly.freq2 - tick * ly.sp * 1.4) * ly.amp2;
+                        pts.push({ x, y });
+                    }
+                    prevCurves.push(pts);
+
+                    // Translucent wave band fill
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0].x, H);
+                    pts.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.lineTo(pts[pts.length - 1].x, H);
+                    ctx.closePath();
+                    ctx.fillStyle = ly.fill;
+                    ctx.fill();
+
+                    // Fourier wave crest curve
+                    ctx.beginPath();
+                    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                    ctx.strokeStyle = ly.stroke;
+                    ctx.lineWidth = 1.25;
+                    ctx.stroke();
+
+                    // Complex geometric ribbon (triangulated / hyperbolic-like mesh between adjacent wave bands)
+                    if (li > 0) {
+                        const upper = prevCurves[li - 1];
+                        ctx.beginPath();
+                        for (let i = 0; i < pts.length - 1; i++) {
+                            const p1 = upper[i], p2 = upper[i + 1];
+                            const q1 = pts[i],   q2 = pts[i + 1];
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(q1.x, q1.y);
+                            if ((i + li) % 2 === 0) {
+                                ctx.moveTo(p1.x, p1.y);
+                                ctx.lineTo(q2.x, q2.y);
+                            } else {
+                                ctx.moveTo(p2.x, p2.y);
+                                ctx.lineTo(q1.x, q1.y);
+                            }
+                        }
+                        ctx.strokeStyle = li === 1 ? 'rgba(14, 116, 144, 0.13)' : 'rgba(63, 98, 18, 0.15)';
+                        ctx.lineWidth = 0.75;
+                        ctx.stroke();
+                    }
+
+                    // Glowing lattice vertices along wave crests
+                    ctx.fillStyle = ly.stroke;
+                    for (let i = 0; i < pts.length; i += 2) {
+                        ctx.beginPath();
+                        ctx.arc(pts[i].x, pts[i].y, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // Delicate harmonic interference ribbon at very bottom
+                ctx.beginPath();
+                for (let x = 0; x <= W; x += 6) {
+                    const y = H - 22 + Math.sin(x * 0.05 + tick * 1.8) * Math.cos(x * 0.017 - tick * 0.7) * 10;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = 'rgba(21, 128, 61, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            function renderLightFrame() {
+                // Soft sky-to-horizon mathematical gradient wash
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+                skyGrad.addColorStop(0, 'rgba(224, 242, 254, 0.28)');
+                skyGrad.addColorStop(0.55, 'rgba(236, 252, 203, 0.10)');
+                skyGrad.addColorStop(1, 'rgba(186, 230, 253, 0.20)');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Clouds
+                clouds.forEach(c => {
+                    c.x += c.vx;
+                    if (c.x > W + 75) c.x = -75;
+                    drawMathCloud(c);
+                });
+
+                // Wind streamlines
+                windStreams.forEach(st => {
+                    st.x += st.vx;
+                    if (st.x > W + 30) {
+                        st.x = -st.len - 20;
+                        st.y = 85 + Math.random() * Math.max(180, H * 0.5);
+                    }
+                    drawMathWind(st);
+                });
+
+                // Math-symbol Seagulls
+                birds.forEach(b => {
+                    b.x += b.vx;
+                    if (b.x > W + 24) {
+                        b.x = -24;
+                        b.y = 60 + Math.random() * Math.max(120, H * 0.44);
+                    }
+                    drawMathBird(b);
+                });
+
+                // Geometric Ocean
+                drawMathOcean();
+            }
+
+            // ---------- DARK MODE: FIREFLIES TURNING ON -> FRACTAL BLOOM ----------
+            const FIREFLY_COUNT = 28;
+            let fireflies = [];
+            let darkStartMs = 0;
+            let fractalProgress = 0;
+            let allLitAtMs = 0;
+
+            function initDarkScene() {
+                darkStartMs = performance.now();
+                fractalProgress = 0;
+                allLitAtMs = 0;
+                fireflies = Array.from({ length: FIREFLY_COUNT }, (_, i) => ({
+                    x: 18 + Math.random() * Math.max(60, W - 36),
+                    y: 28 + Math.random() * Math.max(100, H - 56),
+                    vx: (Math.random() - 0.5) * 0.42,
+                    vy: (Math.random() - 0.5) * 0.42,
+                    phase: Math.random() * Math.PI * 2,
+                    r: 1.6 + Math.random() * 1.4,
+                    // Staggered activation so fireflies turn on their lights sequentially
+                    lightOnDelayMs: 320 + i * 135 + Math.random() * 60,
+                    brightness: 0,
+                    hue: i % 3 === 0 ? '190, 242, 100' : (i % 3 === 1 ? '253, 224, 71' : '163, 230, 53')
+                }));
+            }
+
+            // Recursive glowing Fractal Tree + Golden Spiral Fractal blooming after all fireflies light up
+            function drawGlowingFractalBranch(x, y, len, angle, depth, maxDepth, progress, sway) {
+                if (depth > maxDepth || progress <= 0) return;
+                const segFrac = Math.min(1, progress);
+                const x2 = x + Math.cos(angle) * len * segFrac;
+                const y2 = y + Math.sin(angle) * len * segFrac;
+
+                const t = depth / maxDepth;
+                const alpha = (0.16 + (1 - t) * 0.34) * Math.min(1, segFrac * 1.4);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = t < 0.45
+                    ? `rgba(132, 204, 22, ${alpha})`
+                    : (t < 0.78 ? `rgba(56, 189, 248, ${alpha})` : `rgba(253, 224, 71, ${alpha * 1.15})`);
+                ctx.lineWidth = Math.max(0.65, (maxDepth - depth + 1) * 0.42);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Tiny glowing node at fractal branch tips
+                if (depth === maxDepth && segFrac > 0.75) {
+                    const pulse = 0.45 + 0.55 * Math.sin(tick * 3.2 + x2 * 0.04 + y2 * 0.04);
+                    ctx.fillStyle = `rgba(253, 224, 71, ${0.42 * pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(x2, y2, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const nextProgress = progress - 0.72;
+                if (nextProgress > 0) {
+                    const spread = 0.44 + Math.sin(tick * 0.7 + depth) * 0.03;
+                    drawGlowingFractalBranch(x2, y2, len * 0.72, angle - spread + sway, depth + 1, maxDepth, nextProgress, sway);
+                    drawGlowingFractalBranch(x2, y2, len * 0.72, angle + spread + sway, depth + 1, maxDepth, nextProgress, sway);
+                }
+            }
+
+            // Secondary Sierpinski / Koch geometric halo subtly emerging behind the fractal tree
+            function drawFractalSierpinskiHalo(cx, cy, radius, depth, alpha) {
+                if (alpha <= 0.01) return;
+                const rot = tick * 0.14;
+                function tri(x1, y1, x2, y2, x3, y3, d) {
+                    if (d === 0) {
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath();
+                        ctx.stroke();
+                        return;
+                    }
+                    const mx12 = (x1 + x2) / 2, my12 = (y1 + y2) / 2;
+                    const mx23 = (x2 + x3) / 2, my23 = (y2 + y3) / 2;
+                    const mx31 = (x3 + x1) / 2, my31 = (y3 + y1) / 2;
+                    tri(x1, y1, mx12, my12, mx31, my31, d - 1);
+                    tri(mx12, my12, x2, y2, mx23, my23, d - 1);
+                    tri(mx31, my31, mx23, my23, x3, y3, d - 1);
+                }
+                const pts = [0, 1, 2].map(k => {
+                    const a = rot + (Math.PI * 2 * k) / 3 - Math.PI / 2;
+                    return [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+                });
+                ctx.save();
+                ctx.strokeStyle = `rgba(163, 230, 53, ${alpha})`;
+                ctx.lineWidth = 0.7;
+                tri(pts[0][0], pts[0][1], pts[1][0], pts[1][1], pts[2][0], pts[2][1], depth);
+                ctx.restore();
+            }
+
+            function renderDarkFrame() {
+                const now = performance.now();
+                const elapsed = now - darkStartMs;
+
+                // Deep nocturnal backdrop tint
+                const nightGrad = ctx.createLinearGradient(0, 0, 0, H);
+                nightGrad.addColorStop(0, 'rgba(2, 6, 23, 0.35)');
+                nightGrad.addColorStop(1, 'rgba(15, 23, 42, 0.45)');
+                ctx.fillStyle = nightGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                let litCount = 0;
+                fireflies.forEach(f => {
+                    f.x += f.vx + Math.sin(tick * 1.1 + f.phase) * 0.22;
+                    f.y += f.vy + Math.cos(tick * 0.95 + f.phase) * 0.22;
+                    if (f.x < 10) { f.x = 10; f.vx = Math.abs(f.vx); }
+                    if (f.x > W - 10) { f.x = W - 10; f.vx = -Math.abs(f.vx); }
+                    if (f.y < 14) { f.y = 14; f.vy = Math.abs(f.vy); }
+                    if (f.y > H - 14) { f.y = H - 14; f.vy = -Math.abs(f.vy); }
+
+                    if (elapsed >= f.lightOnDelayMs) {
+                        f.brightness = Math.min(1, f.brightness + 0.032);
+                        if (f.brightness >= 0.95) litCount++;
+                    }
+                });
+
+                // Once ALL fireflies have turned on their lights, begin blooming the Fractal!
+                if (litCount === fireflies.length) {
+                    if (!allLitAtMs) allLitAtMs = now;
+                    const bloomSec = (now - allLitAtMs) / 1000;
+                    fractalProgress = Math.min(8.5, bloomSec * 1.35);
+
+                    // Draw Sierpinski fractal halo near upper-middle of sidebar
+                    const haloAlpha = Math.min(0.16, Math.max(0, (bloomSec - 0.5) * 0.05));
+                    drawFractalSierpinskiHalo(W * 0.5, H * 0.34, Math.min(W * 0.42, 130), 3, haloAlpha);
+
+                    // Draw main glowing recursive Fractal Tree growing gracefully from bottom center
+                    const sway = Math.sin(tick * 0.9) * 0.045;
+                    const baseLen = Math.min(H * 0.175, 118);
+                    drawGlowingFractalBranch(W * 0.5, H + 4, baseLen, -Math.PI / 2, 1, 7, fractalProgress, sway);
+                }
+
+                // Draw fireflies (unlit ones are barely visible silhouettes; lit ones glow warmly)
+                fireflies.forEach(f => {
+                    if (f.brightness <= 0.01) {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r * 0.8, 0, Math.PI * 2);
+                        ctx.fill();
+                        return;
+                    }
+                    const twinkle = 0.65 + 0.35 * Math.sin(tick * 4.2 + f.phase);
+                    const b = f.brightness * twinkle;
+                    const glowR = f.r * (6.5 + twinkle * 2.5);
+
+                    const g = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, glowR);
+                    g.addColorStop(0, `rgba(${f.hue}, ${0.85 * b})`);
+                    g.addColorStop(0.35, `rgba(${f.hue}, ${0.28 * b})`);
+                    g.addColorStop(1, `rgba(${f.hue}, 0)`);
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(255, 255, 235, ${0.95 * b})`;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            function resize() {
+                const rect = sidebar.getBoundingClientRect();
+                if (rect.width < 10 || rect.height < 10) return;
+                W = rect.width;
+                H = rect.height;
+                dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (!clouds.length) initLightScene();
+                if (!fireflies.length) initDarkScene();
+            }
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resize());
+                ro.observe(sidebar);
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Watch Dark/Light mode toggle on <html> so Dark mode replays fireflies -> fractal cleanly
+            const mo = new MutationObserver(() => {
+                const nowDark = document.documentElement.classList.contains('dark');
+                if (nowDark !== isDark) {
+                    isDark = nowDark;
+                    if (isDark) initDarkScene();
+                    else initLightScene();
+                }
+            });
+            mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+            function animate() {
+                if (!sidebar.classList.contains('hidden') && W > 10 && H > 10) {
+                    tick += 0.016;
+                    ctx.clearRect(0, 0, W, H);
+                    if (isDark) renderDarkFrame();
+                    else renderLightFrame();
+                }
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+        })();
 
         document.addEventListener("DOMContentLoaded", async () => {
             await loadAllJsonData();
