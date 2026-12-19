@@ -3625,9 +3625,14 @@
                 flightDur: 45,
                 dogX: 0,
                 dogY: 0,
+                dogVx: 0,
+                dogVy: 0,
+                dogSpeed: 0,
                 dogFacing: 1,
                 dogBounce: 0,
+                dogTilt: 0,
                 dogHasStick: false,
+                pawStepAcc: 0,
                 phaseTimer: 0,
                 paws: [],
                 particles: []
@@ -3652,9 +3657,14 @@
                 state.power = 0;
                 state.dogX = cx + 22;
                 state.dogY = cy + 6;
+                state.dogVx = 0;
+                state.dogVy = 0;
+                state.dogSpeed = 0;
                 state.dogFacing = 1;
                 state.dogBounce = 0;
+                state.dogTilt = 0;
                 state.dogHasStick = false;
+                state.pawStepAcc = 0;
                 state.stickX = cx;
                 state.stickY = cy;
                 state.stickZ = 0;
@@ -4057,24 +4067,54 @@
                 ctx.restore();
             }
 
-            function drawPuppy() {
-                const isRunning = state.phase === 'chasing' || state.phase === 'returning';
-                const isExcited = state.phase === 'charging' || state.phase === 'celebrate';
-                const hop = isRunning ? Math.abs(Math.sin(state.dogBounce)) * 6 : (state.phase === 'celebrate' ? Math.abs(Math.sin(state.tick * 12)) * 8 : 0);
-                const legSwing = isRunning ? Math.sin(state.dogBounce) * 6 : 0;
+            function drawDogLeg(hipX, hipY, stridePhase, runFactor, color) {
+                // Elliptical paw trajectory: sweeps backward on ground, lifts up when swinging forward
+                const swingX = Math.sin(stridePhase) * 7.2 * runFactor;
+                const liftY = Math.max(0, -Math.cos(stridePhase)) * 4.8 * runFactor;
+                const pawX = hipX + swingX;
+                const pawY = hipY + 9.5 - liftY;
+                const kneeX = (hipX + pawX) * 0.5 + Math.sin(stridePhase + 0.5) * 2.2 * runFactor;
+                const kneeY = (hipY + pawY) * 0.5 - liftY * 0.45;
 
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3.7;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(hipX, hipY);
+                ctx.quadraticCurveTo(kneeX, kneeY, pawX, pawY);
+                ctx.stroke();
+            }
+
+            function drawPuppy() {
+                const runFactor = Math.min(1, state.dogSpeed / 3.6);
+                const isRunning = state.dogSpeed > 0.22;
+                const isExcited = state.phase === 'charging' || state.phase === 'celebrate';
+                // Natural gallop hop synced to stride push-off (scales smoothly from 0 to full gallop)
+                const runHop = Math.max(0, Math.sin(state.dogBounce - 0.4)) * 6.5 * runFactor;
+                const celebrateHop = state.phase === 'celebrate' ? Math.abs(Math.sin(state.tick * 12)) * 7.5 : 0;
+                const chargeCrouch = state.phase === 'charging' ? -1.5 * state.power : 0;
+                const hop = Math.max(runHop, celebrateHop) + chargeCrouch;
+
+                // Soft shadow on grass (shrinks slightly when puppy leaps)
                 ctx.save();
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                const shadowScale = Math.max(0.72, 1 - Math.max(0, hop) * 0.025);
                 ctx.beginPath();
-                ctx.ellipse(state.dogX, state.dogY + 11, 16, 5.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(state.dogX, state.dogY + 12, 16 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
 
                 ctx.save();
                 ctx.translate(state.dogX, state.dogY - hop);
                 ctx.scale(state.dogFacing, 1);
+                // Subtle body pitch/tilt during gallop and charging anticipation
+                const gallopPitch = Math.cos(state.dogBounce) * 0.11 * runFactor;
+                const chargePitch = state.phase === 'charging' ? 0.09 * state.power : 0;
+                ctx.rotate(gallopPitch + chargePitch);
 
-                const tailSpeed = isExcited ? 18 : (isRunning ? 14 : 7);
+                // Wagging tail
+                const tailSpeed = isExcited ? 18 : (isRunning ? 15 : 7);
                 const tailWag = Math.sin(state.tick * tailSpeed) * 0.45;
                 ctx.save();
                 ctx.translate(-14, -2);
@@ -4088,19 +4128,17 @@
                 ctx.stroke();
                 ctx.restore();
 
-                ctx.strokeStyle = '#92400e';
-                ctx.lineWidth = 3.8;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(-8, 4); ctx.lineTo(-10 - legSwing, 13);
-                ctx.moveTo(7, 4);  ctx.lineTo(5 - legSwing, 13);
-                ctx.stroke();
+                // Far-side legs (back-left & front-left, phase-shifted for natural 4-beat gallop)
+                drawDogLeg(-8.5, 4, state.dogBounce + Math.PI * 0.85, runFactor, '#92400e');
+                drawDogLeg(7.5, 4, state.dogBounce + Math.PI * 1.75, runFactor, '#92400e');
 
+                // Body (golden puppy)
                 ctx.fillStyle = '#d97706';
                 ctx.beginPath();
                 ctx.ellipse(0, 0, 15, 9, 0, 0, Math.PI * 2);
                 ctx.fill();
 
+                // Cute collar
                 ctx.strokeStyle = '#e11d48';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
@@ -4108,39 +4146,41 @@
                 ctx.quadraticCurveTo(13, 0, 10, 5);
                 ctx.stroke();
 
-                ctx.strokeStyle = '#d97706';
-                ctx.lineWidth = 3.8;
-                ctx.beginPath();
-                ctx.moveTo(-5, 4); ctx.lineTo(-3 + legSwing, 13);
-                ctx.moveTo(10, 4); ctx.lineTo(12 + legSwing, 13);
-                ctx.stroke();
+                // Near-side legs (back-right & front-right)
+                drawDogLeg(-5.5, 4, state.dogBounce + Math.PI * 1.12, runFactor, '#d97706');
+                drawDogLeg(10, 4, state.dogBounce, runFactor, '#d97706');
 
+                // Head
+                const headBob = Math.sin(state.dogBounce - 0.6) * 1.2 * runFactor;
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
-                ctx.arc(14, -8, 9, 0, Math.PI * 2);
+                ctx.arc(14, -8 + headBob, 9, 0, Math.PI * 2);
                 ctx.fill();
 
+                // Muzzle & Nose
                 ctx.fillStyle = '#fde68a';
                 ctx.beginPath();
-                ctx.ellipse(22, -6, 5.5, 4, 0, 0, Math.PI * 2);
+                ctx.ellipse(22, -6 + headBob, 5.5, 4, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#1e293b';
                 ctx.beginPath();
-                ctx.arc(26.5, -7.2, 2.1, 0, Math.PI * 2);
+                ctx.arc(26.5, -7.2 + headBob, 2.1, 0, Math.PI * 2);
                 ctx.fill();
 
+                // Eye
                 ctx.fillStyle = '#1e293b';
                 ctx.beginPath();
-                ctx.arc(17.5, -10, 1.8, 0, Math.PI * 2);
+                ctx.arc(17.5, -10 + headBob, 1.8, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
-                ctx.arc(18, -10.5, 0.65, 0, Math.PI * 2);
+                ctx.arc(18, -10.5 + headBob, 0.65, 0, Math.PI * 2);
                 ctx.fill();
 
-                const earFlap = isRunning ? Math.sin(state.dogBounce) * 0.25 : 0;
+                // Floppy Ear (bounces with actual run speed)
+                const earFlap = Math.sin(state.dogBounce - 0.8) * 0.34 * runFactor;
                 ctx.save();
-                ctx.translate(10, -10);
+                ctx.translate(10, -10 + headBob);
                 ctx.rotate(0.25 + earFlap);
                 ctx.fillStyle = '#92400e';
                 ctx.beginPath();
@@ -4148,9 +4188,10 @@
                 ctx.fill();
                 ctx.restore();
 
+                // Carrying stick in mouth
                 if (state.dogHasStick) {
                     ctx.save();
-                    ctx.translate(24, -4);
+                    ctx.translate(24, -4 + headBob);
                     ctx.rotate(0.15);
                     ctx.strokeStyle = '#78350f';
                     ctx.lineWidth = 4;
@@ -4196,10 +4237,68 @@
                 }
             }
 
+            // Smooth acceleration, steering & braking so puppy never slides
+            function moveDogToward(tx, ty, maxSpeed, accel, brakeDist) {
+                const dx = tx - state.dogX;
+                const dy = ty - state.dogY;
+                const d = Math.hypot(dx, dy);
+
+                if (d > 1) {
+                    const desiredSpeed = maxSpeed * Math.min(1, d / brakeDist);
+                    const targetVx = (dx / d) * desiredSpeed;
+                    const targetVy = (dy / d) * desiredSpeed;
+                    state.dogVx += (targetVx - state.dogVx) * accel;
+                    state.dogVy += (targetVy - state.dogVy) * accel;
+                } else {
+                    state.dogVx *= 0.7;
+                    state.dogVy *= 0.7;
+                }
+
+                state.dogX += state.dogVx;
+                state.dogY += state.dogVy;
+                state.dogSpeed = Math.hypot(state.dogVx, state.dogVy);
+
+                if (Math.abs(state.dogVx) > 0.15) {
+                    state.dogFacing = state.dogVx >= 0 ? 1 : -1;
+                }
+
+                // Advance stride strictly proportional to ground speed (zero foot-sliding!)
+                if (state.dogSpeed > 0.12) {
+                    const stepDelta = 0.09 + state.dogSpeed * 0.088;
+                    state.dogBounce += stepDelta;
+                    state.pawStepAcc += state.dogSpeed;
+                    if (state.pawStepAcc >= 16) {
+                        state.pawStepAcc = 0;
+                        state.paws.push({
+                            x: state.dogX - state.dogFacing * 6,
+                            y: state.dogY + 11 + (Math.random() - 0.5) * 3,
+                            life: 1
+                        });
+                    }
+                }
+                return d;
+            }
+
+            function dampDogMotion() {
+                state.dogVx *= 0.76;
+                state.dogVy *= 0.76;
+                state.dogX += state.dogVx;
+                state.dogY += state.dogVy;
+                state.dogSpeed = Math.hypot(state.dogVx, state.dogVy);
+                if (state.dogSpeed > 0.15) {
+                    state.dogBounce += state.dogSpeed * 0.09;
+                } else {
+                    state.dogVx = 0;
+                    state.dogVy = 0;
+                    state.dogSpeed = 0;
+                }
+            }
+
             function update() {
                 state.tick += 0.02;
 
                 if (state.phase === 'charging' && state.isCharging) {
+                    dampDogMotion();
                     const elapsed = performance.now() - state.chargeStart;
                     state.power = Math.min(1, 0.08 + (elapsed / MAX_HOLD_MS) * 0.92);
                     setPowerUI(state.power);
@@ -4214,16 +4313,12 @@
                     state.stickZ = 4 * arcH * u * (1 - u);
                     state.stickAngle += 0.28;
 
-                    const dx = state.stickTargetX - state.dogX;
-                    const dy = state.stickTargetY - state.dogY;
-                    const d = Math.hypot(dx, dy);
-                    if (d > 14) {
-                        const sp = 3.8;
-                        state.dogX += (dx / d) * sp;
-                        state.dogY += (dy / d) * sp;
-                        state.dogFacing = dx >= 0 ? 1 : -1;
-                        state.dogBounce += 0.38;
-                        if (state.flightT % 5 === 0) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
+                    // Brief 5-frame reaction beat, then sprint smoothly with animated legs
+                    if (state.flightT > 5) {
+                        moveDogToward(state.stickTargetX, state.stickTargetY, 4.3, 0.16, 46);
+                    } else {
+                        dampDogMotion();
+                        state.dogFacing = state.stickTargetX >= state.dogX ? 1 : -1;
                     }
 
                     if (u >= 1) {
@@ -4235,22 +4330,14 @@
                         setStatus('🐕 Puppy is chasing the stick!');
                     }
                 } else if (state.phase === 'chasing') {
-                    const dx = state.stickX - state.dogX;
-                    const dy = state.stickY - state.dogY;
-                    const d = Math.hypot(dx, dy);
-                    if (d > 14) {
-                        const sp = 4.6;
-                        state.dogX += (dx / d) * sp;
-                        state.dogY += (dy / d) * sp;
-                        state.dogFacing = dx >= 0 ? 1 : -1;
-                        state.dogBounce += 0.42;
-                        if (Math.random() < 0.25) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
-                    } else {
+                    const d = moveDogToward(state.stickX, state.stickY, 4.8, 0.18, 42);
+                    if (d <= 15) {
                         state.phase = 'pickup';
                         state.phaseTimer = 0;
                         setStatus('🦴 Got it! Bringing it back...');
                     }
                 } else if (state.phase === 'pickup') {
+                    dampDogMotion();
                     state.phaseTimer++;
                     if (state.phaseTimer >= 12) {
                         state.dogHasStick = true;
@@ -4259,19 +4346,13 @@
                 } else if (state.phase === 'returning') {
                     const targetX = cx + 22;
                     const targetY = cy + 6;
-                    const dx = targetX - state.dogX;
-                    const dy = targetY - state.dogY;
-                    const d = Math.hypot(dx, dy);
-                    if (d > 5) {
-                        const sp = 4.2;
-                        state.dogX += (dx / d) * sp;
-                        state.dogY += (dy / d) * sp;
-                        state.dogFacing = dx >= 0 ? 1 : -1;
-                        state.dogBounce += 0.38;
-                        if (Math.random() < 0.22) state.paws.push({ x: state.dogX, y: state.dogY + 10, life: 1 });
-                    } else {
+                    const d = moveDogToward(targetX, targetY, 4.4, 0.16, 46);
+                    if (d <= 8) {
                         state.dogX = targetX;
                         state.dogY = targetY;
+                        state.dogVx = 0;
+                        state.dogVy = 0;
+                        state.dogSpeed = 0;
                         state.dogHasStick = false;
                         state.stickX = cx;
                         state.stickY = cy;
@@ -4285,12 +4366,16 @@
                         setStatus('🎉 Good boy! Hold & release to throw again');
                     }
                 } else if (state.phase === 'celebrate') {
+                    dampDogMotion();
                     state.phaseTimer++;
                     if (state.phaseTimer >= 42) {
                         state.phase = 'idle';
                     }
-                } else if (state.phase === 'idle' && state.hasPointer) {
-                    state.dogFacing = state.pointerX >= state.dogX ? 1 : -1;
+                } else if (state.phase === 'idle') {
+                    dampDogMotion();
+                    if (state.hasPointer) {
+                        state.dogFacing = state.pointerX >= state.dogX ? 1 : -1;
+                    }
                 }
             }
 
