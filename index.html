@@ -3030,11 +3030,28 @@
                     target.classList.remove('hidden');
                 }
 
+                function renderTableCells(nums, highlightVal) {
+                    return nums.map((num, i) => {
+                        const isFirst = (i === 0);
+                        const isTarget = (highlightVal !== undefined && num === highlightVal);
+                        if (isFirst && isTarget) {
+                            return '<span class="py-0.5 px-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 shadow-2xs flex items-center justify-center"><span class="inline-flex items-center justify-center min-w-[1.65rem] h-[1.65rem] px-0.5 rounded-full border-2 border-hyde-accent dark:border-lime-400 bg-emerald-200 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100 font-extrabold leading-none">' + num + '</span></span>';
+                        }
+                        if (isFirst) {
+                            return '<span class="py-0.5 px-0.5 rounded bg-white dark:bg-slate-800 shadow-2xs flex items-center justify-center"><span class="inline-flex items-center justify-center min-w-[1.65rem] h-[1.65rem] px-0.5 rounded-full border-2 border-hyde-accent dark:border-lime-400 text-hyde-accent dark:text-lime-300 font-extrabold leading-none">' + num + '</span></span>';
+                        }
+                        if (isTarget) {
+                            return '<span class="py-0.5 px-1 rounded bg-emerald-200 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-500 font-extrabold shadow-2xs flex items-center justify-center">' + num + '</span>';
+                        }
+                        return '<span class="py-0.5 px-1 rounded bg-white dark:bg-slate-800 shadow-2xs flex items-center justify-center">' + num + '</span>';
+                    }).join('');
+                }
+
                 function renderCurrentTable() {
                     const t = tables[curIdx];
                     tblLabelEl.textContent = 'Table ' + t.tableNo + ' (starts with ' + t.firstNum + ')';
                     progEl.textContent = (curIdx + 1) + ' / ' + tables.length;
-                    gridEl.innerHTML = t.nums.map(num => '<span class="py-0.5 px-1 rounded bg-white dark:bg-slate-800 shadow-2xs">' + num + '</span>').join('');
+                    gridEl.innerHTML = renderTableCells(t.nums);
                 }
 
                 function resetGame() {
@@ -3100,24 +3117,123 @@
                         verifyMsgEl.innerHTML = '<div class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">Please enter a valid integer between <strong>1</strong> and <strong>' + maxNum + '</strong>.</div>';
                         return;
                     }
-                    const mistakes = [];
+                    const cols = [];
+                    let mistakeCount = 0;
                     for (let bit = 0; bit < nVal; bit++) {
                         const actuallyInTable = (rawVal & (1 << bit)) !== 0;
                         const userSaidYes = Boolean(userChoices[bit]);
-                        if (actuallyInTable !== userSaidYes) {
-                            mistakes.push(
-                                '<li><strong>Table ' + (bit + 1) + ':</strong> You answered <strong>' + (userSaidYes ? 'Yes' : 'No') +
-                                '</strong>, whereas <strong>' + rawVal + '</strong> ' +
-                                (actuallyInTable ? '<span class="text-emerald-700 dark:text-emerald-400 font-bold">IS</span> in Table ' + (bit + 1) : '<span class="text-rose-600 dark:text-rose-400 font-bold">is NOT</span> in Table ' + (bit + 1)) + '.</li>'
-                            );
-                        }
+                        const isWrong = (actuallyInTable !== userSaidYes);
+                        if (isWrong) mistakeCount++;
+                        cols.push({
+                            bit,
+                            firstNum: tables[bit] ? tables[bit].firstNum : (1 << bit),
+                            actuallyInTable,
+                            userSaidYes,
+                            isWrong
+                        });
                     }
-                    if (!mistakes.length) {
-                        verifyMsgEl.innerHTML = '<div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold"><i class="fas fa-check-circle mr-1"></i> All ' + nVal + ' tables were answered accurately for <strong>' + rawVal + '</strong>!</div>';
-                    } else {
-                        verifyMsgEl.innerHTML = '<div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-slate-700 dark:text-slate-200 space-y-1">' +
-                            '<div class="font-bold text-amber-800 dark:text-amber-300"><i class="fas fa-exclamation-triangle mr-1"></i> Found ' + mistakes.length + ' mismatched table' + (mistakes.length > 1 ? 's' : '') + ' for ' + rawVal + ':</div>' +
-                            '<ul class="list-disc pl-5 space-y-0.5">' + mistakes.join('') + '</ul></div>';
+
+                    const headerCells = cols.map(c => {
+                        const cls = c.isWrong
+                            ? 'px-2.5 py-1.5 text-center font-mono font-extrabold border border-rose-300 dark:border-rose-700 bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 cursor-pointer transition-colors hover:bg-rose-200 dark:hover:bg-rose-900/80'
+                            : 'px-2.5 py-1.5 text-center font-mono font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200';
+                        const attr = c.isWrong ? ' data-bmr-wrong-col="' + c.bit + '" title="Hover to view table starting with ' + c.firstNum + '"' : '';
+                        return '<th class="' + cls + '"' + attr + '>' + c.firstNum + '</th>';
+                    }).join('');
+
+                    const choiceCells = cols.map(c => {
+                        const cls = c.isWrong
+                            ? 'px-2.5 py-1.5 text-center font-bold border border-rose-300 dark:border-rose-700 bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 cursor-pointer transition-colors hover:bg-rose-200 dark:hover:bg-rose-900/80'
+                            : 'px-2.5 py-1.5 text-center font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-700 dark:text-slate-300';
+                        const attr = c.isWrong ? ' data-bmr-wrong-col="' + c.bit + '" title="Hover to view table starting with ' + c.firstNum + '"' : '';
+                        return '<td class="' + cls + '"' + attr + '>' + (c.userSaidYes ? 'Yes' : 'No') + '</td>';
+                    }).join('');
+
+                    const summaryTableHtml =
+                        '<div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">' +
+                        '<table class="w-full border-collapse text-xs">' +
+                        '<thead><tr><th class="px-2.5 py-1.5 text-left font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">Table</th>' + headerCells + '</tr></thead>' +
+                        '<tbody><tr><td class="px-2.5 py-1.5 text-left font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">Choice</td>' + choiceCells + '</tr></tbody>' +
+                        '</table></div>';
+
+                    if (!mistakeCount) {
+                        verifyMsgEl.innerHTML =
+                            '<div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 space-y-2">' +
+                            '<div class="font-semibold"><i class="fas fa-check-circle mr-1"></i> All ' + nVal + ' tables were answered accurately for <strong>' + rawVal + '</strong>!</div>' +
+                            summaryTableHtml +
+                            '</div>';
+                        return;
+                    }
+
+                    verifyMsgEl.innerHTML =
+                        '<div data-bmr-verify-wrap class="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 text-slate-700 dark:text-slate-200 space-y-2">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-1 text-rose-700 dark:text-rose-300">' +
+                        '<span class="font-bold"><i class="fas fa-exclamation-triangle mr-1"></i> Found ' + mistakeCount + ' mismatched column' + (mistakeCount > 1 ? 's' : '') + ' for ' + rawVal + '</span>' +
+                        '<span class="text-[11px] opacity-85 italic">Hover over a red column to view its table</span>' +
+                        '</div>' +
+                        summaryTableHtml +
+                        '<div data-bmr-hover-preview class="hidden p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-700 shadow-sm space-y-2"></div>' +
+                        '</div>';
+
+                    const wrapEl = verifyMsgEl.querySelector('[data-bmr-verify-wrap]');
+                    const previewEl = verifyMsgEl.querySelector('[data-bmr-hover-preview]');
+                    let pinnedBit = null;
+
+                    function setActiveColHighlight(activeBit) {
+                        verifyMsgEl.querySelectorAll('[data-bmr-wrong-col]').forEach(cell => {
+                            const b = parseInt(cell.getAttribute('data-bmr-wrong-col'), 10);
+                            const on = (activeBit !== null && b === activeBit);
+                            cell.classList.toggle('bg-rose-200', on);
+                            cell.classList.toggle('dark:bg-rose-900/90', on);
+                            cell.classList.toggle('ring-2', on);
+                            cell.classList.toggle('ring-inset', on);
+                            cell.classList.toggle('ring-rose-500', on);
+                        });
+                    }
+
+                    function showTablePreview(bit) {
+                        const c = cols[bit];
+                        const t = tables[bit];
+                        if (!c || !t || !previewEl) return;
+                        setActiveColHighlight(bit);
+                        const reasonHtml = c.actuallyInTable
+                            ? 'You chose <strong class="text-rose-600 dark:text-rose-400">No</strong>, but <strong class="text-emerald-700 dark:text-emerald-400">' + rawVal + ' IS</strong> in this table.'
+                            : 'You chose <strong class="text-rose-600 dark:text-rose-400">Yes</strong>, but <strong class="text-rose-600 dark:text-rose-400">' + rawVal + ' is NOT</strong> in this table.';
+                        previewEl.innerHTML =
+                            '<div class="flex flex-wrap items-center justify-between gap-1 text-[11px] pb-1.5 border-b border-rose-200 dark:border-slate-700">' +
+                            '<span class="font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">Table (starts with ' + t.firstNum + ')</span>' +
+                            '<span class="text-slate-600 dark:text-slate-300">' + reasonHtml + '</span>' +
+                            '</div>' +
+                            '<div class="grid grid-cols-8 sm:grid-cols-10 gap-1 p-2 rounded-lg bg-lime-50/60 dark:bg-slate-800/60 border border-lime-200 dark:border-slate-700 font-mono text-xs font-bold text-center text-slate-800 dark:text-slate-100">' +
+                            renderTableCells(t.nums, rawVal) +
+                            '</div>';
+                        previewEl.classList.remove('hidden');
+                    }
+
+                    verifyMsgEl.querySelectorAll('[data-bmr-wrong-col]').forEach(cell => {
+                        const bit = parseInt(cell.getAttribute('data-bmr-wrong-col'), 10);
+                        cell.addEventListener('mouseenter', () => {
+                            showTablePreview(bit);
+                        });
+                        cell.addEventListener('click', () => {
+                            pinnedBit = (pinnedBit === bit) ? null : bit;
+                            if (pinnedBit !== null) showTablePreview(pinnedBit);
+                            else {
+                                setActiveColHighlight(null);
+                                previewEl.classList.add('hidden');
+                            }
+                        });
+                    });
+
+                    if (wrapEl) {
+                        wrapEl.addEventListener('mouseleave', () => {
+                            if (pinnedBit !== null) {
+                                showTablePreview(pinnedBit);
+                            } else {
+                                setActiveColHighlight(null);
+                                previewEl.classList.add('hidden');
+                            }
+                        });
                     }
                 }
 
