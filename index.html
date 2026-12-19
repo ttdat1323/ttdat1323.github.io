@@ -3159,8 +3159,17 @@
         function renderAboutPage() {
             const container = document.getElementById('about-dynamic-container');
             const sections = Array.isArray(DATA_STORE.about) ? DATA_STORE.about : [];
-            if (!sections.length) { container.innerHTML = `<p class="text-sm text-slate-400">No content in about.json yet.</p>`; return; }
-            container.innerHTML = sections.map(sec => {
+            if (!sections.length) {
+                container.innerHTML = `<p class="text-sm text-slate-400">No content in about.json yet.</p>` + formatRichMathText('[[BINARY_MIND_READER]]', {});
+                typesetMath(container);
+                hydrateBinaryMindReaders(container);
+                return;
+            }
+            const hasMindReader = sections.some(s =>
+                (s.content && /\[\[BINARY_MIND_READER\]\]/i.test(s.content)) ||
+                (s.rightContent && /\[\[BINARY_MIND_READER\]\]/i.test(s.rightContent))
+            );
+            container.innerHTML = sections.map((sec, idx) => {
                 const fontCls = ABOUT_FONT_MAP[sec.titleFont] || 'font-slab';
                 const colorCfg = ABOUT_COLOR_MAP[sec.boxColor] || ABOUT_COLOR_MAP.teal;
                 const boxCls = getAboutBoxClasses(sec.boxStyle || 'none', sec.boxColor || 'slate');
@@ -3169,7 +3178,11 @@
                     ? `<div class="flex flex-wrap gap-2 mt-4">${sec.tags.map(t => `<span class="tag-glow inline-block px-3 py-1 bg-hyde-accent/15 text-hyde-accent rounded-lg font-semibold text-xs cursor-default">${escapeHtml(t)}</span>`).join('')}</div>`
                     : '';
 
-                if (sec.rightContent) {
+                const effectiveRightContent = (sec.rightContent && sec.rightContent.trim())
+                    ? sec.rightContent
+                    : (!hasMindReader && idx === 0 ? '[[BINARY_MIND_READER]]' : '');
+
+                if (effectiveRightContent) {
                     return `
                     <section>
                         ${sec.subtitle ? `<p class="text-xs uppercase tracking-widest text-hyde-accent font-bold mb-1.5">${escapeHtml(sec.subtitle)}</p>` : ''}
@@ -3180,7 +3193,7 @@
                                 ${tagsHtml}
                             </div>
                             <div class="lg:col-span-6">
-                                ${formatRichMathText(sec.rightContent, sec.tables)}
+                                ${formatRichMathText(effectiveRightContent, sec.tables)}
                             </div>
                         </div>
                     </section>`;
