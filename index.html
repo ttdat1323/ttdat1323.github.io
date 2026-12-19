@@ -3560,21 +3560,47 @@
             let W = 600, H = 360, dpr = window.devicePixelRatio || 1;
             let cx = W / 2, cy = H / 2;
 
-            const flowers = Array.from({ length: 22 }, (_, i) => {
-                const angle = (i * 2.39996) + 0.4;
-                const rad = 0.22 + ((i * 37) % 100) / 135;
+            // Abstract geometric flowers scattered across the lawn
+            const abstractFlowers = Array.from({ length: 18 }, (_, i) => {
+                const angle = (i * 2.39996) + 0.5;
+                const rad = 0.24 + ((i * 37) % 100) / 145;
                 return {
-                    nx: 0.5 + Math.cos(angle) * Math.min(0.46, rad),
-                    ny: 0.5 + Math.sin(angle) * Math.min(0.44, rad),
-                    color: ['#ffffff', '#fef08a', '#fbcfe8', '#fde68a', '#e0f2fe'][i % 5],
-                    size: 3 + (i % 3)
+                    nx: 0.5 + Math.cos(angle) * Math.min(0.45, rad),
+                    ny: 0.5 + Math.sin(angle) * Math.min(0.43, rad),
+                    color: ['#f43f5e', '#f59e0b', '#8b5cf6', '#0ea5e9', '#ec4899', '#ffffff'][i % 6],
+                    size: 6 + (i % 3) * 2.2,
+                    kind: i % 4, // 0: octagram, 1: wireframe diamond, 2: rose curve, 3: hexagram
+                    phase: i * 0.7,
+                    rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.18 + (i % 3) * 0.08)
                 };
             });
-            const tufts = Array.from({ length: 34 }, (_, i) => ({
-                nx: ((i * 29 + 13) % 94 + 3) / 100,
-                ny: ((i * 47 + 7) % 92 + 4) / 100,
-                s: 4 + (i % 3) * 1.5
-            }));
+
+            // Fractal trees & fractal grass tufts (avoiding center throw circle)
+            const fractalPlants = Array.from({ length: 22 }, (_, i) => {
+                const angle = (i * 2.15) + 0.2;
+                const rad = 0.28 + ((i * 43) % 100) / 150;
+                const isTree = i < 10;
+                return {
+                    nx: Math.max(0.05, Math.min(0.95, 0.5 + Math.cos(angle) * Math.min(0.46, rad))),
+                    ny: Math.max(0.14, Math.min(0.95, 0.5 + Math.sin(angle) * Math.min(0.44, rad))),
+                    len: isTree ? (11 + (i % 3) * 3.5) : (5.5 + (i % 3) * 1.5),
+                    depth: isTree ? 4 : 3,
+                    spread: isTree ? 0.44 : 0.52,
+                    phase: i * 0.9,
+                    isTree
+                };
+            });
+
+            // Math-symbol Butterflies & Dragonflies fluttering over the fractal lawn
+            const mathInsects = [
+                { kind: 'butterfly', sym: '∞', body: '∫', x: 0.2, y: 0.3, vx: 0.65, vy: 0.25, phase: 0.0, size: 13, color: '#be185d' },
+                { kind: 'butterfly', sym: 'β', body: '∑', x: 0.8, y: 0.28, vx: -0.55, vy: 0.30, phase: 1.4, size: 13, color: '#7c3aed' },
+                { kind: 'butterfly', sym: 'ω', body: '∂', x: 0.3, y: 0.78, vx: 0.50, vy: -0.28, phase: 2.6, size: 12, color: '#d97706' },
+                { kind: 'butterfly', sym: 'ε', body: 'λ', x: 0.75, y: 0.75, vx: -0.60, vy: -0.22, phase: 3.8, size: 12, color: '#0284c7' },
+                { kind: 'dragonfly', sym: 'γ', body: '∫', x: 0.15, y: 0.55, vx: 1.05, vy: -0.35, phase: 0.8, size: 11, color: '#0f766e' },
+                { kind: 'dragonfly', sym: 'π', body: '†', x: 0.85, y: 0.52, vx: -1.10, vy: 0.32, phase: 2.1, size: 11, color: '#1d4ed8' },
+                { kind: 'dragonfly', sym: 'ψ', body: '∫', x: 0.52, y: 0.18, vx: 0.95, vy: 0.22, phase: 4.5, size: 11, color: '#047857' }
+            ];
 
             const state = {
                 phase: 'idle',
@@ -3765,6 +3791,165 @@
                 });
             }
 
+            function drawMiniFractal(x, y, len, angle, depth, spread, sway, isTree) {
+                if (depth <= 0) return;
+                const x2 = x + Math.cos(angle) * len;
+                const y2 = y + Math.sin(angle) * len;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = isTree
+                    ? `rgba(20, 83, 45, ${0.24 + depth * 0.11})`
+                    : `rgba(21, 128, 61, ${0.20 + depth * 0.10})`;
+                ctx.lineWidth = Math.max(0.7, depth * (isTree ? 0.55 : 0.42));
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                drawMiniFractal(x2, y2, len * 0.72, angle - spread + sway, depth - 1, spread, sway, isTree);
+                drawMiniFractal(x2, y2, len * 0.72, angle + spread + sway, depth - 1, spread, sway, isTree);
+            }
+
+            function drawAbstractFlower(f) {
+                const fx = f.nx * W, fy = f.ny * H;
+                const rot = state.tick * f.rotSpeed + f.phase;
+                const pulse = 0.92 + 0.12 * Math.sin(state.tick * 2.4 + f.phase);
+                const r = f.size * pulse;
+
+                ctx.save();
+                ctx.translate(fx, fy);
+                ctx.rotate(rot);
+                ctx.strokeStyle = f.color;
+                ctx.fillStyle = f.color;
+                ctx.lineWidth = 1.2;
+
+                if (f.kind === 0) {
+                    // Octagram (two overlapping rotated squares)
+                    ctx.globalAlpha = 0.72;
+                    ctx.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+                    ctx.rotate(Math.PI / 4);
+                    ctx.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+                    ctx.globalAlpha = 0.9;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (f.kind === 1) {
+                    // Abstract wireframe octahedron / diamond prism
+                    ctx.globalAlpha = 0.78;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -r); ctx.lineTo(r * 0.8, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.8, 0); ctx.closePath();
+                    ctx.moveTo(0, -r); ctx.lineTo(0, r);
+                    ctx.moveTo(-r * 0.8, 0); ctx.lineTo(r * 0.8, 0);
+                    ctx.stroke();
+                    ctx.globalAlpha = 0.22;
+                    ctx.fill();
+                } else if (f.kind === 2) {
+                    // Mathematical 4-petal rose curve r = R * cos(2*theta)
+                    ctx.globalAlpha = 0.75;
+                    ctx.beginPath();
+                    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.15) {
+                        const rad = r * Math.cos(2 * a);
+                        const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+                        if (a === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.globalAlpha = 0.24;
+                    ctx.fill();
+                } else {
+                    // Abstract hexagram (two interlocking triangles)
+                    ctx.globalAlpha = 0.75;
+                    for (let t = 0; t < 2; t++) {
+                        ctx.beginPath();
+                        for (let k = 0; k < 3; k++) {
+                            const a = (Math.PI * 2 * k) / 3 + (t * Math.PI) / 3;
+                            const px = Math.cos(a) * r, py = Math.sin(a) * r;
+                            if (k === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath();
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+
+            function drawMathInsects() {
+                mathInsects.forEach(ins => {
+                    // Update position smoothly inside the lawn
+                    ins.x += (ins.vx + Math.sin(state.tick * 1.8 + ins.phase) * 0.35) / Math.max(200, W);
+                    ins.y += (ins.vy + Math.cos(state.tick * 1.5 + ins.phase) * 0.35) / Math.max(150, H);
+
+                    if (ins.x < 0.04) { ins.x = 0.04; ins.vx = Math.abs(ins.vx); }
+                    if (ins.x > 0.96) { ins.x = 0.96; ins.vx = -Math.abs(ins.vx); }
+                    if (ins.y < 0.08) { ins.y = 0.08; ins.vy = Math.abs(ins.vy); }
+                    if (ins.y > 0.92) { ins.y = 0.92; ins.vy = -Math.abs(ins.vy); }
+
+                    const ix = ins.x * W;
+                    const iy = ins.y * H;
+                    const heading = Math.atan2(ins.vy, ins.vx);
+
+                    ctx.save();
+                    ctx.translate(ix, iy);
+
+                    if (ins.kind === 'butterfly') {
+                        // Butterfly: fluttering math-symbol wings
+                        const flap = 0.45 + 0.55 * Math.abs(Math.sin(state.tick * 9.5 + ins.phase));
+                        ctx.rotate(heading + Math.PI / 2);
+
+                        // Left & right symmetric symbol wings
+                        ctx.font = `italic bold ${ins.size}px Georgia, serif`;
+                        ctx.fillStyle = ins.color;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        ctx.save();
+                        ctx.scale(flap, 1);
+                        ctx.globalAlpha = 0.78;
+                        ctx.fillText(ins.sym, -ins.size * 0.48, 0);
+                        ctx.scale(-1, 1);
+                        ctx.fillText(ins.sym, -ins.size * 0.48, 0);
+                        ctx.restore();
+
+                        // Tiny math-symbol body
+                        ctx.font = `bold ${Math.round(ins.size * 0.75)}px "Fira Code", monospace`;
+                        ctx.fillStyle = '#1e293b';
+                        ctx.globalAlpha = 0.85;
+                        ctx.fillText(ins.body, 0, 0);
+                    } else {
+                        // Dragonfly: darting elongated body + 4 shimmering math-symbol wings
+                        const buzz = Math.sin(state.tick * 22 + ins.phase) * 0.28;
+                        ctx.rotate(heading);
+
+                        // Long slender tail & body
+                        ctx.strokeStyle = ins.color;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(-11, 0);
+                        ctx.lineTo(6, 0);
+                        ctx.stroke();
+
+                        // Head dot
+                        ctx.fillStyle = '#0f172a';
+                        ctx.beginPath();
+                        ctx.arc(6.5, 0, 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // 4 translucent math-symbol wings
+                        ctx.font = `italic bold ${ins.size}px Georgia, serif`;
+                        ctx.fillStyle = ins.color;
+                        ctx.globalAlpha = 0.72;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        ctx.save(); ctx.translate(1, -5.5); ctx.rotate(-0.35 + buzz); ctx.fillText(ins.sym, 0, 0); ctx.restore();
+                        ctx.save(); ctx.translate(1,  5.5); ctx.rotate( 0.35 - buzz); ctx.fillText(ins.sym, 0, 0); ctx.restore();
+                        ctx.save(); ctx.translate(-3.5, -4.5); ctx.rotate(-0.55 - buzz); ctx.scale(0.8, 0.8); ctx.fillText(ins.sym, 0, 0); ctx.restore();
+                        ctx.save(); ctx.translate(-3.5,  4.5); ctx.rotate( 0.55 + buzz); ctx.scale(0.8, 0.8); ctx.fillText(ins.sym, 0, 0); ctx.restore();
+                    }
+
+                    ctx.restore();
+                });
+            }
+
             function drawLawn() {
                 const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(W, H) * 0.72);
                 bg.addColorStop(0, '#bbf7d0');
@@ -3779,29 +3964,15 @@
                     ctx.fillRect(x, 0, stripeW, H);
                 }
 
-                ctx.strokeStyle = 'rgba(22, 101, 52, 0.24)';
-                ctx.lineWidth = 1.4;
-                ctx.lineCap = 'round';
-                tufts.forEach(t => {
-                    const gx = t.nx * W, gy = t.ny * H;
-                    const sway = Math.sin(state.tick * 2 + gx * 0.03) * 1.4;
-                    ctx.beginPath();
-                    ctx.moveTo(gx, gy); ctx.lineTo(gx - 2 + sway, gy - t.s);
-                    ctx.moveTo(gx, gy); ctx.lineTo(gx + 2.5 + sway, gy - t.s * 0.85);
-                    ctx.stroke();
+                // Fractal trees & fractal grass
+                fractalPlants.forEach(p => {
+                    const gx = p.nx * W, gy = p.ny * H;
+                    const sway = Math.sin(state.tick * 1.4 + p.phase) * 0.06;
+                    drawMiniFractal(gx, gy, p.len, -Math.PI / 2, p.depth, p.spread, sway, p.isTree);
                 });
 
-                flowers.forEach(f => {
-                    const fx = f.nx * W, fy = f.ny * H;
-                    ctx.fillStyle = f.color;
-                    ctx.beginPath();
-                    ctx.arc(fx, fy, f.size, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#eab308';
-                    ctx.beginPath();
-                    ctx.arc(fx, fy, f.size * 0.4, 0, Math.PI * 2);
-                    ctx.fill();
-                });
+                // Abstract geometric flowers
+                abstractFlowers.forEach(f => drawAbstractFlower(f));
 
                 ctx.save();
                 ctx.beginPath();
@@ -4133,6 +4304,7 @@
                         drawStick(state.stickX, state.stickY, state.stickZ, state.stickAngle);
                     }
                     drawPuppy();
+                    drawMathInsects();
                 }
                 requestAnimationFrame(frame);
             }
