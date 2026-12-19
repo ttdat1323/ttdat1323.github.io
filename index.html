@@ -50,6 +50,66 @@
         .box-corner-bracket::before { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; }
         .box-corner-bracket::after { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
         .toc-item { scroll-margin-top: 1.5rem; }
+
+        /* Sidebar navigation tabs: framed + glowing label on hover */
+        .sidebar-tab-link {
+            position: relative;
+            border: 1.5px solid transparent;
+            border-bottom-color: rgba(101, 163, 13, 0.35);
+            border-radius: 0.65rem;
+            padding: 0.45rem 0.65rem;
+            transition: all 0.22s ease;
+        }
+        .dark .sidebar-tab-link {
+            border-bottom-color: rgba(255, 255, 255, 0.12);
+        }
+        .sidebar-tab-link:hover {
+            border-color: #65a30d !important;
+            background-color: rgba(255, 255, 255, 0.82);
+            color: #4d7c0f !important;
+            box-shadow: 0 0 12px rgba(101, 163, 13, 0.38), inset 0 0 6px rgba(132, 204, 22, 0.14);
+            text-shadow: 0 0 8px rgba(132, 204, 22, 0.55);
+            transform: translateX(2px);
+        }
+        .dark .sidebar-tab-link:hover {
+            border-color: #a3e635 !important;
+            background-color: rgba(163, 230, 53, 0.16);
+            color: #ecfccb !important;
+            box-shadow: 0 0 14px rgba(163, 230, 53, 0.45), inset 0 0 8px rgba(163, 230, 53, 0.15);
+            text-shadow: 0 0 10px rgba(190, 242, 100, 0.9);
+        }
+        .sidebar-tab-link.is-active-tab {
+            border-color: rgba(101, 163, 13, 0.65);
+            background-color: rgba(255, 255, 255, 0.55);
+            color: #4d7c0f;
+            font-weight: 700;
+        }
+        .dark .sidebar-tab-link.is-active-tab {
+            border-color: rgba(163, 230, 53, 0.65);
+            background-color: rgba(163, 230, 53, 0.12);
+            color: #bef264;
+        }
+
+        /* Tag badges & filter pills: framed + glowing label on hover */
+        .tag-glow {
+            border: 1.5px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tag-glow:hover {
+            border-color: #65a30d !important;
+            background-color: rgba(132, 204, 22, 0.22) !important;
+            color: #3f6212 !important;
+            box-shadow: 0 0 10px rgba(101, 163, 13, 0.38);
+            text-shadow: 0 0 6px rgba(132, 204, 22, 0.55);
+            transform: translateY(-1px);
+        }
+        .dark .tag-glow:hover {
+            border-color: #a3e635 !important;
+            background-color: rgba(163, 230, 53, 0.22) !important;
+            color: #ecfccb !important;
+            box-shadow: 0 0 12px rgba(163, 230, 53, 0.48);
+            text-shadow: 0 0 8px rgba(190, 242, 100, 0.85);
+        }
     </style>
 
     <script>
@@ -127,7 +187,7 @@
 
     <div class="flex flex-col md:flex-row min-h-screen relative z-10">
         <!-- LEFT SIDEBAR (HARMONIZED SEMI-TRANSPARENT TONE + MATH SEA/SKY & FIREFLY FRACTAL FX) -->
-        <aside id="left-sidebar" class="w-full md:w-80 lg:w-96 md:fixed md:inset-y-0 md:left-0 bg-lime-100/70 dark:bg-slate-950/85 backdrop-blur-sm border-b md:border-b-0 md:border-r border-lime-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex flex-col justify-between p-8 md:p-10 relative overflow-hidden shadow-lg z-20 transition-all duration-300">
+        <aside id="left-sidebar" class="w-full md:w-60 lg:w-64 md:fixed md:inset-y-0 md:left-0 bg-lime-100/70 dark:bg-slate-950/85 backdrop-blur-sm border-b md:border-b-0 md:border-r border-lime-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex flex-col justify-between p-5 md:p-6 relative overflow-hidden shadow-lg z-20 transition-all duration-300">
             <!-- SIDEBAR DEDICATED FX CANVAS (LIGHT: MATH OCEAN & SKY | DARK: FIREFLIES -> FRACTAL) -->
             <canvas id="sidebar-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
@@ -142,9 +202,9 @@
                     <img src="avatar.JPG"
                          onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Dat+Tran&size=256&background=84cc16&color=fff&bold=true';"
                          alt="Dat T. Tran"
-                         class="w-36 h-36 md:w-44 md:h-44 rounded-full object-cover object-center border-4 border-hyde-accent dark:border-lime-400 shadow-xl mx-auto md:mx-0">
+                         class="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover object-center border-4 border-hyde-accent dark:border-lime-400 shadow-xl mx-auto md:mx-0">
                 </a>
-                <h1 class="font-slab text-3xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">
+                <h1 class="font-slab text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">
                     <a href="#about" class="nav-link hover:text-hyde-accent dark:hover:text-lime-400 transition">Dat T. Tran</a>
                 </h1>
                 <p class="text-xs text-lime-700/80 dark:text-lime-300/80 uppercase tracking-wider font-semibold mb-3">Tran Tan Dat</p>
@@ -161,21 +221,21 @@
                     </a>
                 </p>
 
-                <nav class="space-y-2.5 font-slab text-sm">
-                    <a href="#about" class="nav-link block py-1.5 border-b border-hyde-accent dark:border-lime-400 text-hyde-accent dark:text-lime-400 font-bold transition flex items-center justify-between">
-                        <span>About &amp; Research Interests</span><i class="fas fa-user text-xs opacity-70"></i>
+                <nav class="space-y-1.5 font-slab text-[13px]">
+                    <a href="#about" class="nav-link sidebar-tab-link is-active-tab flex items-center justify-between gap-2 text-hyde-accent dark:text-lime-400 font-bold">
+                        <span>About &amp; Research</span><i class="fas fa-user text-xs opacity-70 shrink-0"></i>
                     </a>
-                    <a href="#publications" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
-                        <span>Publications &amp; Projects</span><i class="fas fa-book-open text-xs opacity-60"></i>
+                    <a href="#publications" class="nav-link sidebar-tab-link flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200">
+                        <span>Publications &amp; Projects</span><i class="fas fa-book-open text-xs opacity-60 shrink-0"></i>
                     </a>
-                    <a href="#problems" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
-                        <span>Problems</span><i class="fas fa-lightbulb text-xs opacity-60"></i>
+                    <a href="#problems" class="nav-link sidebar-tab-link flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200">
+                        <span>Problems</span><i class="fas fa-lightbulb text-xs opacity-60 shrink-0"></i>
                     </a>
-                    <a href="#elementary" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
-                        <span>Elementary Math</span><i class="fas fa-square-root-alt text-xs opacity-60"></i>
+                    <a href="#elementary" class="nav-link sidebar-tab-link flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200">
+                        <span>Elementary Math</span><i class="fas fa-square-root-alt text-xs opacity-60 shrink-0"></i>
                     </a>
-                    <a href="#blog" class="nav-link block py-1.5 border-b border-lime-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-hyde-accent hover:text-hyde-accent dark:hover:border-lime-400 dark:hover:text-lime-400 transition flex items-center justify-between">
-                        <span>My Blog</span><i class="fas fa-pen-nib text-xs opacity-60"></i>
+                    <a href="#blog" class="nav-link sidebar-tab-link flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200">
+                        <span>My Blog</span><i class="fas fa-pen-nib text-xs opacity-60 shrink-0"></i>
                     </a>
                 </nav>
             </div>
@@ -192,7 +252,7 @@
         </aside>
 
         <!-- RIGHT MAIN CONTENT -->
-        <main id="main-content" class="flex-1 md:ml-80 lg:ml-96 px-6 py-10 md:px-12 md:py-12 max-w-7xl transition-all duration-300">
+        <main id="main-content" class="flex-1 md:ml-60 lg:ml-64 px-5 py-8 md:px-8 lg:px-10 md:py-10 max-w-[96rem] transition-all duration-300">
 
             <!-- STICKY TOP BAR: ALWAYS VISIBLE WHEN SCROLLING ANYWHERE ON THE SITE -->
             <div id="global-sticky-topbar" class="sticky top-3 z-30 flex flex-wrap items-center gap-2.5 mb-3 py-1.5 px-2 -mx-2 rounded-2xl bg-lime-50/80 dark:bg-hyde-darkbg/80 backdrop-blur-md transition-all">
@@ -340,13 +400,13 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to All Problems
                         </button>
                     </div>
-                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-5 items-start">
                         <div class="flex-1 min-w-0 w-full">
                             <article id="problem-detail-content"></article>
                             <div id="problem-detail-nav" class="mt-10 pt-6 border-t border-lime-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4"></div>
                         </div>
-                        <aside class="w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] overflow-y-auto space-y-4">
-                            <div id="problem-page-toc-box" class="hidden p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <aside class="w-full md:w-44 lg:w-48 xl:w-52 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] overflow-y-auto space-y-3">
+                            <div id="problem-page-toc-box" class="hidden p-3 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                                 <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700">
                                     <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                         <i class="fas fa-stream mr-2"></i> Table of Contents
@@ -357,7 +417,7 @@
                                 </div>
                                 <nav id="problem-page-toc" class="space-y-1 max-h-[38vh] overflow-y-auto pr-1 text-xs"></nav>
                             </div>
-                            <div class="p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                            <div class="p-3 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                                 <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700">
                                     <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                         <i class="fas fa-list-ul mr-2"></i> All Problems
@@ -393,9 +453,9 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to Elementary Math
                         </button>
                     </div>
-                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-5 items-start">
                         <article id="elementary-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="elementary-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <aside id="elementary-toc-aside" class="hidden w-full md:w-44 lg:w-48 xl:w-52 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-3 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                             <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
                                 <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                     <i class="fas fa-list-ul mr-2"></i> Table of Contents
@@ -432,9 +492,9 @@
                             <i class="fas fa-arrow-left mr-2"></i> Back to My Blog
                         </button>
                     </div>
-                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="flex flex-col md:flex-row gap-5 items-start">
                         <article id="blog-detail-content" class="flex-1 min-w-0 w-full"></article>
-                        <aside id="blog-toc-aside" class="hidden w-full md:w-64 xl:w-72 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-4 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
+                        <aside id="blog-toc-aside" class="hidden w-full md:w-44 lg:w-48 xl:w-52 shrink-0 md:sticky md:top-16 self-start max-h-[calc(100vh-3rem)] flex flex-col p-3 rounded-xl bg-white/95 dark:bg-hyde-darkcard/95 backdrop-blur border border-lime-200 dark:border-slate-700 shadow-sm">
                             <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-lime-200 dark:border-slate-700 shrink-0">
                                 <h3 class="font-slab text-xs font-bold uppercase tracking-wider text-hyde-accent flex items-center">
                                     <i class="fas fa-list-ul mr-2"></i> Table of Contents
@@ -2345,8 +2405,8 @@
             const txt = document.getElementById('sidebar-toggle-text');
             if (!sidebar || !main) return;
             const isHidden = sidebar.classList.toggle('hidden');
-            main.classList.toggle('md:ml-80', !isHidden);
-            main.classList.toggle('lg:ml-96', !isHidden);
+            main.classList.toggle('md:ml-60', !isHidden);
+            main.classList.toggle('lg:ml-64', !isHidden);
             main.classList.toggle('mx-auto', isHidden);
             if (txt) txt.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
         }
@@ -2489,7 +2549,7 @@
                     btn.dataset.tocIdx = String(idx);
                     btn.textContent = label;
                     btn.title = label;
-                    btn.className = `w-full text-left py-1.5 px-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-5 text-[11px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
+                    btn.className = `w-full text-left py-1 px-2 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 hover:bg-hyde-accent/15 hover:text-hyde-accent transition truncate block ${level === 3 ? 'pl-4 text-[10px] opacity-90' : level === 1 ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold'}`;
                     btn.onclick = () => {
                         if (isMobile) toggleMobileTocDrawer(false);
                         node.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3106,7 +3166,7 @@
                 const boxCls = getAboutBoxClasses(sec.boxStyle || 'none', sec.boxColor || 'slate');
                 const iconHtml = sec.icon ? `<i class="fas ${escapeHtml(sec.icon)} ${colorCfg.icon} mr-3"></i>` : '';
                 const tagsHtml = Array.isArray(sec.tags) && sec.tags.length
-                    ? `<div class="flex flex-wrap gap-2 mt-4">${sec.tags.map(t => `<span class="px-3 py-1 bg-hyde-accent/15 text-hyde-accent rounded-lg font-semibold text-xs">${escapeHtml(t)}</span>`).join('')}</div>`
+                    ? `<div class="flex flex-wrap gap-2 mt-4">${sec.tags.map(t => `<span class="tag-glow inline-block px-3 py-1 bg-hyde-accent/15 text-hyde-accent rounded-lg font-semibold text-xs cursor-default">${escapeHtml(t)}</span>`).join('')}</div>`
                     : '';
 
                 if (sec.rightContent) {
@@ -3219,7 +3279,7 @@
             all.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
             document.getElementById('problem-tag-filters').innerHTML = Array.from(tagSet).map(tag => `
                 <button onclick="activeTagFilter='${escapeJsSingle(tag)}'; renderProblemsList();"
-                        class="px-3 py-1 rounded-full text-xs font-semibold transition ${tag === activeTagFilter ? 'bg-hyde-accent text-white shadow-sm' : 'bg-white dark:bg-hyde-darkcard text-slate-600 dark:text-slate-300 border border-lime-200 dark:border-slate-700 hover:border-hyde-accent'}">${escapeHtml(tag)}</button>
+                        class="tag-glow px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${tag === activeTagFilter ? 'bg-hyde-accent text-white shadow-sm' : 'bg-white dark:bg-hyde-darkcard text-slate-600 dark:text-slate-300 border border-lime-200 dark:border-slate-700 hover:border-hyde-accent'}">${escapeHtml(tag)}</button>
             `).join('');
 
             const q = (document.getElementById('problem-search')?.value || '').trim().toLowerCase();
@@ -3245,7 +3305,7 @@
                             ${getStatusBadgeHtml(p.status)}
                             <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
                             ${p.source ? `<span class="px-2 py-0.5 bg-lime-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
-                            ${(p.tags || []).map(t => `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
+                            ${(p.tags || []).map(t => `<span class="tag-glow inline-block px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                         </div>
                         <h3 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">${formatInlineRichMath(p.title)}</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${formatInlineRichMath(excerpt)}</p>
@@ -3283,7 +3343,7 @@
                     ${getStatusBadgeHtml(p.status)}
                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
                     ${p.source ? `<span class="px-2.5 py-0.5 bg-lime-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-semibold">${escapeHtml(p.source)}</span>` : ''}
-                    ${(p.tags || []).map(t => `<span class="px-2.5 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
+                    ${(p.tags || []).map(t => `<span class="tag-glow inline-block px-2.5 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                 </div>
                 <h1 class="font-slab text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-6 pb-4 border-b border-lime-200 dark:border-slate-700">${formatInlineRichMath(p.title)}</h1>
                 <div class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-8">${formatRichMathText(p.statement, p.tables)}</div>
@@ -3329,7 +3389,7 @@
                             <article onclick="openElementaryDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
                                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
-                                    ${(p.tags || []).map(t => `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
+                                    ${(p.tags || []).map(t => `<span class="tag-glow inline-block px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                                 </div>
                                 <h4 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">${formatInlineRichMath(p.title)}</h4>
                                 <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${formatInlineRichMath(p.summary || makeMathSafeExcerpt(p.content, 220))}</p>
@@ -3397,7 +3457,7 @@
                             <article onclick="openBlogDetail('${escapeJsSingle(p.id)}')" class="p-6 bg-white dark:bg-hyde-darkcard rounded-xl border border-lime-200 dark:border-slate-700 hover:border-hyde-accent transition cursor-pointer group shadow-sm">
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
                                     <span><i class="far fa-calendar-alt mr-1"></i>${escapeHtml(p.date || '')}</span>
-                                    ${(p.tags || []).map(t => `<span class="px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
+                                    ${(p.tags || []).map(t => `<span class="tag-glow inline-block px-2 py-0.5 bg-hyde-accent/15 text-hyde-accent rounded font-semibold">${escapeHtml(t)}</span>`).join('')}
                                 </div>
                                 <h4 class="font-slab text-xl font-bold text-slate-900 dark:text-white group-hover:text-hyde-accent transition mb-2">${formatInlineRichMath(p.title)}</h4>
                                 <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${formatInlineRichMath(p.summary || makeMathSafeExcerpt(p.content, 220))}</p>
@@ -4603,15 +4663,12 @@
 
                 menuLinks.forEach(a => {
                     const active = a.getAttribute('href') === norm;
+                    a.classList.toggle('is-active-tab', active);
                     a.classList.toggle('text-hyde-accent', active);
                     a.classList.toggle('dark:text-lime-400', active);
                     a.classList.toggle('font-bold', active);
-                    a.classList.toggle('border-hyde-accent', active);
-                    a.classList.toggle('dark:border-lime-400', active);
                     a.classList.toggle('text-slate-700', !active);
                     a.classList.toggle('dark:text-slate-200', !active);
-                    a.classList.toggle('border-lime-300/60', !active);
-                    a.classList.toggle('dark:border-white/10', !active);
                 });
 
                 Object.values(views).forEach(el => el.classList.add('hidden'));
