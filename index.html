@@ -312,12 +312,12 @@
                                     <i class="fas fa-redo mr-1"></i>Reset
                                 </button>
                                 <button type="button" data-pf-toggle class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-hyde-accent hover:bg-lime-600 text-white transition cursor-pointer">
-                                    <i class="fas fa-chevron-up mr-1"></i><span>Hide</span>
+                                    <i class="fas fa-chevron-down mr-1"></i><span>Show</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div data-pf-body class="p-3 sm:p-4 space-y-3">
+                        <div data-pf-body class="hidden p-3 sm:p-4 space-y-3">
                             <div class="relative w-full h-[320px] sm:h-[380px] rounded-xl overflow-hidden border border-lime-300/80 dark:border-slate-700 shadow-inner select-none touch-none bg-emerald-50">
                                 <canvas data-pf-canvas class="w-full h-full block cursor-crosshair"></canvas>
                                 <!-- Floating Power & Status HUD -->
@@ -3272,9 +3272,10 @@
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-lime-300 dark:border-slate-600">🦴 <span data-pf-score>0</span></span>
                             <button type="button" data-pf-reset class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-lime-50 dark:bg-slate-700 border border-lime-300 dark:border-slate-600 cursor-pointer"><i class="fas fa-redo mr-1"></i>Reset</button>
+                            <button type="button" data-pf-toggle class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-hyde-accent hover:bg-lime-600 text-white transition cursor-pointer"><i class="fas fa-chevron-down mr-1"></i><span>Show</span></button>
                         </div>
                     </div>
-                    <div data-pf-body class="p-3">
+                    <div data-pf-body class="hidden p-3">
                         <div class="relative w-full h-[320px] sm:h-[360px] rounded-xl overflow-hidden border border-lime-300/80 dark:border-slate-700 select-none touch-none bg-emerald-50">
                             <canvas data-pf-canvas class="w-full h-full block cursor-crosshair"></canvas>
                             <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/80 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
