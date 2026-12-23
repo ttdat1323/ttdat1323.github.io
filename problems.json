@@ -62,8 +62,8 @@
             "Published, unconditional"
           ],
           [
-            "https://arxiv.org/pdf/2612.36848",
-            "Extension to $\\mathcal{C}$ ($\\mathcal{P}_1^\\dagger \\subseteq \\mathcal{C}$) and $\\mathcal{C}_0$ ($\\mathcal{P}_2^\\dagger, \\mathcal{P}_3^\\dagger \\subseteq \\mathcal{C}_0$) via a product amplifier and the BEG hyperelliptic theorem",
+            "Ostafe, Shparlinski, Tran (2026)",
+            "Extension to $\\mathscr{P}$ ($\\mathcal{P}_1^\\dagger \\subseteq \\mathscr{P}$) and $\\mathscr{P}_0$ ($\\mathcal{P}_2^\\dagger, \\mathcal{P}_3^\\dagger \\subseteq \\mathscr{P}_0$) via a quasi-GRH and the BEG hyperelliptic theorem",
             "Set $\\kappa_d = \\frac{\\log 2}{5\\log d}$, $\\delta_d = \\frac{\\log 2}{2\\log(2d)}$. On $\\mathcal{C}$: $\\frac{Q}{\\log Q(\\log\\log Q)^{\\kappa_d}}$ (uncond.) and $\\frac{Q}{(\\log Q)^{1+\\kappa_d}}$ (GRH). On $\\mathcal{C}_0$: $\\frac{Q}{(\\log Q)^{1+\\log 2/\\log d}}$ (uncond.) and $Q^{1-\\delta_d}(\\log Q)^{-\\log d/\\log(2d)}$",
             "Preprint / research draft"
           ]
